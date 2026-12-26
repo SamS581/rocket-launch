@@ -1,3 +1,4 @@
+import {landscape} from './landscape.js'
 import {seatedSuit,cabinProbe} from './suit.js'
 import {outfit} from './outfitting.js'
 import {campus} from './campus.js'
@@ -13,7 +14,7 @@ renderer.shadowMap.autoUpdate=false
 const gl=renderer.getContext()
 const info=gl.getExtension('WEBGL_debug_renderer_info')
 const software=info&&/swiftshader|llvmpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
-renderer.shadowMap.type=software?T.BasicShadowMap:T.PCFSoftShadowMap
+renderer.shadowMap.type=T.BasicShadowMap
 function resize(){
  renderer.setPixelRatio(Math.min(1,(software?600:1440)/innerWidth))
  renderer.setSize(innerWidth,innerHeight)
@@ -312,8 +313,38 @@ function prompt(title,text,action){
 const suit=seatedSuit(helmet)
 suit.root.position.set(-.57,0,-1.81)
 scene.add(suit.root)
+const interiors=scene.children.filter(o=>o.isMesh&&o!==coast&&o!==earth&&o!==bridge&&o!==liner)
 const port=campus({T,scene,box,solid,oval,batch,print,helmet,white,steel,black,dark,orange,ice})
 const {rover,lift,head,ground}=port
+const detail=landscape(port.site,loader,software,print)
+const haze=new T.FogExp2(0xc0d3d9,.0092)
+coast.material.fog=false;earth.material.fog=false
+let shadowZone
+function daylight(){
+ const zone=stage>=0?0:stage===-1||z<43?18:z>113?139:78
+ if(zone!==shadowZone){
+  shadowZone=zone
+  renderer.shadowMap.type=zone===0&&!software?T.PCFSoftShadowMap:T.BasicShadowMap
+  const r=zone===0?11:zone===78?44:24
+  const at=zone===0?6:zone
+  const base=zone===0?0:ground
+  sun.target.position.set(0,base,at)
+  sun.position.set(64,base+56,at+48)
+  const sc=sun.shadow.camera
+  Object.assign(sc,{left:-r,right:r,bottom:-r,top:r,near:1,far:180})
+  sc.updateProjectionMatrix()
+  renderer.shadowMap.needsUpdate=true
+ }
+ scene.fog=stage<=0?haze:null
+ detail(z)
+ for(const mesh of interiors)mesh.visible=stage>=-1
+ // At ground level, keep the tall silhouette but skip all outfitting above eye level.
+ if(stage<0)lift.visible=z<65
+ if(stage<0)rover.visible=lift.position.y<ground+12
+ if(stage<0)bridge.visible=z<39
+ if(stage===0)bridge.visible=true
+}
+
  // Curved helmet reflections use the same original daylight environment as the windows.
  const environment=coast.material.map.clone()
  environment.mapping=T.EquirectangularReflectionMapping
@@ -509,7 +540,7 @@ function loop(now){
  if(stage>=0){
   coast.position.z=z
   port.site.visible=stage<3
-  lift.visible=rover.visible=stage<3
+  lift.visible=stage<3;rover.visible=false
  }
  const visible=stage>=-1
  if(trim.group.visible!==visible||trim.deck.visible!==bridge.visible)renderer.shadowMap.needsUpdate=true
@@ -520,6 +551,7 @@ function loop(now){
  helmet.rotation.x=.027*breath+(stage===3&&t<3?.06*Math.sin(t*5):0)
  trim.group.visible=visible
  trim.deck.visible=bridge.visible
+ daylight()
  cam.position.set(x,y,z)
  cam.rotation.set(pitch,yaw,0,'YXZ')
  renderer.render(scene,cam)

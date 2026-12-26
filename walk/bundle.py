@@ -12,6 +12,8 @@ world = Path('index.html').read_text().replace('href="../index.html#story"', 'hr
 code = Path('app.js').read_text()
 for name in ['coast.png','earth.png']:
     code = code.replace('"'+name+'"', '"'+encode(Path(name),'image/png')+'"')
+for name in ['materials/scrub.png','materials/palm.png']:
+    code = code.replace('"'+name+'"','"'+encode(Path(name),'image/png')+'"')
 for path in sorted(Path('materials').glob('*.jpg')):
     code = code.replace('"'+str(path)+'"', '"'+encode(path,'image/jpeg')+'"')
 world = world.replace('<script src=app.js></script>', '<script>window.packed=true;/*'+Path('THREE-LICENSE').read_text()+'*/\n'+code+'</script>')

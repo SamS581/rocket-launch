@@ -14,9 +14,6 @@ export function campus({T,scene,box,solid,oval,batch,print,helmet,white,steel,bl
   solid(new T.CylinderGeometry(r,r,h,16),color,x,y,z,rx,0,rz)
  }
  // Terminal, runner, glazed vestibule and railings
- box(0x697e55,0,-.3,84,130,.54,230)
- box(0x4b555f,0,-.08,80,9,.16,146)
- box(0xaeb6bc,0,.015,147,18,.03,22)
  box(0x2d4256,0,.04,146,2.75,.025,19)
  box(white,0,3.32,148,8,.25,15)
  box(white,0,1.6,155,8,3.2,.25)
@@ -53,6 +50,7 @@ export function campus({T,scene,box,solid,oval,batch,print,helmet,white,steel,bl
  label(site,'KESTREL   /   DEPARTURES',0,2.91,143.19,2.78,.51)
  label(site,'CREW    04',-2.39,1.86,143.17,1.38,.36)
  box(orange,0,.027,136.6,10,.014,.135)
+ attach(site).castShadow=true
  // Causeway, low coastal vegetation and moving parallax cues
  for(let i=0;i<29;i++){
   let z=19+i*4
@@ -64,16 +62,13 @@ export function campus({T,scene,box,solid,oval,batch,print,helmet,white,steel,bl
     tube(dark,s*4.5,2.65,z,.065,5.3)
     box(steel,s*4.07,5.29,z,1.03,.12,.26)
    }
-   for(let j=0;j<2;j++){
-    const h=1.5+Math.sin(i*41+j*24+s)
-    solid(new T.IcosahedronGeometry(1,0).scale(2.4,h*.62,2.4),j===1?0x445d39:0x536943,s*(7+j*6+h),0,z)
-   }
   }
  }
  for(const z of [36,75,116]){
   box(dark,2.98,1.46,z,.07,2.95,.09)
   label(site,'↑   PIER  1',2.98,2.52,z+.05,1.85,.55,'#0e595e')
  }
+ attach(site).castShadow=true
  // Tower and fictional distant silhouette
  for(const s of [-1,1]){
   for(const z of [16.61,19.48])box(dark,s*1.73,14,z,.3,28,.32)
@@ -86,7 +81,7 @@ export function campus({T,scene,box,solid,oval,batch,print,helmet,white,steel,bl
  tube(dark,0,20,-2,3.24,1)
  oval(white,0,22,-2,3.2,2,3.2)
  label(site,'LIFT   /   01',0,2.82,19.61,2.8,.44)
- attach(site)
+ attach(site).castShadow=true
  // Baked contact shading and surface grain, generated deterministically in-browser.
  let seed=1397
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -146,16 +141,8 @@ export function campus({T,scene,box,solid,oval,batch,print,helmet,white,steel,bl
    const lamp=new T.Mesh(new T.BoxGeometry(.23,.05,1.66),new T.MeshBasicMaterial({color:0xfaffff}))
    lamp.position.set(s*1.18,3.097,z);site.add(lamp)
   }
-  for(const z of [131,123,96,66,45,26]){
-   const px=s*(5.6+random()*3),h=4+random()*2.8
-   tube(0x786754,px,h/2,z,.133,h)
-   for(let j=0;j<12;j++){
-    const a=j*2.4,r=1.25+random()*.5
-    solid(new T.OctahedronGeometry(1,1).scale(.34,.13,r).rotateX(.42-random()*.84).rotateY(a),
-     [0x4f753d,0x364f27,0x748a44][j%3],px+Math.sin(a)*r*.75,h,z+Math.cos(a)*r*.75)
-   }
-  }
  }
+ attach(site).castShadow=true
  // Civilian pier concourse and position markings
  for(const s of [-1,1]){
   box(steel,s*6,1.96,13,7,3.92,6)
@@ -169,7 +156,7 @@ export function campus({T,scene,box,solid,oval,batch,print,helmet,white,steel,bl
    tube(white,s*2.3,.71,20+k*1.25,.104,.105)
   }
  }
- attach(site)
+ attach(site).castShadow=true
  // Low-floor passenger shuttle with a clear aisle through both ends
  box(dark,0,.19,0,2.62,.32,4.6,.13)
  box(white,0,2.53,0,2.68,.18,4.68,.08)
