@@ -7,7 +7,7 @@ export function interior({room,box,rod,solid,sign},pad){
  const half=pad?1.47:3
  box(0x676c6c,0,floor-.06,mid,half*2,.12,7.1)
  box(paint,0,floor+3.1,mid,half*2,.18,7.1)
- box(paint,0,floor+1.5,end+7,half*2,3,.13)
+ if(!pad)box(paint,0,floor+1.5,end+7,half*2,3,.13)
  for(let j=0;j<12;j++){
   const z=end+.3+j*.58
   box(steel,0,floor+2.995,z,half*2,.016,.022)

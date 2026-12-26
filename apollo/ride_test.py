@@ -22,5 +22,6 @@ with sync_playwright() as pw:
  choose(p,'#back')
  p.wait_for_function("Number(document.querySelector('canvas').dataset.ride)<.2")
  choose(p,'#forward');choose(p,'#forward')
+ choose(p,"#forward")
  assert p.locator('#title').inner_text()=='The White Room'
  assert not errors,errors

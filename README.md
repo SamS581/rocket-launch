@@ -2,7 +2,7 @@
 
 [Download Apollo11.html](https://raw.githubusercontent.com/SamS581/rocket-launch/main/Apollo11.html) using Save Link As. The file includes the scene, photographs, textures and credits. For the tested web route, extract the repository, run `python3 -m http.server 8158` in its root and open [the journey](http://localhost:8158/) in a WebGL 2 browser.
 
-Follow 20 chapters from the crew's July 16 breakfast to the Pacific on July 24. Tap the scene or press Escape for options, including **Moon walk**. Space advances the journey. Drag to look around, use V for other viewpoints and WASD or a sustained press to walk. The Smithsonian cabin has four selectable viewing positions.
+Follow 21 chapters from the crew's July 16 breakfast to the Pacific on July 24. Tap the scene or press Escape for options, including **Moon walk**. Space advances the journey. Drag to look around, use V for other viewpoints and WASD or a sustained press to walk. The Smithsonian cabin has four selectable viewing positions.
 
 ![Reconstruction of the lunar surface](apollo/evidence/flag.jpg)
 ![Smithsonian Columbia museum scan](apollo/evidence/columbiaLeft.jpg)

@@ -35,7 +35,13 @@ with sync_playwright() as pw:
  p.mouse.move(600,400);p.mouse.down();p.mouse.move(720,415);p.mouse.up()
  p.wait_for_function("Number(document.querySelector('canvas').dataset.ride)>.77");shot('roadEnd')
  check('Pad 39A');still()
- nextpage("The White Room");shot("whiteRoom")
+ nextpage("Above the Cape")
+ for phase,name in [(.31,"rising"),(.49,"overlook"),(.884,"landing")]:
+  p.wait_for_function("u=>Number(document.querySelector('canvas').dataset.ascent)>u",arg=phase)
+  shot(name)
+ check("The White Room");shot("openGate")
+ for bound,name in [(8.8,"bridge"),(3.7,"whiteRoom")]:
+  p.keyboard.down("w");p.wait_for_function("z=>Number(document.querySelector('canvas').dataset.eye.split(',')[2])<z",arg=bound);p.keyboard.up("w");shot(name)
  p.keyboard.down("w");p.wait_for_function("Number(document.querySelector('canvas').dataset.eye.split(',')[2])<-.85");p.keyboard.up("w");shot("threshold")
  nextpage('Liftoff');still()
  old=p.locator('#plate').get_attribute('src')

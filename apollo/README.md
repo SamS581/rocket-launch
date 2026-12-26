@@ -1,6 +1,6 @@
 # Apollo 11 • Tranquility Base
 
-An independent educational reconstruction. **Start at the repository root or download Apollo11.html** for the 20-chapter edition. Select Moon walk at any time to jump to the surface study. [The archive register](ARCHIVE.md) includes individual image credits and the public-domain Smithsonian interior scan.
+An independent educational reconstruction. **Start at the repository root or download Apollo11.html** for the 21-chapter edition. Select Moon walk at any time to jump to the surface study. [The archive register](ARCHIVE.md) includes individual image credits and the public-domain Smithsonian interior scan.
 
 The transfer van is a spatial interpretation of the doorway, brown panels, curtains, steps and white trim visible in S69-39956. Bench layout, lamps and dimensions are estimates. The drive is a compressed cinematic reconstruction. The simulated preparation area connects directly to the exit for a compressed walk. A separate White Room walk ends at an imagined opening framing a static view into the Smithsonian scan. Columbia offers four viewpoints in the Smithsonian scan of the preserved cabin. Eagle's interior is shown in a NASA still. Liftoff is a sequence of three photographs, not archival video. The short descent camera move is an invented view over synthetic terrain. Return and recovery use photographs.
 

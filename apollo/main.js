@@ -1,3 +1,4 @@
+import {tower} from './tower.js'
 import {regolith} from './regolith.js'
 import {departure} from './van.js'
 import {journey} from './journey.js'
@@ -305,6 +306,7 @@ canvas.onpointermove=e=>{
  drag=[e.clientX,e.clientY]
 }
 const bay=departure(),padRoom=departure(true),ride=departure(false,true)
+const lift=tower(padRoom)
 const museum=new T.Scene()
 museum.add(new T.HemisphereLight(0xfffcf6,0xdadfff,3.24))
 const seats=[[0,1.72,.0,3.14,.39],[-.3,1.83,.42,1.83,.33],[.26,1.87,.46,-1.86,.34],[.34,1.75,.53,.3,-.16]]
@@ -344,7 +346,7 @@ function openChapter(i){
  mode=id;dirty=true;hold=false;keys.clear()
  renderer.shadowMap.needsUpdate=true
  $('compare').hidden=true
- const isMoon=id==='surface',isVan=id==='van',scan=id==='museum',fly=id==='descent',archive=id!=="road"&&id!=="room"&&!isMoon&&!isVan&&!fly&&!scan
+ const isMoon=id==='surface',isVan=id==='van',scan=id==='museum',fly=id==='descent',archive=id!=="lift"&&id!=="road"&&id!=="room"&&!isMoon&&!isVan&&!fly&&!scan
  $('album').hidden=!archive
  $('photo').hidden=!isMoon&&!isVan
  $('photo').textContent='NASA photograph'
@@ -357,7 +359,7 @@ function openChapter(i){
  $('back').hidden=i===0
  $('next').hidden=!isMoon&&!scan
  $('forward').textContent=i===journey.length-1?'Start again':i===moon-1?'Explore in 3D →':i===moon?'Reunion →':'Continue →'
- $('meta').textContent=scan?'SMITHSONIAN   /   3D COLLECTION':archive?'':'JULY 1969   /   '+(fly||id==='road'?'CINEMATIC RECONSTRUCTION':'3D RECONSTRUCTION')
+ $('meta').textContent=scan?'SMITHSONIAN   /   3D COLLECTION':archive?'':'JULY 1969   /   '+(fly||id==='lift'||id==='road'?'CINEMATIC RECONSTRUCTION':'3D RECONSTRUCTION')
  $('title').textContent=title
  $('hint').textContent=archive?'':isMoon?'':description
  if(archive){
@@ -372,12 +374,13 @@ function openChapter(i){
   }else $('plate').src=archival(id)
  }else if(scan)seat(0)
  else if(isMoon)visit(0)
- else if(id==='room'){x=0;z=3.42;yaw=0;pitch=-.08}
+ else if(id==='lift'){started=performance.now();yaw=0;pitch=0}
+ else if(id==='room'){lift(1);x=0;z=11.93;yaw=0;pitch=-.075}
  else if(isVan){x=0;z=13.93;yaw=0;pitch=-.1}
  else {started=performance.now();if(id==='road'){yaw=-1.21;pitch=.085}}
  $('advance').textContent=i===journey.length-1?'Start again':i===0?'Begin →':'Continue →'
  $('help').textContent=archive?'Space to continue · Escape for options':(walkable()?'WASD or hold to walk. ':'')+'Drag to look around. '+(scan||isMoon?'V changes view. ':'')+'Space to continue. Tap or Escape for options.'
- cue(archive?'':id==='road'?'Imagined ride · time compressed':fly?'Reconstructed descent · time compressed':scan?'Drag to look · V changes view · Esc for options':(matchMedia('(pointer:coarse)').matches?'Hold to walk · drag to look · tap for options':'WASD to walk · drag to look · Esc for options'))
+ cue(archive?'':id==='lift'?'Imagined ascent · time compressed':id==='road'?'Imagined ride · time compressed':fly?'Reconstructed descent · time compressed':scan?'Drag to look · V changes view · Esc for options':(matchMedia('(pointer:coarse)').matches?'Hold to walk · drag to look · tap for options':'WASD to walk · drag to look · Esc for options'))
  prints.chapter(fly)
  for(const obj of scene.children)if(obj.userData.exhibit)obj.visible=!fly
 }
@@ -391,13 +394,27 @@ function loop(time){
  requestAnimationFrame(loop)
  const dt=Math.min(.18,(time-last)/1000);last=time
  if(options.open||!$('compare').hidden||!$('album').hidden)return
- const fov=mode==='museum'?83:(mode==='van'||mode==='room'||mode==='road')?62:cam.aspect<1?60:41
+ const fov=mode==='museum'?83:(mode==='van'||mode==='room'||mode==='lift'||mode==='road')?62:cam.aspect<1?60:41
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
  if(mode==='museum'){
   if(!dirty)return
   dirty=false;cam.position.set(x,seats[section][1],z)
   cam.rotation.set(pitch,yaw,0,'YXZ')
   renderer.render(museum,cam)
+  return
+ }
+ if(mode==='lift'){
+  const u=T.MathUtils.clamp((time-started)/15500,0,1)
+  const pan=T.MathUtils.smoothstep(u,.07,.36)-T.MathUtils.smoothstep(u,.54,.83)
+  cam.position.set(0,lift(u)+1.59,11.93)
+  cam.rotation.set(pitch-.075-.14*pan,yaw-1.26*pan,0,'YXZ')
+  renderer.render(padRoom,cam)
+  canvas.dataset.ascent=u.toFixed(4)
+  if(u>=1){
+   const lastYaw=yaw,lastPitch=pitch
+   openChapter(chapter+1)
+   yaw=lastYaw;pitch=lastPitch-.075
+  }
   return
  }
  if(mode==='road'){
@@ -427,7 +444,7 @@ function loop(time){
  yaw+=dt*(Number(keys.has('ArrowLeft'))-Number(keys.has('ArrowRight')))
  const step=dt*1.26/Math.max(1,Math.hypot(f,l))
  const X=x+step*(l*Math.cos(yaw)-f*Math.sin(yaw)),Z=z-step*(f*Math.cos(yaw)+l*Math.sin(yaw))
- if(mode==='room'){z=T.MathUtils.clamp(Z,-1.63,3.52);x=T.MathUtils.clamp(X,-.94,.94)}else if(mode==='van'){
+ if(mode==='room'){z=T.MathUtils.clamp(Z,-1.63,12.85);x=T.MathUtils.clamp(X,-.94,.94)}else if(mode==='van'){
   z=T.MathUtils.clamp(Z,-3.94,14.24)
   const bound=z<1.46?.47:z>8?.81:1.06
   x=T.MathUtils.clamp(X,-bound,bound)
