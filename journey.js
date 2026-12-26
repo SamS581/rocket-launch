@@ -1,0 +1,111 @@
+const lines=[["There she is. Looks a little bigger in person, huh?","Look down. You can see the whole coast from here.","Follow me across. Last walk in gravity.","I'm right beside you. How's your harness?","Feel that? We're off the ground!","Hey, look out your window. That's home."],["Kestrel crew, your ride is outside. Radio check.","Welcome to the pad. The elevator is waiting.","White room here. Your seat is on the right.","Kestrel, we hear you. Enjoy the ride.","First stage away. You're riding the second stage.","Kestrel, welcome to orbit. How's the view?"]]
+const $=id=>document.getElementById(id)
+const steps=[
+ [0,'Space center','First flight',null,'Begin journey'],
+ [0,'Crew departure','Walkout','10','Loud and clear'],
+ [1,'Crew transport','The causeway','00','I see it. Let’s go'],
+ [2,'Launch complex','At the pad','11','Enter elevator'],
+ [3,'Service tower','Going up','01','Step out'],
+ [4,'Crew access arm','Across the bridge','02','Follow the crew'],
+ [5,'White Room','The hatch','12','Climb aboard'],
+ [6,'Kestrel • Seat 04','Strapped in','03','Snug. I’m ready'],
+ [6,'Kestrel • Seat 04','Countdown','13'],
+ [6,'Kestrel • Seat 04','Liftoff','04'],
+ [6,'Kestrel • Seat 04','Ascent','14'],
+ [7,'Low Earth orbit','Weightless','05','Open radio'],
+ [7,'Low Earth orbit','First orbit','15','It’s beautiful'],
+ [7,'Low Earth orbit','Home',null,'Fly again']
+]
+let index=0,paused=false,muted=false,elapsed=0,last=performance.now(),context,master,filter,level,voice
+const clips={}
+for(const [, , ,id] of steps) if(id)clips[id]=new Audio('media/'+id+'.mp3')
+const plates=['ground','flight'].map(name=>{
+ const img=new Image();img.src='media/'+name+'.png';return img
+})
+function startAudio(){
+ context=new AudioContext()
+ master=context.createGain()
+ master.connect(context.destination)
+ const buffer=context.createBuffer(1,context.sampleRate*4,context.sampleRate)
+ const data=buffer.getChannelData(0)
+ for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+ const source=context.createBufferSource()
+ source.buffer=buffer;source.loop=true
+ filter=context.createBiquadFilter();level=context.createGain()
+ source.connect(filter).connect(level).connect(master)
+ source.start()
+ for(const clip of Object.values(clips))context.createMediaElementSource(clip).connect(master)
+}
+function cue(){
+ if(!context)return
+ const t=context.currentTime
+ master.gain.value=muted?0:1
+ const tone=context.createOscillator(),gain=context.createGain()
+ tone.frequency.value=index===9?80:920
+ gain.gain.setValueAtTime(.045,t);gain.gain.exponentialRampToValueAtTime(.0001,t+.15)
+ tone.connect(gain).connect(master);tone.start();tone.stop(t+.16)
+}
+function show(n){
+ index=n;elapsed=0
+ const [frame,place,title,id,action]=steps[n]
+ const pic=$('photo')
+ pic.style.backgroundImage='url('+plates[+(frame>=4)].src+')'
+ pic.style.backgroundPosition=(frame%2*100)+'% '+(frame%4>=2?100:0)+'%'
+ $('place').textContent=place
+ $('title').textContent=title
+ $('who').textContent=id?(id[0]==='0'?'Milo  /  Crewmate':n===6?'Ground crew':'Mission control'):n?'You  /  Seat 04':'Civilian astronaut experience'
+ $('speech').textContent=id?lines[id[0]][id[1]]:n?'It’s beautiful. I can see the whole coast.':'From the space center to Earth orbit. Headphones recommended.'
+ $('go').hidden=!action
+ $('go').textContent=action||''
+ $('hold').hidden=!n
+ $('clock').textContent=''
+ $('track').innerHTML=steps.slice(1,-1).map((_,i)=>'<i class="'+(i<n?'active':'')+'"></i>').join('')
+ if(voice)voice.pause()
+ voice=clips[id]
+ if(voice){voice.currentTime=0;voice.play().catch(()=>{})}
+ cue()
+}
+$('go').onclick=()=>{
+ if(!context&&window.AudioContext)startAudio()
+ context?.resume()
+ show((index+1)%steps.length)
+}
+$('mute').onclick=()=>{
+ muted=!muted
+ $('mute').textContent=muted?'Sound off':'Sound on'
+ if(master)master.gain.value=muted?0:1
+}
+$('hold').onclick=()=>{
+ paused=!paused
+ $('hold').textContent=paused?'Resume':'Pause'
+ $('go').disabled=paused
+ if(paused)context?.suspend()
+ else context?.resume()
+}
+let tick=0
+function render(now){
+ const dt=Math.min(.15,(now-last)/1000)
+ last=now
+ requestAnimationFrame(render)
+ if(paused)return
+ elapsed+=dt
+ const flight=index===9||index===10
+ if(index===8){
+  const left=10-Math.floor(elapsed)
+  $('clock').textContent='T − '+String(left).padStart(2,'0')
+  if(left!==tick){tick=left;cue()}
+  if(!left)show(9)
+ }else if(flight){
+  $('clock').textContent='T + '+String(Math.floor(elapsed)+(index===10?9:0)).padStart(2,'0')
+  if(elapsed>=9)show(index+1)
+ }
+ if(level){
+  level.gain.setTargetAtTime(index===9?2:index===10?.95:index===2?.22:index?.065:0,context.currentTime,.2)
+  filter.frequency.value=flight?148+Math.random()*65:index===2?300:750
+ }
+ const shake=flight?(index===9?6:2):0
+ const jitter=()=>shake*(Math.random()-.5)
+ $('photo').style.transform='translate('+jitter()+'px,'+jitter()+'px)'
+}
+show(0)
+requestAnimationFrame(render)

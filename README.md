@@ -1,1 +1,23 @@
-# rocket-launch
+# Kestrel • First flight
+
+An interactive, first-person photo story about a fictional civilian crew. Download the repository ZIP, extract it, run `python3 -m http.server 8123` in the extracted folder and open http://localhost:8123/index.html. No account, runtime dependencies or network assets. Share the ZIP or serve the same files on a static web host.
+
+Start with sound on. Use the mint buttons to move or respond. After confirming your harness, let the 10-second countdown and two compressed ascent segments play. Pause or mute at any time during flight. The final radio exchange offers a replay.
+
+![Crew transport screenshot](evidence/2.jpg)
+![Cabin screenshot](evidence/7.jpg)
+![Orbit screenshot](evidence/orbit.jpg)
+
+## Scope and provenance
+
+- NASA's [Crew-1 departure report](https://www.nasa.gov/blogs/crew-1/2020/11/15/astronauts-are-on-their-way-to-launch-pad-39a/) documents walkout, white cars and a 20-minute ride. Here a single stop represents the ride.
+- NASA's [Crew-8 pad report](https://www.nasa.gov/blogs/commercialcrew/2024/03/03/nasas-spacex-crew-8-flight-crew-arrive-at-launch-site-2/) documents the tower elevator, air-conditioned arm and White Room sequence. Factual references only. No NASA photography, audio, branding or third-party vehicle assets included.
+- Original AI-generated scene sheets created with OpenAI image generation. Each 1536 × 1024 sheet contains four 768 × 512 illustrations. All architecture, proportions, costumes, seats, windows, displays, sunlight and views are artistic approximations. No surveyed geometry or validated vehicle model. This is a sequence of still perspectives with cuts, not continuous 3D travel.
+- Original English script and synthetic performances generated with OpenAI Sound VoiceCaster (crew and control), split and radio-filtered with FFmpeg. Web Audio synthesizes cues and ambient noise. No real astronaut voices, authentic radio recordings or operational instructions. No third-party media license or endorsement claimed. No blanket reuse license granted here.
+- Communications are scripted. Timings are theatrical, without physics or flight controls.
+
+## Verification and continuation
+
+With the server running as above, install Python Playwright and Chromium at /usr/bin/chromium, then run `python test.py`. This drives Chromium through the public entry point, writes screenshots into evidence/, checks pause, mute and replay, and measures requestAnimationFrame cadence through the end of ascent. This measures UI callbacks, not 3D rendering throughput. Local file navigation is blocked by the test browser's administrator policy.
+
+Scene order, sound routing and timing live in journey.js. Edit the steps array and keep the automated sequence assertions in sync. Next prioritize continuity through the side window, mobile framing, full voice QA and replacing static transfers with spatial scenes. Recheck screenshots and timings after each change.
