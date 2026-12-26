@@ -1,7 +1,7 @@
 import * as T from 'three'
 
 // Horizontal projection keeps impressions attached across changes in elevation.
-export function regolith(material,random,contacts){
+export function regolith(material,random,contacts,renderer){
  const sheet=document.createElement('canvas')
  sheet.width=sheet.height=2048
  const ctx=sheet.getContext('2d')
@@ -16,7 +16,10 @@ export function regolith(material,random,contacts){
   ctx.fillStyle=falloff;ctx.fillRect(x-2.4*r,z-2.4*r,r*4.8,r*4.8)
  }
  const map=new T.CanvasTexture(sheet)
- function stamp(x,z,a){
+ const region=document.createElement('canvas')
+ region.width=region.height=48
+ const crop=region.getContext('2d'),stampMap=new T.CanvasTexture(region)
+ function stamp(x,z,a,dynamic=false){
   ctx.save();ctx.translate(x,z);ctx.rotate(-a)
   ctx.fillStyle='rgba(44,44,44,.34)'
   ctx.beginPath();ctx.ellipse(0,0,.119,.206,0,0,Math.PI*2);ctx.fill()
@@ -35,7 +38,12 @@ export function regolith(material,random,contacts){
    ctx.fillStyle=k%3?'rgba(66,66,66,.44)':'rgba(187,187,187,.75)'
    ctx.fillRect(x+dx*Math.cos(a)+dz*Math.sin(a),z-dx*Math.sin(a)+dz*Math.cos(a),.011,.014)
   }
-  map.needsUpdate=true
+  if(dynamic){
+   // Upload only the disturbed area. Source canvas is top-down, GPU UVs bottom-up.
+   const left=Math.round(1024+84*x)-24,top=Math.round(1024-84*z)-24
+   crop.drawImage(sheet,left,top,48,48,0,0,48,48)
+   renderer.copyTextureToTexture(stampMap,map,null,new T.Vector2(left,2048-top-48))
+  }
  }
  for(let row=0;row<3;row++)for(let j=0;j<28;j++){
   const x=-6+j*.39+random()*.09,z=.54+row*1.56+Math.sin(j*.31+row)*.82+(j%2?.116:-.116)+.049*random()
@@ -82,7 +90,7 @@ export function regolith(material,random,contacts){
     if(d<.48)return
     if(d<1 && Math.max(Math.abs(x),Math.abs(z))<11.8){
      side=-side
-     stamp(x+.12*side*Math.cos(yaw),z-.12*side*Math.sin(yaw),yaw+.1*side)
+     stamp(x+.12*side*Math.cos(yaw),z-.12*side*Math.sin(yaw),yaw+.1*side,true)
     }
    }
    lastX=x;lastZ=z

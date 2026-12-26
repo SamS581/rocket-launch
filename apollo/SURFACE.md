@@ -28,7 +28,7 @@ python journey_test.py
 python journey_test.py index.html
 ```
 
-The [walking sample](evidence/movement.json) counts 14 scene renders during held D at 880 × 676 on SwiftShader. The portable baseline at 1178894 delivered 5.47 renders/s. The denser ground mesh and persistent tracks delivered 3.89 in an earlier run and 4.25 in the earlier visor build. The close detail pass measured 3.42 and the lighting and articulated suit pass measured 3.02. All samples are sluggish. These are browser submissions on a shared CPU, with no display timing or hardware GPU measurement. Prioritize separate distant terrain detail levels and smaller dirty texture uploads before increasing density again.
+The [walking sample](evidence/movement.json) counts 14 scene renders during held D at 880 × 676 on SwiftShader. The portable baseline at 1178894 delivered 5.47 renders/s. The denser ground mesh and persistent tracks delivered 3.89 in an earlier run and 4.25 in the earlier visor build. The close detail pass measured 3.42 and the lighting and articulated suit pass measured 3.02. All samples are sluggish. These are browser submissions on a shared CPU, with no display timing or hardware GPU measurement. The tiled terrain and partial track upload sample measured 3.59. Cache and load variation can exceed the difference between short samples.
 
 ## Close suit comparison
 
@@ -65,3 +65,16 @@ Compare the [original NASA frame](assets/as11-40-5875.jpg) with the initial view
 Press V four times from the initial flag view to see the short gesture. It is original movement by the anonymous suit exhibit. It makes no historical claim about the actions of any specific person. The articulated shoulders, elbows and wrists carry the sleeves and gloves. Fingers are individually modeled in a fixed curve. Boots stay planted, and the torso and cloth have no dynamic deformation. Reduced motion disables this gesture. The flight photographs remain still.
 
 Run `python verify.py Apollo11.html#moon` in apollo to collect the comparison and pose frames. The script waits for the arm to lift and lower. `python accessible_test.py` checks reduced motion and two-finger zoom under Chromium touch emulation.
+
+## Rendering cost
+
+The surface uses the same 256 × 256 grid divided into 64 independently culled tiles with shared attributes. Boot impressions update a 48 × 48 region of a 2,048 × 2,048 texture. The GPU still regenerates its mipmaps. Compared with [54048f5](https://github.com/SamS581/rocket-launch/commit/54048f5c9cc2a55452a5e66a756ab2b2b3f1a179), the saved flag JPEG had zero pixel difference and the new-track view had normalized mean absolute error 0.000063. The latter includes timing variation during real keyboard input.
+
+To compare a render against the preceding build, from apollo run
+
+```sh
+git show 54048f5:apollo/evidence/flag.jpg > /tmp/previous-flag.jpg
+compare -metric MAE /tmp/previous-flag.jpg evidence/flag.jpg null:
+```
+
+Substitute walked.jpg for both source paths to examine the new print.

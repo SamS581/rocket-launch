@@ -79,7 +79,26 @@ for(let i=0;i<position.count;i++){
 }
 ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));ground.computeVertexNormals()
 const soil=new T.MeshStandardMaterial({map:map('dust.jpg',true),normalMap:map('grain.jpg'),normalScale:new T.Vector2(.93,.93),roughness:1,vertexColors:true})
-const surface=mesh(ground,soil);surface.castShadow=true
+// Share positions and normals across tiles. Each tile now has a local bound,
+// so behind-camera terrain can be skipped without changing surface resolution.
+const cells=ground.parameters.widthSegments
+const tile=32
+for(let row=0;row<cells;row+=tile)for(let col=0;col<cells;col+=tile){
+ const patch=new T.BufferGeometry(),ids=[]
+ for(const [key,value] of Object.entries(ground.attributes))patch.setAttribute(key,value)
+ const bounds=new T.Box3(),point=new T.Vector3()
+ for(let z=row;z<row+tile;z++){
+  const start=6*(z*cells+col)
+  for(const n of ground.index.array.subarray(start,start+tile*6)){
+   ids.push(n)
+   bounds.expandByPoint(point.fromBufferAttribute(position,n))
+  }
+ }
+ patch.setIndex(ids)
+ patch.boundingBox=bounds
+ patch.boundingSphere=bounds.getBoundingSphere(new T.Sphere())
+ mesh(patch,soil)
+}
 const buckets=new Map()
 function add(geometry,material,x,y,z,rx=0,ry=0,rz=0){
  if(geometry.index)geometry=geometry.toNonIndexed()
@@ -103,7 +122,7 @@ for(let i=0;i<2150;i++){
 }
 batch()
 const landscape=new Set(scene.children)
-const prints=regolith(soil,rand,contacts)
+const prints=regolith(soil,rand,contacts,renderer)
 const foil=mat(0xb3aba0,.35,.36),white=mat(0xbdbdb8),trim=mat(0xaaa8a2),black=mat(0x26272a),blue=mat(0x4a5364)
 function box(m,x,y,z,w,h,d,r=.015,rx=0,ry=0,rz=0){
  add(new RoundedBoxGeometry(w,h,d,1,r),m,x,y,z,rx,ry,rz)
@@ -546,6 +565,7 @@ function loop(time){
  cam.rotation.set(pitch,yaw,0,'YXZ')
  renderer.render(mode==="room"?padRoom:mode==="van"?bay:scene,cam)
  canvas.dataset.eye=[x,cam.position.y,z].map(n=>n.toFixed(3)).join(',')
+ canvas.dataset.triangles=String(renderer.info.render.triangles)
  canvas.dataset.frames=String(1+Number(canvas.dataset.frames||0))
 }
 requestAnimationFrame(loop)
