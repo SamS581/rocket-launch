@@ -21,3 +21,9 @@ Serve the repository root on port 8158. Run these from apollo with Python Playwr
 * `python ride_test.py` turns toward the divider and tests skipping and restarting the ride.
 * `python ride_benchmark.py` opens the root entry. It counts updates to cinematic progress after renderer submissions. [The sample](evidence/ride.json) measures software rendering on the shared host. It is neither display timing nor a prediction of hardware performance.
 * `python verify.py Apollo11.html#moon` checks lateral parallax, viewpoint changes and the archival comparison. `python tracks_test.py` returns to a matching downward view after walking.
+
+## Sound
+
+After an interaction, Web Audio filters original seeded stereo noise into room tone, rolling road noise, lift resonance, cabin air, launch rumble and a recovery surf wash. The lunar exterior has no transmitted environmental sound. The suit sequence suggests airflow and cloth movement inside the suit. No voices, music, historical recordings or third-party audio are included. The sound design is interpretive. Options fades to silence and contains Mute sound. The setting lasts until reload.
+
+Run `python audio_test.py` to sample the final mix in the portable build. [RMS readings](evidence/audio.json) measure the signal before the browser's output device. The test does not establish speaker loudness or fidelity.

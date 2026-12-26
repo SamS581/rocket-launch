@@ -7,7 +7,7 @@ The transfer van is a spatial interpretation of the doorway, brown panels, curta
 Run `python3 pack.py` after `sh build.sh` to update the single file. Run `python3 journey_test.py` for the shared file or `python3 journey_test.py index.html` for the root route. Run `python3 verify.py` to check translated lunar views. Direct file navigation and hardware performance have not been verified.
  [NASA's mission history](https://www.nasa.gov/mission/apollo-11/) and [photographic collection](https://www.nasa.gov/gallery/apollo-11/) are the historical references. NASA has not endorsed this project.
 
-Serve the repository with `python3 -m http.server 8158` and open http://localhost:8158/apollo/. Tap or press Escape for options. Drag to look, use WASD or hold the scene to move. View Eagle cycles between observation points. NASA photograph opens the original reference. Reset view returns to the starting composition. The exhibit is silent. It contains no operational controls.
+Serve the repository with `python3 -m http.server 8158` and open http://localhost:8158/apollo/. Tap or press Escape for options. Drag to look, use WASD or hold the scene to move. View Eagle cycles between observation points. NASA photograph opens the original reference. Reset view returns to the starting composition. Original synthesized ambience starts on interaction. Mute sound in Options. The exhibit contains no operational controls.
 
 | Original photo | Browser render | Lateral translation |
 | --- | --- | --- |

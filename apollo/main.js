@@ -1,3 +1,4 @@
+import {ambience} from "./ambience.js"
 import {film} from "./film.js"
 import {boarding} from './boarding.js'
 import {fragment,texture} from './relief.js'
@@ -352,17 +353,18 @@ function cue(text){
   if(version===cueVersion)cueTimer=setTimeout(()=>$('cue').classList.remove('show'),2700)
  }))
 }
+const audio=ambience($('sound'))
 function pause(){
  if(options.open)return
  if(!$('compare').hidden){$('photo').click();return}
  keys.clear();hold=false;drag=null;cue('')
  pausedAt=performance.now()
- options.showModal()
+ options.showModal();audio.pause(true)
 }
 function resume(){
  if(!options.open)return
  started+=performance.now()-pausedAt
- options.close();document.activeElement?.blur()
+ options.close();audio.pause(false);document.activeElement?.blur()
  dirty=true
 }
 options.oncancel=e=>{e.preventDefault();resume()}
@@ -437,7 +439,7 @@ function openChapter(i){
  const [id,day,title,description,credit]=journey[i]
  setFilm(id)
  const previous=mode
- mode=id;dirty=true;hold=false;keys.clear()
+ audio.chapter(id);mode=id;dirty=true;hold=false;keys.clear()
  renderer.shadowMap.needsUpdate=true
  $('compare').hidden=true
  const isMoon=id==='surface',isVan=id==='van',scan=id==='museum',fly=id==='descent',archive=id!=="board"&&id!=="lift"&&id!=="road"&&id!=="room"&&!isMoon&&!isVan&&!fly&&!scan
@@ -560,6 +562,7 @@ function loop(time){
   x=T.MathUtils.clamp(X,-bound,bound)
  }else if(Math.hypot(X,Z)<21&&Math.hypot(X+7.72,Z+2.65)>4.5&&Math.hypot(X-1.27,Z-.54)>.59&&Math.hypot(X-fx,Z)>.38){x=X;z=Z}
  if(mode==="surface"&&!reflected&&eagle.children.length)captureVisor()
+ audio.step(x,z)
  if(mode==="surface")prints.step(x,z,yaw)
  cam.position.set(x,mode==="room"?1.59:mode==="van"?1.59+.51*T.MathUtils.smoothstep(z,4.92,7.08)+.61*T.MathUtils.smoothstep(1.48-z,0,1.06):1.57+height(x,z),z)
  cam.rotation.set(pitch,yaw,0,'YXZ')
