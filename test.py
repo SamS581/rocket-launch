@@ -7,7 +7,7 @@ with sync_playwright() as p:
  page=browser.new_page(viewport={'width':1280,'height':800})
  errors=[]
  page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto('http://localhost:8123/'+(sys.argv[1] if len(sys.argv)>1 else 'index.html'))
+ page.goto('http://localhost:8123/'+(sys.argv[1] if len(sys.argv)>1 else 'Kestrel.html'))
  page.evaluate("Promise.all(plates.map(i=>i.decode()))")
  def shot(name):
   page.wait_for_timeout(450)

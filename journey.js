@@ -148,3 +148,14 @@ $('spatial').onclick=()=>{
  document.body.append(frame)
  frame.focus()
 }
+// Prefer the physical route when the host offers WebGL 2. Keep story mode independent.
+if(location.hash!=='#story' && (window.cabin||!window.embedded)){
+ const check=document.createElement('canvas').getContext('webgl2')
+ if(check){
+  check.getExtension('WEBGL_lose_context')?.loseContext()
+  $('spatial').click()
+ }else{
+  $('spatial').hidden=true
+  $('speech').textContent='WebGL 2 unavailable. Continue in illustrated story mode.'
+ }
+}

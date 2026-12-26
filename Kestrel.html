@@ -33,7 +33,7 @@ i{height:3px;width:38px;background:#ffffff44}
 </style>
 <main>
 <div id=view><div id=photo><div id=sky></div></div></div><div id=shade></div>
-<header><span><b>KESTREL</b> / 01</span><nav><button id=spatial hidden>3D bridge</button><button id=mute>Sound on</button><button id=hold hidden>Pause</button></nav></header>
+<header><span><b>KESTREL</b> / 01</span><nav><button id=spatial hidden>3D journey</button><button id=mute>Sound on</button><button id=hold hidden>Pause</button></nav></header>
 <section>
 <div id=clock></div>
 <small id=place></small>
@@ -192,6 +192,17 @@ $('spatial').onclick=()=>{
  frame.srcdoc=window.cabin
  document.body.append(frame)
  frame.focus()
+}
+// Prefer the physical route when the host offers WebGL 2. Keep story mode independent.
+if(location.hash!=='#story' && (window.cabin||!window.embedded)){
+ const check=document.createElement('canvas').getContext('webgl2')
+ if(check){
+  check.getExtension('WEBGL_lose_context')?.loseContext()
+  $('spatial').click()
+ }else{
+  $('spatial').hidden=true
+  $('speech').textContent='WebGL 2 unavailable. Continue in illustrated story mode.'
+ }
 }
 </script>
 </html>

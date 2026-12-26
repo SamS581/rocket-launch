@@ -8,7 +8,7 @@ def encode(path, mime):
 
 media = {p.name: encode(p, 'audio/mpeg' if p.suffix == '.mp3' else 'image/png')
          for p in sorted(Path('../media').iterdir()) if p.suffix in ['.mp3','.png']}
-world = Path('index.html').read_text().replace('href="../index.html"', 'href="#" onclick="parent.location.reload();return false"')
+world = Path('index.html').read_text().replace('href="../index.html#story"', 'href="#" onclick="parent.location.hash=&quot;story&quot;;parent.location.reload();return false"')
 code = Path('app.js').read_text()
 for name in ['coast.png','earth.png']:
     code = code.replace('"'+name+'"', '"'+encode(Path(name),'image/png')+'"')

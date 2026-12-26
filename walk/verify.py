@@ -10,10 +10,6 @@ with sync_playwright() as p:
  page.on('response',lambda r:print(r.status,r.url,flush=True) if r.status>=400 else None)
  page.on('console',lambda msg:print(msg.text[:150],flush=True) if msg.type=='error' else None)
  page.goto('http://localhost:8124/'+('Kestrel-3D.html' if packed else 'index.html'))
- for i in range(4):
-  page.click('#go');page.wait_for_timeout(300);print(page.locator('#title').inner_text(),errors,flush=True)
- assert page.locator('#title').inner_text()=='Going up'
- page.click('#spatial')
  if packed:
   page.wait_for_selector('iframe')
   game=page.frames[1]
@@ -26,6 +22,26 @@ with sync_playwright() as p:
   print(name,errors,game.locator('#phase').inner_text(),flush=True)
   page.screenshot(path='../evidence/'+name+'.jpg',quality=90)
  page.wait_for_timeout(1500)
+ def wait(word):
+  game.wait_for_function("phase.innerText.includes('"+word+"')",timeout=120000)
+ def act():game.click('#act')
+ wait('SPACE CENTER')
+ capture('terminal')
+ act()
+ page.keyboard.down('w');page.wait_for_timeout(1100);page.keyboard.up('w')
+ capture('runner')
+ act()
+ page.wait_for_timeout(3700)
+ capture('egress')
+ wait('SHUTTLE');capture('shuttle')
+ act();wait('CAUSEWAY');capture('ride')
+ act()
+ page.mouse.move(730,300);page.mouse.down();page.mouse.move(355,300);page.mouse.up()
+ page.wait_for_timeout(750)
+ capture('rider')
+ wait('PIER');page.wait_for_timeout(2000);capture('arrival')
+ act();wait('TOWER');page.wait_for_timeout(4200);capture('tower')
+ wait('ACCESS');capture('landing')
  capture('walk')
  assert not errors,errors
  page.keyboard.down('d');page.wait_for_timeout(600);page.keyboard.up('d')
@@ -61,5 +77,5 @@ with sync_playwright() as p:
  print('Buffer',game.evaluate('[document.querySelector("canvas").width,document.querySelector("canvas").height]'))
  print('Mean callbacks/s',game.evaluate('1000*(ticks.length-1)/(ticks.at(-1)-ticks[0])'))
  game.click('#act')
- game.wait_for_function("phase.innerText.includes('ACCESS')")
+ wait('SPACE CENTER')
  assert not errors,errors

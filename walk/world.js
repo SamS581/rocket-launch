@@ -293,7 +293,14 @@ let x=0,z=14,yaw=0,pitch=-.08,drag,auto=false,stage=0,t=0,muted=false,voice,step
 const captions=[["There she is. Looks a little bigger in person, huh?","Look down. You can see the whole coast from here.","Follow me across. Last walk in gravity.","I'm right beside you. How's your harness?","Feel that? We're off the ground!","Hey, look out your window. That's home."],["Kestrel crew, your ride is outside. Radio check.","Welcome to the pad. The elevator is waiting.","White room here. Your seat is on the right.","Kestrel, we hear you. Enjoy the ride.","First stage away. You're riding the second stage.","Kestrel, welcome to orbit. How's the view?"]]
 
 function radio(id){
- voice?.pause();voice=new Audio(!window.packed?'../media/'+id+'.mp3':window.parent.embedded[id+'.mp3']);voice.muted=muted;voice.play().catch(()=>{})
+ voice?.pause();voice=new Audio(!window.packed?'../media/'+id+'.mp3':window.parent.embedded[id+'.mp3']);voice.muted=muted
+ if(audio){
+  const source=audio.createMediaElementSource(voice)
+  const pan=audio.createStereoPanner()
+  pan.pan.value=id[0]==='0'?-.32:.08
+  source.connect(pan).connect(bus)
+ }
+ voice.play().catch(()=>{})
  $('line').textContent=(id[0]==='0'?'Milo   /   ':'Control   /   ')+captions[id[0]][id[1]]
 }
 $('sound').onclick=()=>{
@@ -308,6 +315,19 @@ function prompt(title,text,action){
 }
 const port=campus({T,scene,box,solid,oval,batch,print,helmet,white,steel,black,dark,orange,ice})
 const {rover,lift,head,ground}=port
+ // Curved helmet reflections use the same original daylight environment as the windows.
+ const environment=coast.material.map.clone()
+ environment.mapping=T.EquirectangularReflectionMapping
+ environment.repeat.set(1,1)
+ const visorMaterial=new T.MeshBasicMaterial({color:0x293c4c,envMap:environment,combine:T.MixOperation,reflectivity:.45})
+ const lens=new T.Mesh(new T.SphereGeometry(1,32,16),visorMaterial)
+ lens.scale.set(.194,.134,.16);lens.position.set(0,.018,-.116)
+ helmet.add(lens);head.add(lens.clone())
+ function reflection(){
+  if(!coast.material.map.image){requestAnimationFrame(reflection);return}
+  environment.image=coast.material.map.image;environment.needsUpdate=true
+ }
+ reflection()
 rover.position.z=132;lift.position.z=18
 let startX=0,startZ=0,heard=false
 function moveTo(n){
@@ -348,7 +368,7 @@ function approach(dt){
   if(u>=1)moveTo(-6)
  }else if(stage===-5){
   steer()
-  x=mix(startX,0,ease(0,.55))+.39*ease(1.3,2.25)
+  x=mix(startX,0,ease(0,.55))+.62*ease(1.75,2.36)
   z=135-3.65*ease(.4,2.06)+.67*ease(2.11,3)
   h+=.35*ease(.48,1.01)-.19*ease(2,3)
   if(t>=3)moveTo(-4)
@@ -357,6 +377,7 @@ function approach(dt){
   rover.position.z=mix(132,24,ease(.85,15))
   z=rover.position.z+.02
   head.rotation.y=mix(head.rotation.y,heard?-1.29:-.18,1-Math.exp(-dt*3))
+  head.rotation.x=.024*Math.sin(3*t)+(heard&&voice&&!voice.paused?.049*Math.sin(6*t):0)
   if(t>7&&!heard){heard=true;radio('00');$('act').hidden=true}
   if(t>=15)moveTo(-3)
  }else if(stage===-3){
@@ -364,7 +385,7 @@ function approach(dt){
   if(t<1.4)steer()
  }else if(stage===-2){
   if(t<1.65)steer()
-  x=.39*(1-ease(.2,1.1))
+  x=.62*(1-ease(.2,1.1))
   z=mix(24.02,18,ease(0,4.5))
   h+=.16+.19*ease(0,.85)-.35*ease(2.25,2.95)
   foot=true
@@ -389,7 +410,7 @@ function approach(dt){
   noiseGain.gain.setTargetAtTime(stage===-4?.26:stage===-1?.14:.063,audio.currentTime,.18)
   low.frequency.value=stage===-4?260:500
  }
- coast.position.z=z;coast.position.y=lift.position.y
+ coast.scale.setScalar(1+T.MathUtils.smoothstep(z,35,140));coast.position.z=z;coast.position.y=lift.position.y
  return h+lift.position.y
 }
 moveTo(-9)
