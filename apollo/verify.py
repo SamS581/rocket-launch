@@ -6,6 +6,7 @@ with sync_playwright() as pw:
  p=b.new_page(viewport={'width':1040,'height':800})
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
+ p.on('console',lambda m:errors.append(m.text[:400]) if m.type=='error' else None)
  p.on('console',lambda m:print(m.text[:280],flush=True))
  p.goto('http://localhost:8158/'+(sys.argv[1] if len(sys.argv)>1 else 'apollo/#moon'))
  p.wait_for_selector('body[data-ready=yes]',timeout=60000)
@@ -26,4 +27,6 @@ with sync_playwright() as pw:
  choose(p,'#photo');shot('archive')
  choose(p,'#photo');choose(p,'#next');shot('return')
  choose(p,"#next");shot("visor")
+ p.wait_for_function("Number(document.querySelector('canvas').dataset.pose)>.94");shot('gesture')
+ p.wait_for_function("Number(document.querySelector('canvas').dataset.pose)<.04");shot('lowered')
  print('draws',p.locator('canvas').get_attribute('data-frames'))

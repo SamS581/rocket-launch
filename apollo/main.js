@@ -31,13 +31,13 @@ function resize(){
 onresize=resize;resize()
 let seed=19690720
 const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
-const light=new T.DirectionalLight(0xfff6e6,6.2)
+const light=new T.DirectionalLight(0xfffaf2,5.35)
 light.position.set(-32,9.2,3.6);light.target.position.set(-1,0,0)
 light.castShadow=true;light.shadow.mapSize.setScalar(2048)
 Object.assign(light.shadow.camera,{left:-14,right:14,bottom:-9,top:9,near:1,far:62})
 light.shadow.camera.updateProjectionMatrix()
 light.shadow.normalBias=.009;light.shadow.bias=-.00013
-scene.add(light,light.target,new T.HemisphereLight(0xa6bfff,0xfcdfbb,.33))
+scene.add(light,light.target,new T.HemisphereLight(0x9395a1,0xfff8ef,.31))
 const load=new T.TextureLoader()
 const asset=name=>window.assets?.[name]||'assets/'+name
 function map(name,srgb){
@@ -75,10 +75,10 @@ for(let i=0;i<position.count;i++){
  const h=height(x,z),fine=(rand()-.5)*.017
  position.setXYZ(i,x,h+fine,z);uv.setXY(i,x*.48,z*.48)
  const gray=.69+.11*Math.sin(2*x+.4*z)*Math.sin(3*z)+.18*rand()+.06*Math.sin(7*x)
- colors.push(.91*gray,gray,gray*1.14)
+ colors.push(.94*gray,gray,gray*1.09)
 }
 ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));ground.computeVertexNormals()
-const soil=new T.MeshStandardMaterial({map:map('dust.jpg',true),normalMap:map('grain.jpg'),normalScale:new T.Vector2(.66,.66),roughness:1,vertexColors:true})
+const soil=new T.MeshStandardMaterial({map:map('dust.jpg',true),normalMap:map('grain.jpg'),normalScale:new T.Vector2(.93,.93),roughness:1,vertexColors:true})
 const surface=mesh(ground,soil);surface.castShadow=true
 const buckets=new Map()
 function add(geometry,material,x,y,z,rx=0,ry=0,rz=0){
@@ -104,7 +104,7 @@ for(let i=0;i<2150;i++){
 batch()
 const landscape=new Set(scene.children)
 const prints=regolith(soil,rand,contacts)
-const foil=mat(0xb3aba0,.35,.36),white=mat(0xc5c3bc),trim=mat(0xaaa8a2),black=mat(0x26272a),blue=mat(0x4a5364)
+const foil=mat(0xb3aba0,.35,.36),white=mat(0xbdbdb8),trim=mat(0xaaa8a2),black=mat(0x26272a),blue=mat(0x4a5364)
 function box(m,x,y,z,w,h,d,r=.015,rx=0,ry=0,rz=0){
  add(new RoundedBoxGeometry(w,h,d,1,r),m,x,y,z,rx,ry,rz)
 }
@@ -114,7 +114,7 @@ function oval(m,x,y,z,w,h,d,rx=0){
 function cylinder(m,x,y,z,r,h,rx=0,rz=0){
  add(new T.CylinderGeometry(r,r,h,20),m,x,y,z,rx,0,rz)
 }
-// An unanimated exhibition mannequin, with no face or portrait likeness.
+// Anonymous model with articulated sleeves and no face or portrait likeness.
 const fabric=texture(1969,true)
 white.bumpMap=trim.bumpMap=fabric
 white.bumpScale=trim.bumpScale=.00046
@@ -164,11 +164,6 @@ for(const s of [-1,1]){
  for(const y of [.431,.49,.535])cylinder(trim,x,y,.011,.127,.019)
  box(blue,x,.112,.095,.232,.19,.386,.066)
  box(black,x,.049,.094,.24,.049,.396,.019)
- sleeve(white,.266*s,1.209,.016,.102,.345,-.08,s*.21)
- sleeve(white,.291*s,.926,.101,.093,.316,-.43,s*.06)
- cylinder(trim,.294*s,.802,.151,.093,.061,-.43)
- oval(trim,.291*s,.737,.198,.086,.119,.08,-.49)
- for(let k=0;k<4;k++)oval(blue,.29*s,.661,.145+.03*k,.034,.069,.017,-.37)
  cylinder(trim,.208*s,1.621,.036,.071,.032,0,Math.PI/2)
  const curve=new T.CatmullRomCurve3([[.2*s,1.02,.183],[.276*s,.813,.16],[.294*s,.78,-.16],[.198*s,1.104,-.37]].map(a=>new T.Vector3(...a)))
  add(new T.TubeGeometry(curve,25,.016,8,false),white,0,0,0)
@@ -183,8 +178,6 @@ for(const s of [-1,1]){
 }
 // Cloth piping, glove thumbs, stitched pockets and pack edging.
 for(const s of [-1,1]){
- oval(trim,s*.247,.765,.255,.031,.065,.029,-.5)
- for(const y of [.811,.841])cylinder(blue,s*.294,y,.15,.095,.008,-.43)
  for(const y of [.409,.46,.58,.614])cylinder(white,s*.13,y,.012,.124,.021)
  for(const y of [.65,.77])box(trim,s*.182,y,.15,.107,.008,.009,.002)
  for(let i=0;i<3;i++)cylinder(i===1?blue:trim,s*.112,1.067+i*.071,.21,.026,.036,Math.PI/2)
@@ -204,6 +197,64 @@ for(const s of [-1,1]){
 }
 for(let j=0;j<4;j++)cylinder(j%2?trim:white,0,1.402+j*.013,.035,.206,.012)
 batch(suit)
+// Anonymous gallery figure. Local joint pivots keep the elbow and cuff connected.
+const arms=[]
+function joint(parent,x,y,z){
+ const pivot=new T.Group(),geometry=new T.Group()
+ parent.add(pivot);pivot.position.set(x,y,z);pivot.add(geometry)
+ geometry.position.set(-x,-y,-z)
+ return {pivot,geometry}
+}
+for(const s of [-1,1]){
+ const shoulder=joint(suit,.238*s,1.35,.005)
+ oval(white,.24*s,1.323,.01,.106,.115,.108)
+ sleeve(white,.266*s,1.209,.016,.102,.345,-.08,s*.21)
+ oval(white,.29*s,1.055,.035,.102,.097,.102)
+ batch(shoulder.geometry)
+ const elbow=joint(shoulder.geometry,.29*s,1.057,.035)
+ sleeve(white,.291*s,.926,.101,.093,.316,-.43,s*.06)
+ cylinder(trim,.294*s,.802,.151,.093,.061,-.43)
+ for(const y of [.811,.841])cylinder(blue,s*.294,y,.15,.095,.008,-.43)
+ batch(elbow.geometry)
+ const wrist=joint(elbow.geometry,.294*s,.797,.156)
+ // Curved fingers with reinforced pads and stitched knuckles.
+ box(trim,s*.294,.737,.194,.108,.131,.14,.047,-.43)
+ box(white,s*.344,.741,.19,.019,.084,.096,.009,-.43)
+ for(let k=0;k<4;k++){
+  const z=.163+.032*k
+  const y=.665+.009*Math.abs(2-k)-.007*k
+  const finger=new T.CatmullRomCurve3([
+   [.302*s,.717,z-.017],[.304*s,y+.01,z],
+   [.283*s,y-.024,z+.014],[.251*s,y-.033,z+.02]
+  ].map(v=>new T.Vector3(...v)))
+  add(new T.TubeGeometry(finger,14,.017,9,false),trim,0,0,0)
+  oval(blue,.25*s,y-.033,z+.02,.025,.018,.016)
+  oval(white,.316*s,y+.008,z,.009,.023,.014,-.31)
+ }
+ oval(trim,s*.237,.738,.236,.029,.058,.028,-.61)
+ oval(blue,s*.226,.704,.266,.024,.028,.021,-.61)
+ for(let i=-1;i<=1;i++)box(trim,s*.355,.738,.19+i*.021,.005,.056,.003,.001,-.43)
+ batch(wrist.geometry)
+ arms.push({side:s,shoulder:shoulder.pivot,elbow:elbow.pivot,wrist:wrist.pivot})
+}
+let poseTime=0,previousPose=-1
+function pose(dt){
+ const smooth=T.MathUtils.smoothstep
+ if(view===4&&!hold&&!keys.size)poseTime+=Math.min(.35,dt)
+ const u=matchMedia('(prefers-reduced-motion: reduce)').matches?0:
+  smooth(poseTime,.55,3.2)-smooth(poseTime,5.1,8.7)
+ if(Math.abs(previousPose-u)<.002)return
+ previousPose=u
+ for(const {side,shoulder,elbow,wrist} of arms){
+  const lift=side===1?u:u*.24
+  shoulder.rotation.set(-.09-lift*.29,0,side*(.02+.13*lift))
+  elbow.rotation.set(-.23-lift*.99,-side*(.08+.41*lift),0,'YXZ')
+  wrist.rotation.set(.08+.12*lift,-side*.31*lift,.17*side)
+ }
+ dirty=true;renderer.shadowMap.needsUpdate=true
+ canvas.dataset.pose=u.toFixed(3)
+}
+
 // Static folded cloth held by the horizontal bar.
 const fx=-.51,fz=0
 cylinder(foil,fx,1.13,fz,.017,2.28)
@@ -259,7 +310,7 @@ const stops=[
 ]
 let view=0,x,z,yaw,pitch,drag,hold=false,last=0
 function visit(i){
- dirty=true;view=i;[x,z,yaw,pitch]=stops[i]
+ pose.last=0;poseTime=0;previousPose=-1;dirty=true;view=i;[x,z,yaw,pitch]=stops[i]
  $('title').textContent=stops[i][4];$('next').textContent=stops[i][5]+' →'
 }
 visit(0)
@@ -420,7 +471,7 @@ openChapter(location.hash==='#moon'?moon:0)
 function loop(time){
  requestAnimationFrame(loop)
  const dt=Math.min(.18,(time-last)/1000);last=time
- if(options.open||!$('compare').hidden||!$('album').hidden)return
+ if(options.open||!$('compare').hidden||!$('album').hidden){pose.last=time;return}
  const fov=mode==='museum'?83:(mode==='van'||mode==='room'||mode==='lift'||mode==='road')?62:cam.aspect<1?60:41
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
  if(mode==='museum'){
@@ -475,6 +526,8 @@ function loop(time){
   if(u>=1)openChapter(chapter+1)
   return
  }
+ if(mode==='surface')pose(Math.min(.4,(time-(pose.last||time))/1000))
+ pose.last=time
  if(!dirty&&!hold&&!keys.size)return
  dirty=false
  const f=Number(hold||keys.has('KeyW'))-Number(keys.has('KeyS'))

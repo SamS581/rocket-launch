@@ -48,6 +48,9 @@ export function regolith(material,random,contacts){
    #include <map_fragment>
    vec2 p=vMapUv/.48;
    float streak=texture2D(map,mat2(.061,.049,-.049,.061)*p).g;
+   vec2 micro=mat2(1.61,.8,-.8,1.61)*p;
+   float flecks=texture2D(map,micro).r;
+   diffuseColor.rgb*=clamp(.65+flecks*1.65,.65,1.45);
    float tread=texture2D(tracks,p*(84./2048.)+.5).r;
    diffuseColor.rgb*=clamp(.55+1.9*streak,.6,1.65)*mix(1.,1.992*tread,walked);
   `).replace('#include <normal_fragment_maps>',`
@@ -57,6 +60,17 @@ export function regolith(material,random,contacts){
     vec2 slope=vec2(texture2D(tracks,st+off.xy).r-texture2D(tracks,st-off.xy).r,
                     texture2D(tracks,st+off.yx).r-texture2D(tracks,st-off.yx).r);
     normal=normalize(normal-mat3(viewMatrix)*vec3(slope.x,0.,slope.y)*.43*walked);
+  `).replace('#include <opaque_fragment>',`
+   // Stylized mixture of diffuse and single scattering on dusty ground.
+   // Three supplies both light direction and surface normals in eye space.
+   vec3 eye=normalize(vViewPosition);
+   vec3 sun=directionalLights[0].direction;
+   float incidence=max(0.,dot(normal,sun));
+   float emission=max(.0,dot(normal,eye));
+   float opposition=pow(max(0.,dot(sun,eye)),9.);
+   float response=mix(.95,1.14/(.34+incidence+emission),.51);
+   outgoingLight*=clamp(response,.75,1.8)*(1.16+.55*opposition);
+   #include <opaque_fragment>
   `)
  }
  let lastX,lastZ,side=1

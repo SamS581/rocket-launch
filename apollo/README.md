@@ -13,7 +13,7 @@ Serve the repository with `python3 -m http.server 8158` and open http://localhos
 | --- | --- | --- |
 | ![NASA AS11-40-5875](assets/as11-40-5875.jpg) | ![View toward the flag](evidence/flag.jpg) | ![Same heading from the right](evidence/translated.jpg) |
 
-NASA's photograph places the flag left of center, Aldrin to its right and a sliver of Eagle at the left edge. The horizon lies roughly 36% down the source. The rendered horizon is about 37% down the 1040 × 800 image. The horizontal framing differs from the nearly square photograph. A fixed heading and translated camera reveal parallax against the distant terrain. Footprints, small craters, reflected light and fabric shapes remain visibly synthetic. The mannequin is a stationary anonymous exhibit, not a digital likeness. This is a still arrangement from later in the surface excursion, not the instant of first footfall.
+NASA's photograph places the flag left of center, Aldrin to its right and a sliver of Eagle at the left edge. The horizon lies roughly 36% down the source. The rendered horizon is about 37% down the 1040 × 800 image. The horizontal framing differs from the nearly square photograph. A fixed heading and translated camera reveal parallax against the distant terrain. Footprints, small craters, reflected light and fabric shapes remain visibly synthetic. The anonymous mannequin has a short original arm movement in the close view. The scene evokes a later point in the excursion.
 
 ![View toward Eagle](evidence/eagle.jpg)
 
