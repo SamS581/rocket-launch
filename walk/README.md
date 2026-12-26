@@ -49,3 +49,9 @@ See the [matched views and performance data](../evidence/study/README.md). The p
 The cabin crewmate in suit.js uses shaped fabric cross sections, individual finger meshes, a procedural sleeve badge and separately moving upper body and helmet. The interior reflection is an artistic cube map based on the cabin's light fixtures. It cannot reflect arbitrary objects. The shuttle retains its simpler seated body. The crew member does not walk between seats. No new voice or third-party character data was used.
 
 Use `python3 visual_test.py` for the fixed eye-height study and `python3 verify.py --packed` for actual interaction. The former is a rendering control. Only the latter follows the continuous journey.
+
+### Packed playback result for 45494f4
+
+The shared file passed `python3 verify.py --packed` over local HTTP in headless Chromium with SwiftShader. A 960 × 600 viewport used the automatic software profile at a 600 × 375 drawing buffer. Across the interactive route and captures it averaged 10.08 animation callbacks/s. The test reached orbit, exchanged a final reply and returned to the space center on replay. See [the actual seated view](../evidence/seated.jpg), [left turn](../evidence/companion.jpg), [rear check](../evidence/closed.jpg) and [orbit](../evidence/orbit3d.jpg). These results are from a single run. Do not interpret differences from earlier full-route timings as a controlled speedup.
+
+The fixed-pose high-quality comparison measured a median of 2.73 callbacks/s across five views compared with 4.17 for the earlier source. Both numbers come from the same software GPU at 960 × 600. This remains below smooth real-time playback. Next profile draw calls and shader costs on a hardware GPU, improve ambient contact around the shoulder and seat, and animate the gloves and shuttle figure. The current cabin suit has no finger articulation, cloth simulation or facial performance.
