@@ -1,3 +1,4 @@
+from controls import choose
 from playwright.sync_api import sync_playwright
 import sys
 with sync_playwright() as pw:
@@ -14,15 +15,15 @@ with sync_playwright() as pw:
   p.screenshot(path='evidence/'+name+'.jpg',quality=92)
   print(name,flush=True)
  p.evaluate('window.ts=[];requestAnimationFrame(function tick(t){ts.push(t);requestAnimationFrame(tick)})')
- shot('flag')
+ p.wait_for_timeout(3700);shot('flag')
  p.keyboard.down('d')
  p.wait_for_function("Number(document.querySelector('canvas').dataset.eye.split(',')[0])>0.78",timeout=60000)
  p.keyboard.up('d')
  print('translated eye',p.locator('canvas').get_attribute('data-eye'))
  shot('translated')
- p.click('#reset');p.click('#next');shot('eagle')
- p.click('#next');shot('dust')
- p.click('#photo');shot('archive')
- p.click('#photo');p.click('#next');shot('return')
- p.click("#next");shot("visor")
+ choose(p,'#reset');p.wait_for_timeout(3800);choose(p,'#next');shot('eagle')
+ choose(p,'#next');shot('dust')
+ choose(p,'#photo');shot('archive')
+ choose(p,'#photo');choose(p,'#next');shot('return')
+ choose(p,"#next");shot("visor")
  print('draws',p.locator('canvas').get_attribute('data-frames'))

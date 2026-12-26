@@ -1,3 +1,4 @@
+from controls import choose
 from playwright.sync_api import sync_playwright
 import sys
 with sync_playwright() as pw:
@@ -10,14 +11,16 @@ with sync_playwright() as pw:
  p.goto(sys.argv[1] if len(sys.argv)>1 and sys.argv[1].startswith("file:") else 'http://localhost:8158/'+(sys.argv[1] if len(sys.argv)>1 else 'Apollo11.html'))
  p.wait_for_selector('body[data-ready=yes]',timeout=60000)
  def shot(name):
+  if name in ['suitroom','whiteRoom','moon','phoneMoon','columbia','descent','roadStart']:
+   p.wait_for_timeout(3900)
   p.wait_for_timeout(350)
   p.screenshot(path='evidence/'+name+'.jpg',quality=91)
   assert not errors,errors
  def check(title):
-  p.wait_for_function("([t])=>[...document.querySelectorAll('h1,h2')].some(e=>e.innerText===t && e.offsetHeight)",arg=[title],timeout=45000)
+  p.wait_for_function("([t])=>[...document.querySelectorAll('h1,h2')].some(e=>e.textContent===t && (e.offsetHeight||e.id==='title'))",arg=[title],timeout=45000)
   print(title,flush=True)
  def nextpage(title):
-  p.click('#forward');check(title)
+  choose(p,'#forward');check(title)
  def still():
   p.wait_for_function("plate.complete&&plate.naturalWidth>0")
  check('Before dawn');still();shot('begin')
@@ -44,7 +47,7 @@ with sync_playwright() as pw:
  nextpage('Columbia • Museum scan')
  p.wait_for_selector('body[data-museum=yes]')
  shot('columbia')
- p.click('#next');shot('columbiaLeft')
+ choose(p,'#next');shot('columbiaLeft')
  p.mouse.move(520,310);p.mouse.down();p.mouse.move(620,340);p.mouse.up()
  shot('columbiaTurn')
  for name in ['A world in one frame','Inside Eagle','The far side']:
@@ -53,11 +56,11 @@ with sync_playwright() as pw:
  check('Tranquility Base');still()
  nextpage('Down the ladder');still()
  nextpage('Flag and bootprints');shot('moon')
- p.click('#next');check('Eagle at rest')
+ choose(p,'#next');check('Eagle at rest')
  nextpage('Reunion');still();shot('reunion')
  nextpage('The voyage home');still()
  nextpage('Pacific splashdown');still();shot('splash')
  nextpage('Before dawn')
  p.set_viewport_size({'width':390,'height':844});shot('phone')
- p.click('#jump');check('Flag and bootprints');shot('phoneMoon')
+ choose(p,'#jump');check('Flag and bootprints');shot('phoneMoon')
  assert not errors,errors

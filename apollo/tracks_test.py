@@ -1,3 +1,4 @@
+from controls import choose
 """Return to the same downward view after walking to inspect new impressions."""
 from playwright.sync_api import sync_playwright
 import json
@@ -11,13 +12,13 @@ with sync_playwright() as pw:
  page.mouse.move(450,590)
  page.mouse.up()
  def shot(label):
-  page.wait_for_timeout(800)
+  page.wait_for_timeout(3950)
   page.screenshot(path='evidence/'+label+'.jpg',quality=92)
  shot('clean')
  page.keyboard.down('w')
  page.wait_for_function("Number(document.querySelector('canvas').dataset.eye.split(',')[2])<4.7")
  page.keyboard.up('w')
- page.click('#reset')
+ choose(page,'#reset')
  page.mouse.move(450,160)
  page.mouse.down()
  page.mouse.move(450,590)

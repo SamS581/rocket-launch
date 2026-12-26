@@ -247,19 +247,59 @@ $('reset').onclick=()=>visit(0)
 $('photo').onclick=()=>{
  dirty=true;$('compare').hidden=!$('compare').hidden
  $('photo').textContent=$('compare').hidden?'NASA photograph':'Return to 3D'
- document.querySelector('footer').hidden=!$('compare').hidden
  $('photo').textContent=$('compare').hidden?'NASA photograph':'Return to 3D'
 }
-const keys=new Set()
-onkeydown=e=>keys.add(e.code)
+const keys=new Set(),options=$('options')
+let cueVersion=0,pausedAt=0,cueTimer,press,touchTimer
+const walkable=()=>['van','room','surface'].includes(mode)
+function cue(text){
+ clearTimeout(cueTimer)
+ $('cue').textContent=text
+ $('cue').classList.toggle('show',!!text)
+ const version=++cueVersion
+ if(text)requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(version===cueVersion)cueTimer=setTimeout(()=>$('cue').classList.remove('show'),2700)
+ }))
+}
+function pause(){
+ if(options.open)return
+ if(!$('compare').hidden){$('photo').click();return}
+ keys.clear();hold=false;drag=null;cue('')
+ pausedAt=performance.now()
+ options.showModal()
+}
+function resume(){
+ if(!options.open)return
+ started+=performance.now()-pausedAt
+ options.close();document.activeElement?.blur()
+ dirty=true
+}
+options.oncancel=e=>{e.preventDefault();resume()}
+options.addEventListener('click',e=>{if(e.target.closest('button'))resume()},true)
+$('access').onclick=$('menu').onclick=pause
+$('advance').onclick=()=>$('forward').click()
+$('closePhoto').onclick=()=>$('photo').click()
+onkeydown=e=>{
+ if(options.open||e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.code==='Escape'&&!e.repeat){e.preventDefault();pause();return}
+ if(!$('compare').hidden||e.target.tagName==='BUTTON'&&e.target.offsetWidth>0&&['Space','Enter'].includes(e.code))return
+ if(e.code==='Space'){e.preventDefault();if(!e.repeat)$('forward').click();return}
+ if(e.code==='KeyV'&&!$('next').hidden&&!e.repeat){$('next').click();return}
+ if(e.code==='ArrowUp'||e.code==='ArrowDown')pitch=T.MathUtils.clamp(pitch+(e.code==='ArrowUp'?.06:-.06),-1.42,1.23)
+ keys.add(e.code);dirty=true
+}
 onkeyup=e=>keys.delete(e.code)
-onblur=()=>{keys.clear();hold=false}
-$('walk').onpointerdown=e=>{$('walk').setPointerCapture(e.pointerId);hold=true}
-$('walk').onlostpointercapture=()=>hold=false
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}
-canvas.onlostpointercapture=()=>drag=null
+onblur=()=>{keys.clear();hold=false;clearTimeout(touchTimer);press=drag=null}
+canvas.onpointerdown=e=>{
+ canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]
+ press=[...drag]
+ if(walkable())touchTimer=setTimeout(()=>{hold=true;press=null},350)
+}
+canvas.onpointerup=()=>{if(press)pause()}
+canvas.onlostpointercapture=()=>{drag=press=null;hold=false;clearTimeout(touchTimer)}
 canvas.onpointermove=e=>{
  if(!drag)return
+ if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>6){press=null;clearTimeout(touchTimer)}
  dirty=true;yaw-=(e.clientX-drag[0])*.003
  pitch=T.MathUtils.clamp(pitch-(e.clientY-drag[1])*.003,-1.42,1.23)
  drag=[e.clientX,e.clientY]
@@ -303,7 +343,7 @@ function openChapter(i){
  const [id,day,title,description,credit]=journey[i]
  mode=id;dirty=true;hold=false;keys.clear()
  renderer.shadowMap.needsUpdate=true
- $('compare').hidden=true;document.querySelector('footer').hidden=false
+ $('compare').hidden=true
  const isMoon=id==='surface',isVan=id==='van',scan=id==='museum',fly=id==='descent',archive=id!=="road"&&id!=="room"&&!isMoon&&!isVan&&!fly&&!scan
  $('album').hidden=!archive
  $('photo').hidden=!isMoon&&!isVan
@@ -316,29 +356,28 @@ function openChapter(i){
  $('jump').hidden=isMoon
  $('back').hidden=i===0
  $('next').hidden=!isMoon&&!scan
- $('walk').hidden=id!=='room'&&!isMoon&&!isVan
  $('forward').textContent=i===journey.length-1?'Start again':i===moon-1?'Explore in 3D →':i===moon?'Reunion →':'Continue →'
- $('progress').style.width=(i+1)*100/journey.length+'%'
  $('meta').textContent=scan?'SMITHSONIAN   /   3D COLLECTION':archive?'':'JULY 1969   /   '+(fly||id==='road'?'CINEMATIC RECONSTRUCTION':'3D RECONSTRUCTION')
- $('title').textContent=archive?'':title
- $('hint').textContent=archive?'':isMoon?'WASD or hold to walk. Drag to look.':description
- document.querySelector('footer span').hidden=archive
- document.querySelector('footer').style.justifyContent='flex-end'
+ $('title').textContent=title
+ $('hint').textContent=archive?'':isMoon?'':description
  if(archive){
-  $('date').textContent=day+' 1969    /    '+String(i+1).padStart(2,'0')+' OF '+journey.length
+  $('date').textContent=day+' 1969    /    '+'APOLLO 11'
   $('headline').textContent=title;$('description').textContent=description
   $('credit').textContent='NASA  /  '+credit
   $('plate').alt=title
   if(id==='launch'){
    let j=0
    $('plate').src=archival('0-6')
-   timer=setInterval(()=>{j=(j+1)%3;$('plate').src=archival('0-'+(j+6))},1450)
+   timer=setInterval(()=>{if(options.open)return;j=(j+1)%3;$('plate').src=archival('0-'+(j+6))},1450)
   }else $('plate').src=archival(id)
  }else if(scan)seat(0)
  else if(isMoon)visit(0)
  else if(id==='room'){x=0;z=3.42;yaw=0;pitch=-.08}
  else if(isVan){x=0;z=13.93;yaw=0;pitch=-.1}
  else {started=performance.now();if(id==='road'){yaw=-1.21;pitch=.085}}
+ $('advance').textContent=i===journey.length-1?'Start again':i===0?'Begin →':'Continue →'
+ $('help').textContent=archive?'Space to continue · Escape for options':(walkable()?'WASD or hold to walk. ':'')+'Drag to look around. '+(scan||isMoon?'V changes view. ':'')+'Space to continue. Tap or Escape for options.'
+ cue(archive?'':id==='road'?'Imagined ride · time compressed':fly?'Reconstructed descent · time compressed':scan?'Drag to look · V changes view · Esc for options':(matchMedia('(pointer:coarse)').matches?'Hold to walk · drag to look · tap for options':'WASD to walk · drag to look · Esc for options'))
  prints.chapter(fly)
  for(const obj of scene.children)if(obj.userData.exhibit)obj.visible=!fly
 }
@@ -351,7 +390,7 @@ openChapter(location.hash==='#moon'?moon:0)
 function loop(time){
  requestAnimationFrame(loop)
  const dt=Math.min(.18,(time-last)/1000);last=time
- if(!$('compare').hidden||!$('album').hidden)return
+ if(options.open||!$('compare').hidden||!$('album').hidden)return
  const fov=mode==='museum'?83:(mode==='van'||mode==='room'||mode==='road')?62:cam.aspect<1?60:41
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
  if(mode==='museum'){
