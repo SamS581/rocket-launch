@@ -16,3 +16,5 @@ The transfer van, cinematic descent and walkable surface are interpretations. Th
 ## Kestrel archive
 
 The earlier fictional civilian experience remains separate. [Kestrel documentation](KESTREL.md) · [3D edition](Kestrel-3D.html) · [Illustrated edition](Kestrel.html) · [Exterior comparison](evidence/exterior/README.md). Serve /story.html for the original Kestrel entry, or /story.html#story for its illustrated fallback.
+
+[Walking test, NASA bootprint comparison and performance](apollo/SURFACE.md)

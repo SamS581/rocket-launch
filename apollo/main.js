@@ -1,3 +1,4 @@
+import {regolith} from './regolith.js'
 import {departure} from './van.js'
 import {journey} from './journey.js'
 import {crinkles} from './foil.js'
@@ -37,7 +38,7 @@ const load=new T.TextureLoader()
 const asset=name=>window.assets?.[name]||'assets/'+name
 function map(name,srgb){
  const texture=load.load(asset(name),()=>dirty=true)
- texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.anisotropy=4
+ texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.anisotropy=software?1:4
  if(srgb)texture.colorSpace=T.SRGBColorSpace
  return texture
 }
@@ -62,9 +63,9 @@ function height(x,z){
  }
  return h-Math.max(0,dist-65)*.017
 }
-const ground=new T.PlaneGeometry(2,2,176,176).rotateX(-Math.PI/2)
+const ground=new T.PlaneGeometry(2,2,256,256).rotateX(-Math.PI/2)
 const {position,uv}=ground.attributes,colors=[]
-function expand(u){return u*15+Math.pow(u,7)*129}
+function expand(u){return u*19+u**3*28+u**15*97}
 for(let i=0;i<position.count;i++){
  const x=expand(position.getX(i)),z=expand(position.getZ(i))
  const h=height(x,z),fine=(rand()-.5)*.017
@@ -74,7 +75,7 @@ for(let i=0;i<position.count;i++){
 }
 ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));ground.computeVertexNormals()
 const soil=new T.MeshStandardMaterial({map:map('dust.jpg',true),normalMap:map('grain.jpg'),normalScale:new T.Vector2(.66,.66),roughness:1,vertexColors:true})
-const surface=mesh(ground,soil);surface.castShadow=false
+const surface=mesh(ground,soil);surface.castShadow=true
 const buckets=new Map()
 function add(geometry,material,x,y,z,rx=0,ry=0,rz=0){
  if(geometry.index)geometry=geometry.toNonIndexed()
@@ -95,21 +96,7 @@ for(let i=0;i<2150;i++){
 }
 batch()
 const landscape=new Set(scene.children)
-// Dark impressions and ridges along an illustrative walking track.
-const dust=mat(0x3d393a),edge=mat(0x87837f)
-for(let trail=0;trail<3;trail++){
- for(let j=0;j<28;j++){
-  const x=-6+j*.39+rand()*.09,z=.54+trail*1.56+Math.sin(j*.31+trail)*.82+(j%2?.116:-.116)+.049*rand()
-  const a=-1.57+.56*Math.cos(j*.31+trail)+.52*(rand()-.5)
-  const h=height(x,z)
-  add(new T.CircleGeometry(1,20).scale(.074,.154,1),dust,x,h+.012,z,-Math.PI/2,a)
-  for(let k=-4;k<=4;k++){
-   const u=k*.029
-   add(new T.BoxGeometry(.116,.008,.009),edge,x+Math.sin(a)*u,h+.017,z+Math.cos(a)*u,0,a)
-  }
- }
-}
-batch()
+const prints=regolith(soil,rand)
 const foil=mat(0xb3aba0,.35,.36),white=mat(0xe7e3d8),trim=mat(0xaaa8a2),black=mat(0x26272a),blue=mat(0x4a5364)
 function box(m,x,y,z,w,h,d,r=.015,rx=0,ry=0,rz=0){
  add(new RoundedBoxGeometry(w,h,d,1,r),m,x,y,z,rx,ry,rz)
@@ -320,6 +307,7 @@ function openChapter(i){
  else if(isMoon)visit(0)
  else if(isVan){x=0;z=4.72;yaw=0;pitch=-.1}
  else started=performance.now()
+ prints.chapter(fly)
  for(const obj of scene.children)if(obj.userData.exhibit)obj.visible=!fly
 }
 $('jump').onclick=()=>openChapter(moon)
@@ -344,8 +332,8 @@ function loop(time){
  if(mode==='descent'){
   const u=T.MathUtils.clamp((time-started)/11000,0,1)
   const ease=1-(1-u)**2
-  cam.position.set(2.4+6*(1-ease),2.4+27*(1-ease),-14+35*(1-ease))
-  cam.rotation.set(-.73+.31*ease,.21,0,'YXZ')
+  cam.position.set(2.4+6*(1-ease),2.4+17*(1-ease),-14+46*(1-ease))
+  cam.rotation.set(-.14-.21*Math.sin(u*Math.PI)+.06*ease,.21-.17*ease,.036*Math.sin(2*Math.PI*u),'YXZ')
   renderer.render(scene,cam)
   if(u>=1)openChapter(chapter+1)
   return
@@ -361,6 +349,7 @@ function loop(time){
   z=T.MathUtils.clamp(Z,-3.94,4.9)
   x=T.MathUtils.clamp(X,z<1.46?-.47:-1.19,z<1.46?.47:1.19)
  }else if(Math.hypot(X,Z)<21&&Math.hypot(X+7.72,Z+2.65)>4.5&&Math.hypot(X-1.27,Z-.54)>.59&&Math.hypot(X-fx,Z)>.38){x=X;z=Z}
+ if(mode==="surface")prints.step(x,z,yaw)
  cam.position.set(x,mode==="van"?1.59+.61*T.MathUtils.smoothstep(1.48-z,0,1.06):1.57+height(x,z),z)
  cam.rotation.set(pitch,yaw,0,'YXZ')
  renderer.render(mode==="van"?bay:scene,cam)
