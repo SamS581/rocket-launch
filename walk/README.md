@@ -38,6 +38,14 @@ The software profile uses diffuse shading, basic shadows and a 600-pixel width c
 
 Continue with rigged figures that transfer between locations, closer contact shadows, more natural terrain and a dedicated hardware benchmark. Keep the original voice provenance in the parent README. Validate profile changes against both seated sightlines and early translated screenshots.
 
-## Verified campus build
+## Earlier campus build at 890ecf9
 
 The packed run in headless Chromium using SwiftShader completed departure, shuttle, crew reply, lift, bridge movement, boarding, looking back, center-screen click, countdown, orbit, radio and replay. Measured mean requestAnimationFrame frequency was 8.44 callbacks/s over the test with a 600 × 375 drawing buffer at 960 × 600. This is visibly slow software rendering. The test does not establish headset comfort or real-time performance on consumer hardware. Separate tests verified that both the server entry and packed entry advanced their first audio clip and reopened story mode. Voice intelligibility and physical file opening remain unverified. The lift vista has a visible boundary where the ground mesh ends. Distant scenery is a generated cylindrical background.
+
+## Boarding material and suit pass
+
+See the [matched views and performance data](../evidence/study/README.md). The printed atlas, seat trim, hatch layers and deck are in outfitting.js. The [CC0 metal maps](materials/README.md) are built into the shared file by bundle.py. Rebuild it whenever texture content changes. The high profile uses 2048-square filtered directional shadows. Software rendering uses a 1024-square basic map and omits the normals on small pale surfaces. Both use roughness and normal detail on blue painted metal.
+
+The cabin crewmate in suit.js uses shaped fabric cross sections, individual finger meshes, a procedural sleeve badge and separately moving upper body and helmet. The interior reflection is an artistic cube map based on the cabin's light fixtures. It cannot reflect arbitrary objects. The shuttle retains its simpler seated body. The crew member does not walk between seats. No new voice or third-party character data was used.
+
+Use `python3 visual_test.py` for the fixed eye-height study and `python3 verify.py --packed` for actual interaction. The former is a rendering control. Only the latter follows the continuous journey.

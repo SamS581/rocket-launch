@@ -10,6 +10,11 @@ Run `python3 -m http.server 8124` from the extracted repository and open [the so
 2. Take the right seat and talk to Milo. At the pier, step outside. The glass lift meets the access bridge.
 3. Walk to the hatch or select **Join crew**. Climb aboard and answer Milo using the center display or the reply button. Let the compressed flight play, then call control from orbit.
 
+[Compare the same five boarding views before and after the material pass](evidence/study/README.md) · [Texture sources and licenses](walk/materials/README.md)
+
+![Revised boarding threshold](evidence/study/after/threshold.jpg)
+![Seated crew detail](evidence/study/after/crew.jpg)
+
 ![Departure](evidence/terminal.jpg)
 ![Shuttle](evidence/rider.jpg)
 ![Tower](evidence/tower.jpg)

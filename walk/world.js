@@ -1,3 +1,5 @@
+import {seatedSuit,cabinProbe} from './suit.js'
+import {outfit} from './outfitting.js'
 import {campus} from './campus.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -11,7 +13,7 @@ renderer.shadowMap.autoUpdate=false
 const gl=renderer.getContext()
 const info=gl.getExtension('WEBGL_debug_renderer_info')
 const software=info&&/swiftshader|llvmpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
-renderer.shadowMap.type=software?T.BasicShadowMap:T.PCFShadowMap
+renderer.shadowMap.type=software?T.BasicShadowMap:T.PCFSoftShadowMap
 function resize(){
  renderer.setPixelRatio(Math.min(1,(software?600:1440)/innerWidth))
  renderer.setSize(innerWidth,innerHeight)
@@ -21,11 +23,11 @@ function resize(){
 }
 onresize=resize;resize()
 const white=0xe0e6ea,steel=0x89959e,black=0x17232f,dark=0x344556,orange=0xf89332,ice=0x64e8ff
-const sun=new T.DirectionalLight(0xffecd4,2.35)
+const sun=new T.DirectionalLight(0xffecd4,2.85)
 sun.position.set(8,7,12);sun.target.position.set(0,0,6)
-scene.add(sun,sun.target,new T.HemisphereLight(0xe8f4ff,0x8995a5,1.95))
+scene.add(sun,sun.target,new T.HemisphereLight(0xe8f4ff,0x8491a0,1.47))
 Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:.2,far:32})
-sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.014
+sun.shadow.mapSize.setScalar(software?1024:2048);sun.shadow.normalBias=.007;sun.shadow.bias=-.00024
 sun.castShadow=true;renderer.shadowMap.needsUpdate=true
 scene.background=new T.Color(0xa9dbfb)
 const parts=[],mat=software?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshStandardMaterial({vertexColors:true,roughness:.69})
@@ -109,7 +111,7 @@ for(let i=0;i<24;i++){
  oval(dark,.93*Math.cos(a),1.18+1.16*Math.sin(a),.1,.026,.026,.013)
 }
 for(const s of [-1,1]){
- box(orange,1.1*s,1.28,.12,.065,.52,.085,.03)
+
  for(const y of [1.05,1.51])box(black,1.1*s,y,.06,.1,.08,.12)
 }
 print('KESTREL     /     01',0,2.51,.02,1.16,.2)
@@ -226,36 +228,30 @@ function choose(e){
 }
 batch()
 // Seated companion and first-person suit
-for(const x of [-.57,.57]){
+for(const x of [.57]){
  for(const s of [-1,1]){
   oval(white,x+s*.15,.83,-2.18,.145,.145,.39)
   oval(white,x+s*.15,.57,-2.48,.136,.36,.13,-.25)
   oval(black,x+s*.15,.23,-2.63,.15,.13,.24)
   oval(black,x+s*.285,.94,-2.15,.099,.08,.17)
   oval(white,x+s*.28,.95,-1.94,.103,.105,.21)
-  if(x<0){
-   oval(white,x+s*.27,1.19,-1.78,.105,.27,.12,.28)
-   box(black,x+s*.122,1.2,-2,.085,.53,.048,.017,.15,0,s*.17)
-  }
- }
- if(x<0){
-  oval(white,x,1.17,-1.81,.26,.365,.207,.14)
-  oval(white,x,1.42,-1.83,.155,.145,.15)
-  oval(black,x,1.45,-1.83,.19,.055,.18)
  }
 }
 batch()
 oval(white,0,0,0,.195,.21,.22)
 oval(black,0,.008,-.092,.196,.152,.171)
-oval(0x233749,0,.018,-.114,.191,.126,.156)
-oval(0x98b8cc,0,.082,-.244,.09,.009,.008)
-oval(0x99b6ce,.102,.07,-.223,.018,.026,.009)
+oval(0x233749,0,.018,-.114,.181,.114,.148)
+
+
 oval(steel,0,-.149,-.115,.094,.016,.043)
 for(const s of [-1,1])oval(steel,s*.19,-.02,0,.025,.072,.072)
 const helmet=batch();helmet.position.set(-.57,1.585,-1.84)
-const cabin=new T.PointLight(0xe6f6ff,4,5)
+const cabin=new T.PointLight(0xe6f6ff,2.15,4.5)
 cabin.position.set(.1,2.42,-2.45);scene.add(cabin)
+const spill=new T.PointLight(0xfff4d9,2.25,4)
+spill.position.set(-.9,1.94,-3.8);scene.add(spill)
 const loader=new T.TextureLoader()
+const trim=outfit(scene,loader,software)
 function backdrop(file){
  const map=loader.load(file,()=>paint())
  map.colorSpace=T.SRGBColorSpace
@@ -313,16 +309,23 @@ function prompt(title,text,action){
  $('act').hidden=!action
  $('act').textContent=action
 }
+const suit=seatedSuit(helmet)
+suit.root.position.set(-.57,0,-1.81)
+scene.add(suit.root)
 const port=campus({T,scene,box,solid,oval,batch,print,helmet,white,steel,black,dark,orange,ice})
 const {rover,lift,head,ground}=port
  // Curved helmet reflections use the same original daylight environment as the windows.
  const environment=coast.material.map.clone()
  environment.mapping=T.EquirectangularReflectionMapping
  environment.repeat.set(1,1)
- const visorMaterial=new T.MeshBasicMaterial({color:0x293c4c,envMap:environment,combine:T.MixOperation,reflectivity:.45})
+ const visorMaterial=new T.MeshBasicMaterial({color:0x122132,envMap:environment,combine:T.MixOperation,reflectivity:.24})
  const lens=new T.Mesh(new T.SphereGeometry(1,32,16),visorMaterial)
  lens.scale.set(.194,.134,.16);lens.position.set(0,.018,-.116)
- helmet.add(lens);head.add(lens.clone())
+ head.add(lens.clone())
+ lens.material=visorMaterial.clone()
+ lens.material.envMap=cabinProbe()
+ lens.material.reflectivity=.76
+ helmet.add(lens)
  function reflection(){
   if(!coast.material.map.image){requestAnimationFrame(reflection);return}
   environment.image=coast.material.map.image;environment.needsUpdate=true
@@ -508,6 +511,15 @@ function loop(now){
   port.site.visible=stage<3
   lift.visible=rover.visible=stage<3
  }
+ const visible=stage>=-1
+ if(trim.group.visible!==visible||trim.deck.visible!==bridge.visible)renderer.shadowMap.needsUpdate=true
+ suit.root.visible=visible
+ const breath=Math.sin(t*1.55)
+ suit.chest.scale.y=1+.003*breath
+ helmet.position.y=1.589+.004*breath
+ helmet.rotation.x=.027*breath+(stage===3&&t<3?.06*Math.sin(t*5):0)
+ trim.group.visible=visible
+ trim.deck.visible=bridge.visible
  cam.position.set(x,y,z)
  cam.rotation.set(pitch,yaw,0,'YXZ')
  renderer.render(scene,cam)
