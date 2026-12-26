@@ -61,6 +61,7 @@ function cue(){
  tone.connect(gain).connect(master);tone.start();tone.stop(t+.16)
 }
 function show(n){
+ $('spatial').hidden=!!window.embedded || ![0,4,5].includes(n)
  if(steps[index][0]!==steps[n][0]){
   pan=0
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -136,3 +137,4 @@ function render(now){
 }
 show(0)
 requestAnimationFrame(render)
+$("spatial").onclick=()=>location.href="walk/"

@@ -1,5 +1,13 @@
 # Kestrel • First flight
 
+## Walk aboard in 3D
+
+Serve the extracted repository over HTTP and open [the local entry point](http://localhost:8124/index.html) after running `python3 -m http.server 8124`. Select **3D bridge** immediately, or choose **Begin journey** and switch to the 3D bridge when the elevator arrives. **Step out** continues the illustrated route. The downloadable Kestrel.html remains entirely illustrated.
+
+[3D controls, evidence and build notes](walk/README.md)
+
+![Access bridge in Chromium](evidence/walk.jpg)
+
 An interactive, first-person illustrated story about a fictional civilian crew.
 
 **Share one file** — [download Kestrel.html](https://raw.githubusercontent.com/SamS581/rocket-launch/main/Kestrel.html) using Save Link As. The file embeds all images, sound and scripts. Open the saved file in a browser that permits local pages. For the tested HTTP route, serve its folder with the command below and visit http://localhost:8123/Kestrel.html.

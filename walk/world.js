@@ -116,6 +116,10 @@ for(let i=0;i<6;i++){
 }
 for(const s of [-1,1]){
  const x=.57*s
+ for(const side of [-1,1]){
+  box(steel,x+side*.22,1.23,-1.37,.052,.85,.051,.02,-.19)
+  box(orange,x+side*.22,1.1,-1.32,.069,.11,.04,.014,-.19)
+ }
  box(steel,x,.29,-1.8,.56,.52,.64,.08)
  box(black,x,.57,-1.94,.76,.19,.95,.08)
  box(dark,x,.7,-1.98,.66,.12,.88,.045)
@@ -125,6 +129,15 @@ for(const s of [-1,1]){
 }
 // Forward window has a real opening through the surrounding panels.
 for(const s of [-1,1])box(white,s*1.68,1.34,-4.44,.82,2.72,.18,.08)
+for(const side of [-1,1]){
+ for(let j=0;j<4;j++){
+  const z=-.83-j*.88
+  box(dark,side*1.858,1.59,z,.052,.43,.66,.025)
+  for(let i=0;i<8;i++)box(steel,side*1.83,1.45+.04*i,z,.025,.018,.56)
+  box(steel,side*1.74,2.08,z,.048,.047,.62,.021)
+  for(const k of [-1,1])box(black,side*1.8,2.08,z+.27*k,.14,.078,.062,.025)
+ }
+}
 box(white,0,.68,-4.44,2.61,1.36,.2,.06)
 box(white,0,2.53,-4.44,2.61,.36,.2,.06)
 for(const y of [1.37,2.35])box(black,0,y,-4.34,2.65,.13,.21,.05)
@@ -135,9 +148,64 @@ for(const x of [-.76,0,.76]){
  box(black,x,1.1,-2.97,.72,.46,.035,.016)
  for(let i=0;i<5;i++)box(i===1?ice:steel,x-.25+i*.12,.8,-2.99,.067,.022,.04)
 }
-print('CABIN   •   01',-.76,1.11,-2.94,.62,.16)
-print('CREW  /  02',.76,1.11,-2.94,.62,.16)
-let display=print('WELCOME',0,1.11,-2.94,.63,.17,'#124257')
+// Three fictional seat-back displays. Selection is by raycast, not screen space.
+const screens=[]
+for(let i=0;i<3;i++){
+ const canvas=document.createElement('canvas')
+ canvas.width=640;canvas.height=384
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
+ const screen=new T.Mesh(new T.PlaneGeometry(.69,.423),new T.MeshBasicMaterial({map}))
+ screen.position.set((i-1)*.76,1.105,-2.946)
+ scene.add(screen);screens.push(screen)
+}
+let selected=1
+function paint(){
+ screens.forEach((screen,i)=>{
+  const map=screen.material.map,c=map.image.getContext('2d')
+  const bg=c.createLinearGradient(0,0,640,384)
+  bg.addColorStop(0,'#15314d');bg.addColorStop(1,'#071420')
+  c.fillStyle=bg;c.fillRect(0,0,640,384)
+  c.strokeStyle=selected===i?'#6beddd':'#2e5169';c.lineWidth=6;c.strokeRect(4,4,632,376)
+  function label(txt,x,y,size=26,color='#ddf7ff'){
+   c.fillStyle=color;c.font='bold '+size+'px monospace';c.fillText(txt,x,y)
+  }
+  label(['01   CREW LINK','02   KESTREL','03   WINDOW'][i],32,48,24,'#83ddfa')
+  c.fillStyle='#61ffd0';c.fillRect(566,30,36,10)
+  if(i===0){
+   for(let j=0;j<42;j++){
+    const h=8+Math.abs(Math.cos(j*1.32+t*3))*95*(voice&&!voice.paused&&!muted?1:.08)
+    c.fillStyle='#6be6c9';c.fillRect(36+j*13,166-h/2,7,h)
+   }
+   label('MILO    +    YOU',36,270,40)
+   label('TAP TO CALL',36,337)
+  }else if(i===1){
+   label(stage===4?'T – '+Math.max(0,Math.ceil(10-t)):['WELCOME','WELCOME','BOARDING','SEATED','','LIFTOFF','ASCENT','ORBIT','ORBIT'][stage],36,195,80)
+   for(let j=0;j<8;j++){
+    c.fillStyle=stage>j?'#82ecce':'#2e5169';c.fillRect(36+71*j,245,60,12)
+   }
+   label(stage===3?'TAP TO REPLY':'PASSENGER   /   04',36,337)
+  }else{
+   c.save();c.beginPath();c.arc(320,192,118,0,Math.PI*2);c.clip()
+   const img=earth.material.map.image
+   if(img)c.drawImage(img,120,68,400,268)
+   c.restore()
+   label('LOOK AHEAD',36,352)
+  }
+  map.needsUpdate=true
+ })
+}
+const ray=new T.Raycaster()
+function choose(e){
+ if(stage<3)return
+ ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam)
+ const hit=ray.intersectObjects(screens)[0]
+ if(!hit)return
+ selected=screens.indexOf(hit.object)
+ if(selected===0){radio(stage>=7?'05':'03');yaw=1.43;pitch=-.08}
+ if(selected===1&&stage===3)enter(4)
+ if(selected===2){yaw=.18;pitch=.19}
+ paint()
+}
 batch()
 // Seated companion and first-person suit
 for(const x of [-.57,.57]){
@@ -160,7 +228,10 @@ for(const x of [-.57,.57]){
 batch()
 oval(white,0,0,0,.195,.21,.22)
 oval(black,0,.008,-.092,.196,.152,.171)
-oval(0x274059,0,.018,-.114,.191,.126,.156)
+oval(0x233749,0,.018,-.114,.191,.126,.156)
+oval(0x98b8cc,0,.082,-.244,.09,.009,.008)
+oval(0x99b6ce,.102,.07,-.223,.018,.026,.009)
+oval(steel,0,-.149,-.115,.094,.016,.043)
 for(const s of [-1,1])oval(steel,s*.19,-.02,0,.025,.072,.072)
 const helmet=batch();helmet.position.set(-.57,1.63,-1.84)
 const cabin=new T.PointLight(0xe6f6ff,4,5)
@@ -175,6 +246,29 @@ function backdrop(file){
 }
 const coast=backdrop('coast.png'),earth=backdrop('earth.png')
 earth.material.transparent=true;earth.material.opacity=0;earth.scale.setScalar(.98)
+// Filtered noise for airflow and theatrical vibration. No vehicle model.
+let audio,bus,noiseGain,low
+function listen(){
+ if(audio||!window.AudioContext)return
+ audio=new AudioContext()
+ bus=audio.createGain();bus.gain.value=muted?0:1;bus.connect(audio.destination)
+ const buf=audio.createBuffer(1,audio.sampleRate*3,audio.sampleRate)
+ const data=buf.getChannelData(0)
+ for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+ const src=audio.createBufferSource()
+ src.buffer=buf;src.loop=true;low=audio.createBiquadFilter();low.frequency.value=480
+ noiseGain=audio.createGain();noiseGain.gain.value=.08
+ src.connect(low).connect(noiseGain).connect(bus);src.start()
+}
+addEventListener('pointerdown',listen)
+addEventListener('keydown',listen)
+function pulse(freq,amp){
+ if(!audio)return
+ const o=audio.createOscillator(),g=audio.createGain(),at=audio.currentTime
+ o.frequency.value=freq;g.gain.value=amp
+ g.gain.exponentialRampToValueAtTime(.0001,at+.15)
+ o.connect(g).connect(bus);o.start();o.stop(at+.16)
+}
 const keys=new Set(),clamp=T.MathUtils.clamp,mix=T.MathUtils.lerp
 let x=0,z=14,yaw=0,pitch=-.08,drag,auto=false,stage=0,t=0,muted=false,voice,steps=0
 const captions=[["There she is. Looks a little bigger in person, huh?","Look down. You can see the whole coast from here.","Follow me across. Last walk in gravity.","I'm right beside you. How's your harness?","Feel that? We're off the ground!","Hey, look out your window. That's home."],["Kestrel crew, your ride is outside. Radio check.","Welcome to the pad. The elevator is waiting.","White room here. Your seat is on the right.","Kestrel, we hear you. Enjoy the ride.","First stage away. You're riding the second stage.","Kestrel, welcome to orbit. How's the view?"]]
@@ -184,7 +278,7 @@ function radio(id){
  $('line').textContent=(id[0]==='0'?'Milo   /   ':'Control   /   ')+captions[id[0]][id[1]]
 }
 $('sound').onclick=()=>{
- muted=!muted;if(voice)voice.muted=muted
+ muted=!muted;if(bus)bus.gain.value=muted?0:1;if(voice)voice.muted=muted
  $('sound').textContent=muted?'Sound off':'Sound on'
 }
 function prompt(title,text,action){
@@ -196,6 +290,13 @@ function prompt(title,text,action){
 prompt('ACCESS ARM','WASD to walk　·　Drag to look　·　Or follow the crew','Join crew')
 function enter(n){
  stage=n;t=0;auto=false
+ pulse(840,.035)
+ if(audio){
+  const loud=n===5||n===6
+  noiseGain.gain.setTargetAtTime(loud?(n===5?1.7:.85):.055,audio.currentTime,.28)
+  low.frequency.value=loud?180:540
+ }
+ if(n===4){yaw=.23;pitch=.02}
  if(n===1){prompt('WHITE ROOM','','Climb aboard');radio('12')}
  if(n===2)prompt('BOARDING','Moving into the right seat…')
  if(n===3){prompt('SEAT 04','','Snug. I’m ready');radio('03')}
@@ -228,9 +329,16 @@ canvas.onpointermove=e=>{
  drag=[e.clientX,e.clientY]
 }
 canvas.onlostpointercapture=()=>drag=null
+let down
+canvas.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY])
+canvas.addEventListener('pointerup',e=>{
+ if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6)choose(e)
+})
+let tick=-1,lastDraw=-1000
 let prev=performance.now()
 function loop(now){
  const dt=Math.min(.35,(now-prev)/1000);prev=now;t+=dt
+ if(now-lastDraw>170){paint();lastDraw=now}
  let y=1.59
  if(stage===0){
   const f=Number(keys.has('KeyW'))-Number(keys.has('KeyS'))
@@ -238,7 +346,7 @@ function loop(now){
   const v=dt*1.62/Math.max(1,Math.hypot(f,l))
   x=clamp(x+v*(l*Math.cos(yaw)-f*Math.sin(yaw)),-.91,.91)
   z=clamp(z-v*(auto?1:f*Math.cos(yaw)+l*Math.sin(yaw)),.98,15.9)
-  if(f||l||auto){steps+=dt*11;y+=.024*Math.sin(steps)}
+  if(f||l||auto){if(Math.floor(steps/6)!==Math.floor((steps+dt*11)/6))pulse(76,.055);steps+=dt*11;y+=.024*Math.sin(steps)}
   if(z<=1)enter(1)
  }else if(stage===2){
   const smooth=(a,b)=>T.MathUtils.smoothstep(t,a,b)
@@ -249,8 +357,9 @@ function loop(now){
   if(t>=4.45)enter(3)
  }else if(stage>=3){
   x=.57;y=1.54;z=-1.87
-  helmet.rotation.y=mix(helmet.rotation.y,stage===3?-1.12:-.12,dt*3)
+  helmet.rotation.y=mix(helmet.rotation.y,stage===3||selected===0?-1.12:-.12,dt*3)
   if(stage===4){
+   if(tick!==Math.floor(t)){tick=Math.floor(t);pulse(690,.03)}
    $('phase').textContent='COUNTDOWN    /    '+Math.ceil(10-t)
    if(t>=10)enter(5)
   }else if(stage===5||stage===6){

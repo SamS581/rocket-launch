@@ -16,3 +16,14 @@ WASD moves relative to your view within the bridge. Drag to turn. Join crew star
 - Three.js 0.169.0 bundled locally under the MIT license in THREE-LICENSE. esbuild 0.25.0 is a build tool only. No external runtime requests.
 - Rebuild in this directory with `npm ci && sh build.sh`. With the server above running and Chromium and Python Playwright installed, run `python3 verify.py` here to capture the browser output.
 - Current limitations include static shadows, approximate body clearance on the scripted boarding path, stylized figures, a limited corridor and a simulated window view. The route starts on the bridge. Earlier locations still use story mode.
+
+## Integrated route
+
+Start at /index.html. After four story actions select **3D bridge** at the elevator. The switch loads a separate WebGL scene. The handheld story mode stays available through the top-right link. WebGL uses the shared synthetic MP3s, locally generated filtered noise, footsteps and cues. Head turning and screen interaction remain available in the seat.
+
+The left display calls Milo and turns toward him. Drag back to the center, then tap the central display or choose **Snug. I’m ready** to begin the fictional countdown. The right display looks toward the window. The color bars, waveform and phase labels are decorative. The clock follows animation time, which can run slowly on heavily loaded software renderers.
+
+![Milo](../evidence/companion.jpg)
+![Orbit](../evidence/orbit3d.jpg)
+
+Integrated verification in Chromium with SwiftShader at a 960 × 600 viewport and an 800 × 500 drawing buffer averaged 5.38 animation callbacks/s across the walk, cockpit, captures and orbit. This is slow software rendering. No device or discrete GPU performance claim. The test clicked the middle panel, toggled sound, reached orbit, called control and replayed.
