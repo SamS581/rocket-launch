@@ -1,3 +1,4 @@
+import {boarding} from './boarding.js'
 import {fragment,texture} from './relief.js'
 import {tower} from './tower.js'
 import {regolith} from './regolith.js'
@@ -329,11 +330,12 @@ const museum=new T.Scene()
 museum.add(new T.HemisphereLight(0xfffcf6,0xdadfff,3.24))
 const seats=[[0,1.72,.0,3.14,.39],[-.3,1.83,.42,1.83,.33],[.26,1.87,.46,-1.86,.34],[.34,1.75,.53,.3,-.16]]
 // A museum view inset, not a registration of the actual hatch geometry.
-const cabinImage=new T.WebGLRenderTarget(768,768)
+const cabinImage=new T.WebGLRenderTarget(1536,1536)
 const cabinLens=new T.PerspectiveCamera(89,1,.025,20)
-const inset=new T.Mesh(new T.CircleGeometry(.785,80),new T.MeshBasicMaterial({map:cabinImage.texture,color:0xcccccc}))
+const inset=new T.Mesh(new T.CircleGeometry(.785,80),new T.MeshBasicMaterial({map:cabinImage.texture,fog:false}))
 inset.position.set(0,1.46,-2.773)
 padRoom.add(inset)
+const board=boarding(renderer,cam,padRoom,museum,inset,cabinLens)
 let section=0
 function seat(index){
  section=index
@@ -361,10 +363,11 @@ function openChapter(i){
  clearInterval(timer)
  chapter=i
  const [id,day,title,description,credit]=journey[i]
+ const previous=mode
  mode=id;dirty=true;hold=false;keys.clear()
  renderer.shadowMap.needsUpdate=true
  $('compare').hidden=true
- const isMoon=id==='surface',isVan=id==='van',scan=id==='museum',fly=id==='descent',archive=id!=="lift"&&id!=="road"&&id!=="room"&&!isMoon&&!isVan&&!fly&&!scan
+ const isMoon=id==='surface',isVan=id==='van',scan=id==='museum',fly=id==='descent',archive=id!=="board"&&id!=="lift"&&id!=="road"&&id!=="room"&&!isMoon&&!isVan&&!fly&&!scan
  $('album').hidden=!archive
  $('photo').hidden=!isMoon&&!isVan
  $('photo').textContent='NASA photograph'
@@ -377,7 +380,7 @@ function openChapter(i){
  $('back').hidden=i===0
  $('next').hidden=!isMoon&&!scan
  $('forward').textContent=i===journey.length-1?'Start again':i===moon-1?'Explore in 3D →':i===moon?'Reunion →':'Continue →'
- $('meta').textContent=scan?'SMITHSONIAN   /   3D COLLECTION':archive?'':'JULY 1969   /   '+(fly||id==='lift'||id==='road'?'CINEMATIC RECONSTRUCTION':'3D RECONSTRUCTION')
+ $('meta').textContent=scan?'SMITHSONIAN   /   3D COLLECTION':archive?'':'JULY 1969   /   '+(fly||id==='board'||id==='lift'||id==='road'?'CINEMATIC RECONSTRUCTION':'3D RECONSTRUCTION')
  $('title').textContent=title
  $('hint').textContent=archive?'':isMoon?'':description
  if(archive){
@@ -392,13 +395,16 @@ function openChapter(i){
   }else $('plate').src=archival(id)
  }else if(scan)seat(0)
  else if(isMoon)visit(0)
+ else if(id==='board'){
+  lift(1);started=performance.now();board.start(0,previous==='room');yaw=0;pitch=0
+ }
  else if(id==='lift'){started=performance.now();yaw=0;pitch=0}
  else if(id==='room'){lift(1);x=0;z=11.93;yaw=0;pitch=-.075}
  else if(isVan){x=0;z=13.93;yaw=0;pitch=-.1}
  else {started=performance.now();if(id==='road'){yaw=-1.21;pitch=.085}}
  $('advance').textContent=i===journey.length-1?'Start again':i===0?'Begin →':'Continue →'
  $('help').textContent=archive?'Space to continue · Escape for options':(walkable()?'WASD or hold to walk. ':'')+'Drag to look around. '+(scan||isMoon?'V changes view. ':'')+'Space to continue. Tap or Escape for options.'
- cue(archive?'':id==='lift'?'Imagined ascent · time compressed':id==='road'?'Imagined ride · time compressed':fly?'Reconstructed descent · time compressed':scan?'Drag to look · V changes view · Esc for options':(matchMedia('(pointer:coarse)').matches?'Hold to walk · drag to look · tap for options':'WASD to walk · drag to look · Esc for options'))
+ cue(archive?'':id==='board'?'Reconstruction to museum scan':id==='lift'?'Imagined ascent · time compressed':id==='road'?'Imagined ride · time compressed':fly?'Reconstructed descent · time compressed':scan?'Drag to look · V changes view · Esc for options':(matchMedia('(pointer:coarse)').matches?'Hold to walk · drag to look · tap for options':'WASD to walk · drag to look · Esc for options'))
  prints.chapter(fly)
  for(const obj of scene.children)if(obj.userData.exhibit)obj.visible=!fly
 }
@@ -419,6 +425,17 @@ function loop(time){
   dirty=false;cam.position.set(x,seats[section][1],z)
   cam.rotation.set(pitch,yaw,0,'YXZ')
   renderer.render(museum,cam)
+  return
+ }
+ if(mode==='board'){
+  if(document.body.dataset.museum!=='yes'){
+   started=time
+   if(document.body.dataset.museum==='error')openChapter(chapter+1)
+   return
+  }
+  const state=board.frame(time-started,yaw,pitch)
+  canvas.dataset.board=state
+  if(state==='done')openChapter(chapter+1)
   return
  }
  if(mode==='lift'){

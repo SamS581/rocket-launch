@@ -43,7 +43,11 @@ with sync_playwright() as pw:
  for bound,name in [(8.8,"bridge"),(3.7,"whiteRoom")]:
   p.keyboard.down("w");p.wait_for_function("z=>Number(document.querySelector('canvas').dataset.eye.split(',')[2])<z",arg=bound);p.keyboard.up("w");shot(name)
  p.keyboard.down("w");p.wait_for_function("Number(document.querySelector('canvas').dataset.eye.split(',')[2])<-.85");p.keyboard.up("w");shot("threshold")
- nextpage('Liftoff');still()
+ nextpage('Boarding Columbia')
+ p.wait_for_function("document.querySelector('canvas').dataset.board==='inside'")
+ shot('entering')
+ p.wait_for_timeout(4200);shot('aboard')
+ check('Liftoff');still()
  old=p.locator('#plate').get_attribute('src')
  p.wait_for_timeout(1700)
  assert old!=p.locator('#plate').get_attribute('src')

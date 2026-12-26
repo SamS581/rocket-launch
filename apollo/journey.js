@@ -7,6 +7,7 @@ export const journey=[
  ['1-21','JUL','Pad 39A','A narrow passage high above the pad leads to Columbia. This earlier rehearsal photograph shows the crew leaving the spacecraft through the White Room.','69HC704 · rehearsal'],
  ['lift','16 JUL','Above the Cape','A compressed passenger view. Gate details recall rehearsal imagery. The view and journey are imagined.'],
  ['room','16 JUL','The White Room','Walk toward Columbia. A stage set inspired by rehearsal photographs. Imagined hatch framing the museum scan.'],
+ ['board','16 JUL','Boarding Columbia','An imagined transition from the White Room to the Smithsonian scan of the preserved cabin. The interior is in museum condition.'],
  ['launch','16 JUL','Liftoff','At 9:32 a.m. EDT, Apollo 11 leaves Kennedy Space Center. These three photographs from the tower follow the spacecraft upward.','S69-39961 / 39959 / 39960'],
  ['0-12','16 JUL','Once around Earth','A weather system fills the view during the first orbit. Earth still stretches beyond the edges of the frame.','AS11-36-5298'],
  ['0-13','16 JUL','Inside Columbia','Michael Collins handles a television camera in the command module. All three crew members share this cabin on the way out.','AS11-36-5292'],

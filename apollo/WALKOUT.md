@@ -47,3 +47,14 @@ The first two screenshots use the same seat and initial heading early in the rid
 The reconstruction takes 15.5 seconds. The interior, view through the gate, colors, walkway, extent of travel and timing are imagined. The road scene cuts to a rehearsal still before this sequence. The lift stops in the same 3D world used for the walk. Look around by dragging, then hold the scene or press W to cross. Space skips the ride and starts at the open gate.
 
 Run `python lift_test.py` from apollo with the repository served on port 8158 to pause, resume, turn and walk from the top. The full journey test uses the portable HTML and records the unsteered approach.
+
+## Boarding Columbia
+
+Continue from any walking position in the White Room chapter. The camera approaches the opening from the current eye position. The inset image is a fixed view into the preserved Columbia scan. When the frame fills the view, a matching camera takes over inside the scan. The view widens and turns before the liftoff photographs. The transition is invented for the exhibit. The empty black openings and museum condition are visible. Neither the opening nor the path between spaces is a surveyed reconstruction.
+
+| Last inset frame | First live scan frame |
+|---|---|
+| ![Before](evidence/approachCut.jpg) | ![After](evidence/insideCut.jpg) |
+| ![Entering](evidence/entering.jpg) | ![Looking around](evidence/aboard.jpg) |
+
+Run `python boarding_test.py` from apollo with the repository root served on port 8158. The test opens the root page and captures the two adjacent canvas frames above without the interface. The timing of the test is affected by readback. ImageMagick `compare -metric MAE evidence/approachCut.jpg evidence/insideCut.jpg null:` reported 0.0164 normalized mean absolute difference across the saved JPEGs. This measures visual continuity only. Sampling and near-black color differences remain. See the [Smithsonian asset register](ARCHIVE.md) for provenance.
