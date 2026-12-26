@@ -25,3 +25,11 @@ The threshold now frames a square render of the Smithsonian scan cropped by an i
 | ![Departure](evidence/roadStart.jpg) | ![Across the water](evidence/roadMid.jpg) | ![Approach](evidence/roadEnd.jpg) |
 
 Use drag to turn or Continue to skip. Run `python ride_test.py` to test looking, skipping and replay. The full journey test waits for the timed transition.
+
+### Passenger view comparison
+
+| Early ride pass | Updated view | Turning toward the front |
+|---|---|---|
+| ![First pass](evidence/roadBefore.jpg) | ![Morning light](evidence/window.jpg) | ![Divider](evidence/aisle.jpg) |
+
+The first two screenshots use the same seat and initial heading at roughly four percent of the ride. Capture timing varies with browser load. The earlier polygonal treeline gave an impression of distant hills. The revised version uses layered cutouts drawn from seeded shapes, with view-dependent highlights on the water and a slight window tint. The divider, pleated shades, upholstery and trim are period-inspired inventions. The silhouette layers repeat, the lighting is artistic and the van remains empty.

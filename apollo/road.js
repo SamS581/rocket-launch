@@ -1,3 +1,4 @@
+import {coast} from './coast.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -31,10 +32,8 @@ export function shore(scene){
  box(0x363945,0,-.12,-84,10,.22,440)
  box(0x454b36,0,-.26,-84,500,.4,530)
  for(const s of [-1,1]){
-  box(0xabb1af,s*27,-.049,-84,31,.015,510)
   for(let j=0;j<420;j++){
-   const z=75-353*rnd(),x=s*(45+rnd()*24)
-   part(0x263335,new T.IcosahedronGeometry(1,0).scale(5,1+rnd()*5,6),x,0,z)
+   const z=75-353*rnd()
    part(0x535734,new T.IcosahedronGeometry(1,0).scale(1,.14+rnd()*.54,1.2),s*(7+4*rnd()),0,z)
   }
   for(let j=0;j<80;j++){
@@ -65,6 +64,7 @@ export function shore(scene){
   const mat=c===lamp?new T.MeshBasicMaterial({color:c}):new T.MeshLambertMaterial({color:c})
   road.add(new T.Mesh(mergeGeometries(geos),mat))
  }
+ coast(road,rnd)
  const sun=new T.DirectionalLight(0xffba7a,2.6)
  sun.position.set(9,1,-3);scene.add(sun)
  return u=>{

@@ -4,6 +4,7 @@ with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--enable-unsafe-swiftshader'])
  p=b.new_page(viewport={'width':1200,'height':800})
  errors=[]
+ p.on("console",lambda msg: errors.append(msg.text[:400]) if msg.type=="error" else None)
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.goto('http://localhost:8158/Apollo11.html')
  p.wait_for_selector('body[data-ready=yes]',timeout=60000)

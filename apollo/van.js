@@ -62,6 +62,21 @@ export function departure(pad=false,ride=false){
  box(ivory,0,1.624,-4.61,2.51,2.03,.13,.051)
  box(glass,0,1.962,-4.53,2.31,.92,.05,.023)
  box(ivory,0,1.962,-4.49,.07,.91,.05)
+ // An invented divider with pleated shades, valance and upholstery.
+ box(chrome,0,2.395,-4.41,2.31,.089,.118,.018)
+ box(walnut,0,1.11,-4.5,2.21,.745,.072,.019)
+ box(chrome,0,1.486,-4.431,2.29,.043,.117,.012)
+ for(const s of [-1,1]){
+  for(let k=0;k<25;k++){
+   const offset=k*.043
+   box(k%2?0x937e60:0xbeb298,s*(.072+offset),1.989,-4.445+.014*Math.cos(k*3.14),.049,.748,.054,.014)
+  }
+  box(chrome,.58*s,1.593,-4.393,1.07,.024,.025)
+  rod(black,.57*s,1.544,-4.376,.007,.107)
+  rod(ivory,.57*s,1.48,-4.376,.016,.056)
+  for(let k=0;k<10;k++)box(0x35251e,s*(.085+.103*k),1.1,-4.46,.009,.686,.013)
+ }
+ sign('NO SMOKING',.41,.09,0,1.303,-4.44)
  for(let k=0;k<3;k++)box(0xfaf6dd,0,2.535,-.41-1.5*k,.21,.05,1.05,.025)
  for(const s of [-1,1]){
   if(ride){
@@ -72,6 +87,8 @@ export function departure(pad=false,ride=false){
    box(black,s*.63,1.96,.25,1.04,.85,.05)
    for(let i=0;i<13;i++)rod(i%2?ivory:0xafa48e,s*(.16+i*.078),1.96,.197,.053,.78)
   }else box(ivory,s*1.229,1.6,-2.08,.169,2.16,4.99,.06)
+  box(chrome,s*1.037,1.665,-2.13,.092,.032,4.31)
+  for(let i=0;i<15;i++)rod(black,s*.986,1.665,-.16-i*.277,.007,.012,0,Math.PI/2)
   box(walnut,s*1.132,1.2,-2.18,.08,1.05,4.79)
   for(let j=0;j<3;j++){
    const z=-.49-1.43*j
@@ -121,8 +138,24 @@ export function departure(pad=false,ride=false){
   box(chrome,0,.149+i*.176,1.326-i*.307,1.721,.055,.039)
  }
  }
+ // Stitched vinyl and brushed trim with object-space grain.
+ const upholstery=new Set([walnut,0x534338,0x644c3c,0x684d39,0xbab4a4])
  for(const [color,list] of parts){
   const o=new T.Mesh(mergeGeometries(list),new T.MeshStandardMaterial({color,roughness:color===chrome?.35:.74,metalness:color===chrome?.37:0}))
+  if(upholstery.has(color)||color===chrome||color===ivory){
+   o.material.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 samplePoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nsamplePoint=position;')
+    shader.fragmentShader='varying vec3 samplePoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+     #include <color_fragment>
+     vec3 cell=floor(samplePoint*vec3(340.,290.,340.));
+     vec3 noise=fract(cell*.1031);
+     noise+=dot(noise,noise.yzx+33.33);
+     float fleck=fract((noise.x+noise.y)*noise.z);
+     diffuseColor.rgb*=.93+.14*fleck;
+     diffuseColor.rgb*=.74+.26*smoothstep(.65,1.62,samplePoint.y);
+    `)
+   }
+  }
   o.castShadow=o.receiveShadow=true;room.add(o)
  }
  room.add(new T.HemisphereLight(0xd6e7ff,0xb09884,1.04))
@@ -133,6 +166,12 @@ export function departure(pad=false,ride=false){
  room.add(key,key.target)
  const fill=new T.PointLight(0xffe8ce,4,5)
  fill.position.set(0,2.32,-1.45);room.add(fill)
- if(ride)room.userData.move=shore(room)
+ if(ride){
+  room.userData.move=shore(room)
+  for(const side of [-1,1]){
+   const pane=new T.Mesh(new T.PlaneGeometry(4.17,.76),new T.MeshBasicMaterial({color:0xa4c4df,transparent:true,opacity:.073,depthWrite:false}))
+   pane.rotation.y=-side*Math.PI/2;pane.position.set(1.074*side,2,-1.92);room.add(pane)
+  }
+ }
  return room
 }
