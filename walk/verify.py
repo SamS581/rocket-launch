@@ -9,7 +9,7 @@ with sync_playwright() as p:
  page.on('pageerror',lambda e:errors.append(str(e)))
  page.on('response',lambda r:print(r.status,r.url,flush=True) if r.status>=400 else None)
  page.on('console',lambda msg:print(msg.text[:150],flush=True) if msg.type=='error' else None)
- page.goto('http://localhost:8124/'+('Kestrel-3D.html' if packed else 'index.html'))
+ page.goto('http://localhost:8124/'+('Kestrel-3D.html' if packed else 'story.html'))
  if packed:
   page.wait_for_selector('iframe')
   game=page.frames[1]

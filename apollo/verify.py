@@ -6,7 +6,7 @@ with sync_playwright() as pw:
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.on('console',lambda m:print(m.text[:280],flush=True))
- p.goto('http://localhost:8124/'+(sys.argv[1] if len(sys.argv)>1 else 'apollo/'))
+ p.goto('http://localhost:8158/'+(sys.argv[1] if len(sys.argv)>1 else 'apollo/#moon'))
  p.wait_for_selector('body[data-ready=yes]',timeout=60000)
  def shot(name):
   p.wait_for_timeout(600)

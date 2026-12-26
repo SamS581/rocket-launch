@@ -1,6 +1,6 @@
 # Kestrel 3D
 
-From the repository root run `python3 -m http.server 8124`, then open http://localhost:8124/walk/ in a WebGL 2 browser. Keep the parent media directory. The original illustrated version stays available at ../index.html#story.
+From the repository root run `python3 -m http.server 8124`, then open http://localhost:8124/walk/ in a WebGL 2 browser. Keep the parent media directory. The original illustrated version stays available at ../story.html#story.
 
 WASD moves relative to your view within the bridge. Drag to turn. Join crew starts a guided walk. E activates the visible action. A camera path takes you through the doorway into the right seat. Radio exchanges and the countdown are fictional.
 
@@ -19,7 +19,7 @@ WASD moves relative to your view within the bridge. Drag to turn. Join crew star
 
 ## Integrated route
 
-Start at /index.html. The WebGL route follows a single camera through the campus, shuttle, lift, bridge and cabin. [Source comparisons](REFERENCES.md) describe the original environment. On the causeway, turn left to see the crew passenger respond. The spoken link uses generated performances, light stereo positioning and synthesized ambience. Captions are scripted. Passenger and cabin figures have separate bodies and animated helmets. Milo is already seated in each location. There is no full-body walking animation between them.
+Start at /story.html. The WebGL route follows a single camera through the campus, shuttle, lift, bridge and cabin. [Source comparisons](REFERENCES.md) describe the original environment. On the causeway, turn left to see the crew passenger respond. The spoken link uses generated performances, light stereo positioning and synthesized ambience. Captions are scripted. Passenger and cabin figures have separate bodies and animated helmets. Milo is already seated in each location. There is no full-body walking animation between them.
 
 The left display calls Milo and turns toward him. Drag back to the center, then tap the central display or choose **Snug. I’m ready** to begin the fictional countdown. The right display looks toward the window. The color bars, waveform and phase labels are decorative. The clock follows animation time, which can run slowly on heavily loaded software renderers.
 

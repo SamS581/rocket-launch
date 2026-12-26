@@ -1,0 +1,116 @@
+import * as T from 'three'
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+
+// Visitor-scale evocation of the departure bay seen in S69-39956.
+export function departure(){
+ const room=new T.Scene(),parts=new Map()
+ room.background=new T.Color(0x11233a)
+ const ivory=0xede4ce,chrome=0x89949c,glass=0x172637,walnut=0x503528,red=0x98342c,black=0x171c21
+ function solid(g,c,x,y,z,rx=0,ry=0,rz=0){
+  if(g.index)g=g.toNonIndexed()
+  g.rotateX(rx);g.rotateY(ry);g.rotateZ(rz);g.translate(x,y,z)
+  if(!parts.has(c))parts.set(c,[])
+  parts.get(c).push(g)
+ }
+ function box(c,x,y,z,w,h,d,r=0,ry=0){
+  solid(r?new RoundedBoxGeometry(w,h,d,2,r):new T.BoxGeometry(w,h,d),c,x,y,z,0,ry)
+ }
+ function rod(c,x,y,z,r,h,rx=0,rz=0){
+  solid(new T.CylinderGeometry(r,r,h,16),c,x,y,z,rx,0,rz)
+ }
+ const sign=(label,w,h,x,y,z,angle=0)=>{
+  const board=document.createElement('canvas');board.width=768;board.height=160
+  const c=board.getContext('2d');c.fillStyle='#8c3025';c.fillRect(0,0,768,160)
+  c.fillStyle='#f6edda';c.font='bold 98px sans-serif';c.textAlign='center';c.fillText(label,384,115,712)
+  const map=new T.CanvasTexture(board);map.colorSpace=T.SRGBColorSpace
+  const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map}))
+  m.position.set(x,y,z);m.rotation.y=angle;room.add(m)
+ }
+ box(0x545660,0,-.13,0,33,.25,32)
+ box(0xb4b2aa,0,.011,4.72,19,.05,7)
+ box(0xe4aa36,0,.04,1.44,18,.012,.25)
+ for(let j=-5;j<=5;j++)box(0x676665,j*1.8,.041,4.72,.012,.01,7)
+ box(0x32435b,0,4,-6,31,12,.3)
+ for(let j=-7;j<=7;j++){
+  box(black,j*1.78,4.8,-5.8,1.6,2.6,.14)
+  box(0x10253a,j*1.78,4.8,-5.69,1.47,2.44,.14)
+  box(0x4e5d72,j*1.78,4.8,-5.58,.047,2.5,.055)
+ }
+ for(const s of [-1,1]){
+  box(ivory,3.54*s,2.24,4.91,.65,4.48,3.16)
+  box(0xaba8a3,4.64*s,2.3,7.5,6.12,4.6,.51)
+  box(0x898a85,1.35*s,.2,6.21,.17,.31,2.5)
+  for(let j=0;j<3;j++)rod(chrome,s*1.35,.62,5.1+1.11*j,.032,1.21)
+  for(const y of [.62,1.14])rod(chrome,s*1.35,y,6.24,.036,2.42,Math.PI/2)
+ }
+ box(ivory,0,4.59,4.8,15,.3,5.6)
+ box(0x484943,0,1.57,7.64,3.09,3.14,.18)
+ box(black,0,1.61,7.53,.046,3.12,.06)
+ for(let i=0;i<5;i++){
+  box(0x494644,0,.089+i*.099,5.17+i*.42,2.56,.117,.43)
+  box(chrome,0,.145+i*.099,4.97+i*.42,2.56,.02,.045)
+ }
+ // White body and open double doors, with a walk-in aisle and facing benches.
+ box(black,0,.429,-2.16,2.51,.32,5.15,.125)
+ box(0x626464,0,.609,-2.16,2.36,.065,5.04)
+ box(ivory,0,2.69,-2.16,2.62,.25,5.22,.12)
+ box(ivory,0,1.624,-4.61,2.51,2.03,.13,.051)
+ box(glass,0,1.962,-4.53,2.31,.92,.05,.023)
+ box(ivory,0,1.962,-4.49,.07,.91,.05)
+ for(let k=0;k<3;k++)box(0xfaf6dd,0,2.535,-.41-1.5*k,.21,.05,1.05,.025)
+ for(const s of [-1,1]){
+  box(ivory,s*1.229,1.6,-2.08,.169,2.16,4.99,.06)
+  box(walnut,s*1.132,1.2,-2.18,.08,1.05,4.79)
+  for(let j=0;j<3;j++){
+   const z=-.49-1.43*j
+   box(chrome,s*1.129,1.99,z,.066,.918,1.322,.03)
+   box(glass,s*1.082,1.99,z,.044,.803,1.24,.021)
+   box(0x534338,s*.866,.879,z,.49,.465,1.356,.045)
+   box(0x644c3c,s*.84,1.124,z,.582,.145,1.374,.066)
+   box(0x684d39,s*1.063,1.39,z,.151,.622,1.32,.063)
+   for(let i=0;i<7;i++){
+    box(walnut,s*.987,1.412,z-.54+i*.18,.014,.492,.013,.006)
+    box(walnut,s*.841,1.197,z-.54+i*.18,.469,.009,.013,.004)
+   }
+   rod(chrome,s*.995,2.364,z,.022,1.39,Math.PI/2)
+   for(const k of [-1,1])rod(chrome,s*1.043,2.364,z+.57*k,.023,.14,0,Math.PI/2)
+   box(chrome,s*1.04,1.962,z,.031,.042,1.21)
+   box(chrome,s*1.04,1.96,z,.031,.78,.045)
+   rod(chrome,s*.562,.883,z,.025,.52)
+  }
+  for(const z of [-3.52,-.73]){
+   rod(black,s*1.199,.406,z,.41,.24,0,Math.PI/2)
+   rod(chrome,s*1.335,.406,z,.233,.05,0,Math.PI/2)
+  }
+  box(ivory,s*1.19,1.61,.442,.24,2.09,.13,.04)
+  box(red,s*1.202,1.285,.513,.208,.05,.015)
+  box(black,s*1.202,1.34,.513,.208,.031,.015)
+  box(ivory,s*1.813,1.593,.613,1.13,2.039,.11,.045,-s*.22)
+  box(walnut,s*1.812,1.594,.677,1.041,1.973,.055,.026,-s*.22)
+  box(black,s*1.798,2.036,.741,.816,.884,.043,.021,-s*.22)
+  box(glass,s*1.796,2.037,.77,.742,.803,.043,.02,-s*.22)
+  for(let j=0;j<9;j++)rod(j%2?0xb5a48a:ivory,s*(1.471+j*.031),2.04,.779,.024,.927)
+  rod(chrome,s*2.13,1.423,.85,.029,.21,0,Math.PI/2)
+  for(let j=0;j<3;j++)box(chrome,s*1.287,1+j*.638,.698,.107,.138,.08,.023)
+ }
+ sign('NO SMOKING',.603,.13,-1.84,1.35,.761,.22)
+ for(let i=0;i<3;i++){
+  box(black,0,.12+i*.176,1.161-i*.307,1.729,.105,.327,.028)
+  box(0x363434,0,.075+i*.176,1.044-i*.307,1.664,.195,.166)
+  for(const s of [-1,1])box(chrome,s*.805,.083+i*.176,1.147-i*.307,.066,.162,.348,.011)
+  box(chrome,0,.149+i*.176,1.326-i*.307,1.721,.055,.039)
+ }
+ for(const [color,list] of parts){
+  const o=new T.Mesh(mergeGeometries(list),new T.MeshStandardMaterial({color,roughness:color===chrome?.35:.74,metalness:color===chrome?.37:0}))
+  o.castShadow=o.receiveShadow=true;room.add(o)
+ }
+ room.add(new T.HemisphereLight(0xd6e7ff,0xb09884,1.04))
+ const key=new T.SpotLight(0xffefd8,136,20,1.06,.48)
+ key.position.set(-2.4,4.17,3.27);key.target.position.set(.78,.69,.64)
+ key.castShadow=true;key.shadow.mapSize.setScalar(1024);key.shadow.normalBias=.012
+ room.add(key,key.target)
+ const fill=new T.PointLight(0xffe8ce,4,5)
+ fill.position.set(0,2.32,-1.45);room.add(fill)
+ return room
+}

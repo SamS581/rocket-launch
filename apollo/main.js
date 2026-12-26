@@ -1,3 +1,5 @@
+import {departure} from './van.js'
+import {journey} from './journey.js'
 import {crinkles} from './foil.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
@@ -92,6 +94,7 @@ for(let i=0;i<2150;i++){
  add(new T.IcosahedronGeometry(r,0).scale(1.3,.66,1),stone[i%4],x,height(x,z),z,rand(),rand()*6)
 }
 batch()
+const landscape=new Set(scene.children)
 // Dark impressions and ridges along an illustrative walking track.
 const dust=mat(0x3d393a),edge=mat(0x87837f)
 for(let trail=0;trail<3;trail++){
@@ -202,6 +205,7 @@ flag.computeVertexNormals()
 const flagMap=new T.CanvasTexture(banner);flagMap.colorSpace=T.SRGBColorSpace
 mesh(flag,new T.MeshStandardMaterial({map:flagMap,side:T.DoubleSide,roughness:1}))
 const eagle=new T.Group();scene.add(eagle)
+for(const obj of scene.children)if(!landscape.has(obj))obj.userData.exhibit=true
 new GLTFLoader().load(asset('eagle.glb'),gltf=>{
  const model=gltf.scene,bounds=new T.Box3().setFromObject(model),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3())
  console.log('Display model bounds',size.toArray(),center.toArray())
@@ -216,7 +220,7 @@ new GLTFLoader().load(asset('eagle.glb'),gltf=>{
  eagle.add(model);eagle.scale.setScalar(6.8/size.y)
  eagle.position.set(-7.72,-.15,-2.65);eagle.rotation.y=.61;dirty=true
  renderer.shadowMap.needsUpdate=true
- $('hint').textContent='Walk with WASD or the button. Drag to look around.'
+
  document.body.dataset.ready='yes'
 },undefined,()=>{$('hint').textContent='Eagle could not load. Open this scene from its HTTP server.'})
 const stops=[
@@ -231,12 +235,13 @@ function visit(i){
  $('title').textContent=stops[i][4];$('next').textContent=stops[i][5]+' →'
 }
 visit(0)
-$('next').onclick=()=>visit((view+1)%stops.length)
+$('next').onclick=()=>mode==='museum'?seat((section+1)%seats.length):visit((view+1)%stops.length)
 $('reset').onclick=()=>visit(0)
 $('photo').onclick=()=>{
  dirty=true;$('compare').hidden=!$('compare').hidden
  $('photo').textContent=$('compare').hidden?'NASA photograph':'Return to 3D'
  document.querySelector('footer').hidden=!$('compare').hidden
+ $('photo').textContent=$('compare').hidden?'NASA photograph':'Return to 3D'
 }
 const keys=new Set()
 onkeydown=e=>keys.add(e.code)
@@ -252,20 +257,113 @@ canvas.onpointermove=e=>{
  pitch=T.MathUtils.clamp(pitch-(e.clientY-drag[1])*.003,-1.42,1.23)
  drag=[e.clientX,e.clientY]
 }
+const bay=departure()
+const museum=new T.Scene()
+museum.add(new T.HemisphereLight(0xfffcf6,0xdadfff,3.24))
+const seats=[[0,1.72,.0,3.14,.39],[-.3,1.83,.42,1.83,.33],[.26,1.87,.46,-1.86,.34],[.34,1.75,.53,.3,-.16]]
+let section=0
+function seat(index){
+ section=index
+ ;[x,,z,yaw,pitch]=seats[section]
+ $('next').textContent='Cabin view '+(section+1)+' / 4 →'
+ dirty=true
+}
+new GLTFLoader().load(asset('columbia.glb'),data=>{
+ data.scene.traverse(obj=>{
+  if(obj.isMesh){obj.material.side=T.DoubleSide;obj.material.metalness=0}
+ })
+ museum.add(data.scene);dirty=true
+ document.body.dataset.museum='yes'
+},undefined,()=>{document.body.dataset.museum='error'})
+
+const archival=key=>window.assets?.[key]||'archive/'+key+'.jpg'
+let chapter=0,mode='',timer,started=0
+const moon=journey.findIndex(j=>j[0]==='surface')
+function openChapter(i){
+ clearInterval(timer)
+ chapter=i
+ const [id,day,title,description,credit]=journey[i]
+ mode=id;dirty=true;hold=false;keys.clear()
+ renderer.shadowMap.needsUpdate=true
+ $('compare').hidden=true;document.querySelector('footer').hidden=false
+ const isMoon=id==='surface',isVan=id==='van',scan=id==='museum',fly=id==='descent',archive=!isMoon&&!isVan&&!fly&&!scan
+ $('album').hidden=!archive
+ $('photo').hidden=!isMoon&&!isVan
+ $('photo').textContent='NASA photograph'
+ $('original').src=isVan?archival('0-4'):asset('as11-40-5875.jpg')
+ $('compare').querySelector('p').textContent=isVan?'July 16, 1969. Door colors and curtains reference this view. Cabin furnishings are approximate.':'July 1969. The 3D view estimates perspective, distance and terrain.'
+ $('original').alt=isVan?'NASA crew walkout and transfer van':'NASA surface photograph AS11-40-5875'
+ $('compare').querySelector('h1').textContent=isVan?'S69-39956 · NASA':'AS11-40-5875 · NASA / Neil Armstrong'
+ $('reset').hidden=!isMoon&&!isVan&&!scan
+ $('jump').hidden=isMoon
+ $('back').hidden=i===0
+ $('next').hidden=!isMoon&&!scan
+ $('walk').hidden=!isMoon&&!isVan
+ $('forward').textContent=i===journey.length-1?'Start again':i===moon-1?'Explore in 3D →':i===moon?'Reunion →':'Continue →'
+ $('progress').style.width=(i+1)*100/journey.length+'%'
+ $('meta').textContent=scan?'SMITHSONIAN   /   3D COLLECTION':archive?'':'JULY 1969   /   '+(fly?'CINEMATIC RECONSTRUCTION':'3D RECONSTRUCTION')
+ $('title').textContent=archive?'':title
+ $('hint').textContent=archive?'':isMoon?'WASD or hold to walk. Drag to look.':description
+ document.querySelector('footer span').hidden=archive
+ document.querySelector('footer').style.justifyContent='flex-end'
+ if(archive){
+  $('date').textContent=day+' 1969    /    '+String(i+1).padStart(2,'0')+' OF '+journey.length
+  $('headline').textContent=title;$('description').textContent=description
+  $('credit').textContent='NASA  /  '+credit
+  $('plate').alt=title
+  if(id==='launch'){
+   let j=0
+   $('plate').src=archival('0-6')
+   timer=setInterval(()=>{j=(j+1)%3;$('plate').src=archival('0-'+(j+6))},1450)
+  }else $('plate').src=archival(id)
+ }else if(scan)seat(0)
+ else if(isMoon)visit(0)
+ else if(isVan){x=0;z=4.72;yaw=0;pitch=-.1}
+ else started=performance.now()
+ for(const obj of scene.children)if(obj.userData.exhibit)obj.visible=!fly
+}
+$('jump').onclick=()=>openChapter(moon)
+$('forward').onclick=()=>openChapter((chapter+1)%journey.length)
+$('back').onclick=()=>openChapter(Math.max(0,chapter-1))
+$('reset').onclick=()=>openChapter(chapter)
+openChapter(location.hash==='#moon'?moon:0)
+
 function loop(time){
  requestAnimationFrame(loop)
  const dt=Math.min(.18,(time-last)/1000);last=time
- if(!$('compare').hidden||(!dirty&&!hold&&!keys.size))return
+ if(!$('compare').hidden||!$('album').hidden)return
+ const fov=mode==='museum'?83:mode==='van'?62:cam.aspect<1?60:41
+ if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
+ if(mode==='museum'){
+  if(!dirty)return
+  dirty=false;cam.position.set(x,seats[section][1],z)
+  cam.rotation.set(pitch,yaw,0,'YXZ')
+  renderer.render(museum,cam)
+  return
+ }
+ if(mode==='descent'){
+  const u=T.MathUtils.clamp((time-started)/11000,0,1)
+  const ease=1-(1-u)**2
+  cam.position.set(2.4+6*(1-ease),2.4+27*(1-ease),-14+35*(1-ease))
+  cam.rotation.set(-.73+.31*ease,.21,0,'YXZ')
+  renderer.render(scene,cam)
+  if(u>=1)openChapter(chapter+1)
+  return
+ }
+ if(!dirty&&!hold&&!keys.size)return
  dirty=false
  const f=Number(hold||keys.has('KeyW'))-Number(keys.has('KeyS'))
  const l=Number(keys.has('KeyD'))-Number(keys.has('KeyA'))
  yaw+=dt*(Number(keys.has('ArrowLeft'))-Number(keys.has('ArrowRight')))
  const step=dt*1.26/Math.max(1,Math.hypot(f,l))
  const X=x+step*(l*Math.cos(yaw)-f*Math.sin(yaw)),Z=z-step*(f*Math.cos(yaw)+l*Math.sin(yaw))
- if(Math.hypot(X,Z)<21&&Math.hypot(X+7.72,Z+2.65)>4.5&&Math.hypot(X-1.27,Z-.54)>.59&&Math.hypot(X-fx,Z)>.38){x=X;z=Z}
- cam.position.set(x,1.57+height(x,z),z)
+ if(mode==='van'){
+  z=T.MathUtils.clamp(Z,-3.94,4.9)
+  x=T.MathUtils.clamp(X,z<1.46?-.47:-1.19,z<1.46?.47:1.19)
+ }else if(Math.hypot(X,Z)<21&&Math.hypot(X+7.72,Z+2.65)>4.5&&Math.hypot(X-1.27,Z-.54)>.59&&Math.hypot(X-fx,Z)>.38){x=X;z=Z}
+ cam.position.set(x,mode==="van"?1.59+.61*T.MathUtils.smoothstep(1.48-z,0,1.06):1.57+height(x,z),z)
  cam.rotation.set(pitch,yaw,0,'YXZ')
- renderer.render(scene,cam)
+ renderer.render(mode==="van"?bay:scene,cam)
  canvas.dataset.eye=[x,cam.position.y,z].map(n=>n.toFixed(3)).join(',')
  canvas.dataset.frames=String(1+Number(canvas.dataset.frames||0))
 }

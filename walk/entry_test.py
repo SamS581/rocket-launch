@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 import sys
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--enable-unsafe-swiftshader'])
-    for name in ['Kestrel-3D.html','index.html']:
+    for name in ['Kestrel-3D.html','story.html']:
         page=b.new_page(viewport={'width':800,'height':520})
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
@@ -12,7 +12,7 @@ with sync_playwright() as p:
             constructor(url){super(url); window.recentClip=this}
           }""")
         page.goto('http://localhost:8124/'+name,timeout=90000)
-        if name=='index.html':
+        if name=='story.html':
             page.wait_for_url('**/walk/')
             frame=page.main_frame
         else:
