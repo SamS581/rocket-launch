@@ -1,0 +1,21 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--enable-unsafe-swiftshader'])
+ page=b.new_page(viewport={'width':960,'height':600})
+ page.on('pageerror',lambda e:print(e,flush=True))
+ page.goto('http://localhost:8124/walk/')
+ def shot(n):
+  print(n,page.locator('#phase').inner_text(),flush=True)
+  page.screenshot(path='../evidence/'+n+'.jpg',quality=92)
+ def act():page.click('#act')
+ def wait(n):page.wait_for_function("phase.innerText.includes('"+n+"')",timeout=90000)
+ page.wait_for_timeout(800)
+ shot('terminal');act();act()
+ page.wait_for_timeout(4200);shot('egress')
+ wait('SHUTTLE');shot('shuttle');act()
+ wait('CAUSEWAY');shot('ride')
+ page.mouse.move(720,300);page.mouse.down();page.mouse.move(360,300);page.mouse.up()
+ shot('rider')
+ wait('PIER');shot('arrival');act()
+ wait('TOWER');page.wait_for_timeout(5200);shot('tower')
+ wait('ACCESS');shot('landing')

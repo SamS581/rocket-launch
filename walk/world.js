@@ -1,3 +1,4 @@
+import {campus} from './campus.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -6,11 +7,11 @@ const scene=new T.Scene(), cam=new T.PerspectiveCamera(68,1,.035,550)
 const renderer=new T.WebGLRenderer({antialias:false})
 document.body.append(renderer.domElement)
 renderer.shadowMap.enabled=true
-renderer.shadowMap.type=software?T.BasicShadowMap:T.PCFShadowMap
 renderer.shadowMap.autoUpdate=false
 const gl=renderer.getContext()
 const info=gl.getExtension('WEBGL_debug_renderer_info')
 const software=info&&/swiftshader|llvmpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
+renderer.shadowMap.type=software?T.BasicShadowMap:T.PCFShadowMap
 function resize(){
  renderer.setPixelRatio(Math.min(1,(software?600:1440)/innerWidth))
  renderer.setSize(innerWidth,innerHeight)
@@ -85,7 +86,13 @@ for(let z=0;z<=16;z+=2){
  lamp.position.set(0,2.57,z);scene.add(lamp)
  box(0xc3d0db,0,2.86,z+1,2.8,.1,2)
 }
-box(white,0,1.45,16.4,3,3,.1)
+
+// Flexible air duct and clipped cable bundle outside the cabin
+for(let i=0;i<19;i++){
+ const a=i*.07
+ solid(new T.CylinderGeometry(.105,.105,.085,16),i%3===0?dark:0xf5ba4d,-1.14,2.35-.39*(1-Math.cos(a)),1.55-i*.073,Math.PI/2+.34*a)
+}
+for(let i=0;i<3;i++)box([orange,dark,steel][i],1.17-i*.05,2.46,.95,.027,.035,1.9)
 const bridge=batch()
 // A rounded pressure doorway cut through a single bulkhead.
 const wall=new T.Shape()
@@ -299,7 +306,94 @@ function prompt(title,text,action){
  $('act').hidden=!action
  $('act').textContent=action
 }
-prompt('ACCESS ARM','WASD to walk　·　Drag to look　·　Or follow the crew','Join crew')
+const port=campus({T,scene,box,solid,oval,batch,print,helmet,white,steel,black,dark,orange,ice})
+const {rover,lift,head,ground}=port
+rover.position.z=132;lift.position.z=18
+let startX=0,startZ=0,heard=false
+function moveTo(n){
+ startX=x;startZ=z;stage=n;t=0
+ pulse(650,.035)
+ if(n===-9){
+  z=152;x=0
+  prompt('KESTREL   /   SPACE CENTER','Drag to look around. Walk with WASD or join the crew.','Check in')
+ }
+ if(n===-8){prompt('DEPARTURES','','Walk out');radio('10')}
+ if(n===-7)prompt('WALKOUT','Follow the blue runner to the shuttle.')
+ if(n===-6)prompt('CREW SHUTTLE','Milo has the left seat.','Take my seat')
+ if(n===-5)prompt('BOARDING','Stepping into the shuttle…')
+ if(n===-4){prompt('CAUSEWAY','Drag to see the coast or turn toward Milo.','Talk to Milo')}
+ if(n===-3){prompt('PIER 01','','Step outside');radio('11')}
+ if(n===-2)prompt('LIFT LOBBY','Walking into the tower…')
+ if(n===-1){prompt('TOWER LIFT','','');radio('01')}
+ if(n===0){z=15.85;x=0;prompt('ACCESS ARM','WASD to walk　·　Drag to look','Join crew')}
+}
+function approach(dt){
+ const ease=(a,b)=>T.MathUtils.smoothstep(t,a,b)
+ const steer=(target=0,up=-.08)=>{
+  const k=1-Math.exp(-3*dt)
+  yaw+=Math.atan2(Math.sin(target-yaw),Math.cos(target-yaw))*k
+  pitch=mix(pitch,up,k)
+ }
+ let h=1.59,foot=false
+ if(stage<=-8){
+  const f=Number(keys.has('KeyW'))-Number(keys.has('KeyS'))
+  const l=Number(keys.has('KeyD'))-Number(keys.has('KeyA'))
+  x=clamp(x+dt*1.7*(l*Math.cos(yaw)-f*Math.sin(yaw)),-.97,.97)
+  z=clamp(z-dt*1.7*(f*Math.cos(yaw)+l*Math.sin(yaw)),stage===-9?144:135,154)
+  foot=f||l
+  if(z<=135)moveTo(-6)
+ }else if(stage===-7){
+  const distance=startZ-135,u=Math.min(1,t*1.95/Math.max(.01,distance))
+  x=mix(startX,0,u);z=mix(startZ,135,u);foot=true
+  if(u>=1)moveTo(-6)
+ }else if(stage===-5){
+  steer()
+  x=mix(startX,0,ease(0,.55))+.39*ease(1.3,2.25)
+  z=135-3.65*ease(.4,2.06)+.67*ease(2.11,3)
+  h+=.35*ease(.48,1.01)-.19*ease(2,3)
+  if(t>=3)moveTo(-4)
+ }else if(stage===-4){
+  h=1.75+.008*Math.sin(14*t)
+  rover.position.z=mix(132,24,ease(.85,15))
+  z=rover.position.z+.02
+  head.rotation.y=mix(head.rotation.y,heard?-1.29:-.18,1-Math.exp(-dt*3))
+  if(t>7&&!heard){heard=true;radio('00');$('act').hidden=true}
+  if(t>=15)moveTo(-3)
+ }else if(stage===-3){
+  h=1.75
+  if(t<1.4)steer()
+ }else if(stage===-2){
+  if(t<1.65)steer()
+  x=.39*(1-ease(.2,1.1))
+  z=mix(24.02,18,ease(0,4.5))
+  h+=.16+.19*ease(0,.85)-.35*ease(2.25,2.95)
+  foot=true
+  if(t>=4.5)moveTo(-1)
+ }else if(stage===-1){
+  lift.position.y=ground*(1-ease(1,9))
+  z=18-2.15*ease(10,11.7)
+  if(t>8.8)steer()
+  if(t>=11.7)moveTo(0)
+ }
+ if(foot){
+  if(Math.floor(steps/6)!==Math.floor((steps+dt*11)/6))pulse(76,.055)
+  steps+=dt*11;h+=.022*Math.sin(steps)
+ }
+ const open=(arr,u)=>arr.forEach(fn=>fn(u))
+ open(port.doors,T.MathUtils.smoothstep(146-z,0,2.6))
+ open(port.rear,stage<-4?1:stage===-4?1-ease(0,.74):0)
+ open(port.exit,stage<-3?0:stage===-3?ease(0,.85):1)
+ open(port.back,stage<-1?1:stage===-1?1-ease(0,.82):0)
+ open(port.gate,stage===0?1:stage===-1?ease(9,10):0)
+ if(audio){
+  noiseGain.gain.setTargetAtTime(stage===-4?.26:stage===-1?.14:.063,audio.currentTime,.18)
+  low.frequency.value=stage===-4?260:500
+ }
+ coast.position.z=z;coast.position.y=lift.position.y
+ return h+lift.position.y
+}
+moveTo(-9)
+
 function enter(n){
  stage=n;t=0;auto=false
  pulse(840,.035)
@@ -319,6 +413,8 @@ function enter(n){
  if(n===8){prompt('ORBIT','','Fly again');radio('15')}
 }
 $('act').onclick=()=>{
+ if(stage===-4){heard=true;radio('00');$('act').hidden=true;return}
+ if(stage<0){moveTo(stage+1);return}
  if(stage===0){
   auto=!auto
   $('act').textContent=auto?'Stop walking':'Continue'
@@ -352,7 +448,8 @@ function loop(now){
  const dt=Math.min(.35,(now-prev)/1000);prev=now;t+=dt
  if(stage>=2&&now-lastDraw>250){paint();lastDraw=now}
  let y=1.59
- if(stage===0){
+ if(stage<0)y=approach(dt)
+ else if(stage===0){
   const f=Number(keys.has('KeyW'))-Number(keys.has('KeyS'))
   const l=Number(keys.has('KeyD'))-Number(keys.has('KeyA'))
   const v=dt*1.62/Math.max(1,Math.hypot(f,l))
@@ -384,6 +481,11 @@ function loop(now){
    y+=Math.sin(t*49)*.006
    if(t>=9)enter(stage+1)
   }
+ }
+ if(stage>=0){
+  coast.position.z=z
+  port.site.visible=stage<3
+  lift.visible=rover.visible=stage<3
  }
  cam.position.set(x,y,z)
  cam.rotation.set(pitch,yaw,0,'YXZ')
