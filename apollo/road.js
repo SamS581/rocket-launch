@@ -1,0 +1,74 @@
+import * as T from 'three'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+
+// Cinematic scenery only. The view is invented, with no geographical registration.
+export function shore(scene){
+ const road=new T.Group(),pieces=new Map()
+ scene.add(road)
+ scene.fog=new T.FogExp2(0xffcf9f,.009)
+ const sky=new T.Mesh(new T.SphereGeometry(344,48,24),new T.ShaderMaterial({
+  side:T.BackSide,depthWrite:false,
+  vertexShader:'varying vec3 ray; void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying vec3 ray;
+  void main(){
+   vec3 d=normalize(ray);
+   float r=distance(d,normalize(vec3(1.,.079,-.29)));
+   vec3 c=mix(vec3(1.,.51,.27),vec3(.055,.14,.31),smoothstep(-.06,.48,d.y));
+   c+=vec3(1.,.58,.22)*(.035/(.018+r*r*4.)+1.-smoothstep(.017,.021,r));
+   gl_FragColor=vec4(c,1.);
+   #include <colorspace_fragment>
+  }`
+ }))
+ scene.add(sky)
+ let seed=711
+ const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ function part(c,g,x,y,z){
+  if(!pieces.has(c))pieces.set(c,[])
+  pieces.get(c).push(g.translate(x,y,z))
+ }
+ const box=(c,x,y,z,w,h,d)=>part(c,new T.BoxGeometry(w,h,d),x,y,z)
+ const steel=0x464954,lamp=0xffe1a3
+ box(0x363945,0,-.12,-84,10,.22,440)
+ box(0x454b36,0,-.26,-84,500,.4,530)
+ for(const s of [-1,1]){
+  box(0xabb1af,s*27,-.049,-84,31,.015,510)
+  for(let j=0;j<420;j++){
+   const z=75-353*rnd(),x=s*(45+rnd()*24)
+   part(0x263335,new T.IcosahedronGeometry(1,0).scale(5,1+rnd()*5,6),x,0,z)
+   part(0x535734,new T.IcosahedronGeometry(1,0).scale(1,.14+rnd()*.54,1.2),s*(7+4*rnd()),0,z)
+  }
+  for(let j=0;j<80;j++){
+   const z=60-3.7*j
+   box(steel,4.35*s,.36,z,.095,.74,.09)
+   box(lamp,4.29*s,.59,z,.04,.094,.09)
+  }
+  box(0x8b8780,s*4.35,.49,-85,.15,.16,307)
+  for(let j=0;j<12;j++){
+   const z=40-j*22
+   box(steel,s*6,3.4,z,.088,6.8,.088)
+   box(steel,s*5.4,6.78,z,1.3,.08,.11)
+   box(lamp,s*4.9,6.7,z,.48,.1,.19)
+  }
+  for(let i=0;i<6;i++){
+   const z=-147-i*14
+   box(0x81858a,s*24,2,z,19,4,13)
+   for(let j=0;j<5;j++)box(j%3?lamp:steel,s*14.46,2.52,z-5+2*j,.12,.89,1.34)
+  }
+ }
+ // Distant industrial skyline and floodlights.
+ for(let i=0;i<4;i++){
+  const z=-159-i*9
+  box(steel,31,14,z,.34,28,.35)
+  for(let j=0;j<6;j++)box(lamp,30.8,27-j%2,z+Math.floor(j/2)-1,.7,.57,.61)
+ }
+ for(const [c,geos] of pieces){
+  const mat=c===lamp?new T.MeshBasicMaterial({color:c}):new T.MeshLambertMaterial({color:c})
+  road.add(new T.Mesh(mergeGeometries(geos),mat))
+ }
+ const sun=new T.DirectionalLight(0xffba7a,2.6)
+ sun.position.set(9,1,-3);scene.add(sun)
+ return u=>{
+  road.position.z=154*(u-Math.sin(2*Math.PI*u)/(2*Math.PI))
+  sun.intensity=2.1+.55*Math.cos(road.position.z*.32)
+ }
+}

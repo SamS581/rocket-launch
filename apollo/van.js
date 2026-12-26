@@ -1,10 +1,11 @@
+import {shore} from './road.js'
 import {interior} from './interiors.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
 // Visitor-scale evocation of the departure bay seen in S69-39956.
-export function departure(pad=false){
+export function departure(pad=false,ride=false){
  const room=new T.Scene(),parts=new Map()
  room.background=new T.Color(0x11233a)
  const ivory=0xede4ce,chrome=0x89949c,glass=0x172637,walnut=0x503528,red=0x98342c,black=0x171c21
@@ -28,8 +29,9 @@ export function departure(pad=false){
   const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map}))
   m.position.set(x,y,z);m.rotation.y=angle;room.add(m)
  }
- interior({room,box,rod,solid,sign},pad)
+ if(!ride)interior({room,box,rod,solid,sign},pad)
  if(!pad){
+ if(!ride){
  box(0x545660,0,-.13,0,33,.25,32)
  box(0xb4b2aa,0,.011,4.72,19,.05,7)
  box(0xe4aa36,0,.04,1.44,18,.012,.25)
@@ -52,6 +54,7 @@ export function departure(pad=false){
   box(0x494644,0,.089+i*.099,5.17+i*.42,2.56,.117,.43)
   box(chrome,0,.145+i*.099,4.97+i*.42,2.56,.02,.045)
  }
+ }
  // White body and open double doors, with a walk-in aisle and facing benches.
  box(black,0,.429,-2.16,2.51,.32,5.15,.125)
  box(0x626464,0,.609,-2.16,2.36,.065,5.04)
@@ -61,12 +64,27 @@ export function departure(pad=false){
  box(ivory,0,1.962,-4.49,.07,.91,.05)
  for(let k=0;k<3;k++)box(0xfaf6dd,0,2.535,-.41-1.5*k,.21,.05,1.05,.025)
  for(const s of [-1,1]){
-  box(ivory,s*1.229,1.6,-2.08,.169,2.16,4.99,.06)
+  if(ride){
+   box(ivory,s*1.229,1.095,-2.08,.169,1.08,4.99)
+   box(ivory,s*1.229,2.52,-2.08,.169,.33,4.99)
+   for(let i=0;i<4;i++)box(ivory,s*1.177,2,.225-1.43*i,.23,.9,.212)
+   box(walnut,s*.63,1.6,.33,1.26,2,.11)
+   box(black,s*.63,1.96,.25,1.04,.85,.05)
+   for(let i=0;i<13;i++)rod(i%2?ivory:0xafa48e,s*(.16+i*.078),1.96,.197,.053,.78)
+  }else box(ivory,s*1.229,1.6,-2.08,.169,2.16,4.99,.06)
   box(walnut,s*1.132,1.2,-2.18,.08,1.05,4.79)
   for(let j=0;j<3;j++){
    const z=-.49-1.43*j
+   if(ride){
+    for(const k of [-1,1]){
+     box(chrome,s*1.08,2,z+k*.63,.065,.83,.059)
+     box(chrome,s*1.08,1.99+.393*k,z,.069,.046,1.29)
+     for(let i=0;i<4;i++)rod(i%2?0xb2a58d:ivory,s*1.012,2,z+k*(.59-i*.042),.031,.74)
+    }
+   }else{
    box(chrome,s*1.129,1.99,z,.066,.918,1.322,.03)
    box(glass,s*1.082,1.99,z,.044,.803,1.24,.021)
+   }
    box(0x534338,s*.866,.879,z,.49,.465,1.356,.045)
    box(0x644c3c,s*.84,1.124,z,.582,.145,1.374,.066)
    box(0x684d39,s*1.063,1.39,z,.151,.622,1.32,.063)
@@ -115,5 +133,6 @@ export function departure(pad=false){
  room.add(key,key.target)
  const fill=new T.PointLight(0xffe8ce,4,5)
  fill.position.set(0,2.32,-1.45);room.add(fill)
+ if(ride)room.userData.move=shore(room)
  return room
 }

@@ -264,7 +264,7 @@ canvas.onpointermove=e=>{
  pitch=T.MathUtils.clamp(pitch-(e.clientY-drag[1])*.003,-1.42,1.23)
  drag=[e.clientX,e.clientY]
 }
-const bay=departure(),padRoom=departure(true)
+const bay=departure(),padRoom=departure(true),ride=departure(false,true)
 const museum=new T.Scene()
 museum.add(new T.HemisphereLight(0xfffcf6,0xdadfff,3.24))
 const seats=[[0,1.72,.0,3.14,.39],[-.3,1.83,.42,1.83,.33],[.26,1.87,.46,-1.86,.34],[.34,1.75,.53,.3,-.16]]
@@ -304,7 +304,7 @@ function openChapter(i){
  mode=id;dirty=true;hold=false;keys.clear()
  renderer.shadowMap.needsUpdate=true
  $('compare').hidden=true;document.querySelector('footer').hidden=false
- const isMoon=id==='surface',isVan=id==='van',scan=id==='museum',fly=id==='descent',archive=id!=="room"&&!isMoon&&!isVan&&!fly&&!scan
+ const isMoon=id==='surface',isVan=id==='van',scan=id==='museum',fly=id==='descent',archive=id!=="road"&&id!=="room"&&!isMoon&&!isVan&&!fly&&!scan
  $('album').hidden=!archive
  $('photo').hidden=!isMoon&&!isVan
  $('photo').textContent='NASA photograph'
@@ -319,7 +319,7 @@ function openChapter(i){
  $('walk').hidden=id!=='room'&&!isMoon&&!isVan
  $('forward').textContent=i===journey.length-1?'Start again':i===moon-1?'Explore in 3D →':i===moon?'Reunion →':'Continue →'
  $('progress').style.width=(i+1)*100/journey.length+'%'
- $('meta').textContent=scan?'SMITHSONIAN   /   3D COLLECTION':archive?'':'JULY 1969   /   '+(fly?'CINEMATIC RECONSTRUCTION':'3D RECONSTRUCTION')
+ $('meta').textContent=scan?'SMITHSONIAN   /   3D COLLECTION':archive?'':'JULY 1969   /   '+(fly||id==='road'?'CINEMATIC RECONSTRUCTION':'3D RECONSTRUCTION')
  $('title').textContent=archive?'':title
  $('hint').textContent=archive?'':isMoon?'WASD or hold to walk. Drag to look.':description
  document.querySelector('footer span').hidden=archive
@@ -338,7 +338,7 @@ function openChapter(i){
  else if(isMoon)visit(0)
  else if(id==='room'){x=0;z=3.42;yaw=0;pitch=-.08}
  else if(isVan){x=0;z=13.93;yaw=0;pitch=-.1}
- else started=performance.now()
+ else {started=performance.now();if(id==='road'){yaw=-1.21;pitch=.085}}
  prints.chapter(fly)
  for(const obj of scene.children)if(obj.userData.exhibit)obj.visible=!fly
 }
@@ -352,13 +352,24 @@ function loop(time){
  requestAnimationFrame(loop)
  const dt=Math.min(.18,(time-last)/1000);last=time
  if(!$('compare').hidden||!$('album').hidden)return
- const fov=mode==='museum'?83:(mode==='van'||mode==='room')?62:cam.aspect<1?60:41
+ const fov=mode==='museum'?83:(mode==='van'||mode==='room'||mode==='road')?62:cam.aspect<1?60:41
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
  if(mode==='museum'){
   if(!dirty)return
   dirty=false;cam.position.set(x,seats[section][1],z)
   cam.rotation.set(pitch,yaw,0,'YXZ')
   renderer.render(museum,cam)
+  return
+ }
+ if(mode==='road'){
+  const u=T.MathUtils.clamp((time-started)/19000,0,1)
+  ride.userData.move(u)
+  const sway=Math.sin(Math.PI*u)
+  cam.position.set(-.56,1.99+.013*sway*Math.sin(51*u),-1.92)
+  cam.rotation.set(pitch,yaw+.13*Math.sin(u*5),sway*.009*Math.sin(41*u),'YXZ')
+  renderer.render(ride,cam)
+  canvas.dataset.ride=u.toFixed(3)
+  if(u>=1)openChapter(chapter+1)
   return
  }
  if(mode==='descent'){
