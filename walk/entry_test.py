@@ -24,6 +24,7 @@ with sync_playwright() as p:
         print(name,'radio time',frame.evaluate('recentClip.currentTime'),flush=True)
         frame.click('a')
         page.wait_for_function("location.hash==='#story' && document.querySelector('#go') && !document.querySelector('iframe')",timeout=60000)
+        page.wait_for_function("typeof show === 'function' && document.querySelector('#go').textContent.includes('Begin')",timeout=60000)
         page.click('#go')
         assert page.locator('#title').inner_text()=='Walkout'
         assert not errors,errors
