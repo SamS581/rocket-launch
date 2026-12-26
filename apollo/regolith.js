@@ -1,12 +1,20 @@
 import * as T from 'three'
 
 // Horizontal projection keeps impressions attached across changes in elevation.
-export function regolith(material,random){
+export function regolith(material,random,contacts){
  const sheet=document.createElement('canvas')
  sheet.width=sheet.height=2048
  const ctx=sheet.getContext('2d')
  ctx.fillStyle='#808080';ctx.fillRect(0,0,2048,2048)
  ctx.translate(1024,1024);ctx.scale(84,-84)
+ // Ground contact and short penumbra centered below the larger fragments.
+ for(const [x,z,r] of contacts){
+  const falloff=ctx.createRadialGradient(x,z,0,x,z,2.35*r)
+  falloff.addColorStop(0,'rgba(0,0,0,.85)')
+  falloff.addColorStop(.45,'rgba(0,0,0,.3)')
+  falloff.addColorStop(1,'rgba(0,0,0,0)')
+  ctx.fillStyle=falloff;ctx.fillRect(x-2.4*r,z-2.4*r,r*4.8,r*4.8)
+ }
  const map=new T.CanvasTexture(sheet)
  function stamp(x,z,a){
   ctx.save();ctx.translate(x,z);ctx.rotate(-a)
@@ -20,6 +28,13 @@ export function regolith(material,random){
    ctx.fillStyle='#232323';ctx.fillRect(-.07,i*.032+.013,.14,.009)
   }
   ctx.restore()
+  // Crumbled rims preserve the same pattern when viewed from another angle.
+  for(let k=0;k<52;k++){
+   const t=k*2.4,r=.93+.16*Math.sin(193*k+x)
+   const dx=r*.083*Math.cos(t),dz=r*.17*Math.sin(t)
+   ctx.fillStyle=k%3?'rgba(66,66,66,.44)':'rgba(187,187,187,.75)'
+   ctx.fillRect(x+dx*Math.cos(a)+dz*Math.sin(a),z-dx*Math.sin(a)+dz*Math.cos(a),.011,.014)
+  }
   map.needsUpdate=true
  }
  for(let row=0;row<3;row++)for(let j=0;j<28;j++){
@@ -35,6 +50,13 @@ export function regolith(material,random){
    float streak=texture2D(map,mat2(.061,.049,-.049,.061)*p).g;
    float tread=texture2D(tracks,p*(84./2048.)+.5).r;
    diffuseColor.rgb*=clamp(.55+1.9*streak,.6,1.65)*mix(1.,1.992*tread,walked);
+  `).replace('#include <normal_fragment_maps>',`
+    #include <normal_fragment_maps>
+    vec2 st=p*(84./2048.)+.5;
+    vec2 off=vec2(1./2048.,0.);
+    vec2 slope=vec2(texture2D(tracks,st+off.xy).r-texture2D(tracks,st-off.xy).r,
+                    texture2D(tracks,st+off.yx).r-texture2D(tracks,st-off.yx).r);
+    normal=normalize(normal-mat3(viewMatrix)*vec3(slope.x,0.,slope.y)*.43*walked);
   `)
  }
  let lastX,lastZ,side=1

@@ -1,3 +1,4 @@
+import {fragment,texture} from './relief.js'
 import {tower} from './tower.js'
 import {regolith} from './regolith.js'
 import {departure} from './van.js'
@@ -89,15 +90,18 @@ function batch(parent=scene){
  buckets.clear()
 }
 const stone=[0x444349,0x666365,0x817d78,0x39383c].map(c=>mat(c))
+const grain=texture(11,false),contacts=[]
+for(const rock of stone){rock.bumpMap=grain;rock.bumpScale=.0009;rock.roughness=.97}
 for(let i=0;i<2150;i++){
  const d=1+rand()**1.75*34,a=rand()*Math.PI*2
  const x=Math.cos(a)*d,z=Math.sin(a)*d
  const r=.009+.062*rand()**5+Math.max(0,d-5)*.02*rand()**9
- add(new T.IcosahedronGeometry(r,0).scale(1.3,.66,1),stone[i%4],x,height(x,z),z,rand(),rand()*6)
+ if(d<11.6)contacts.push([x,z,r])
+ add(fragment(r,x,z),stone[i%4],x,height(x,z),z,rand(),rand()*6)
 }
 batch()
 const landscape=new Set(scene.children)
-const prints=regolith(soil,rand)
+const prints=regolith(soil,rand,contacts)
 const foil=mat(0xb3aba0,.35,.36),white=mat(0xc5c3bc),trim=mat(0xaaa8a2),black=mat(0x26272a),blue=mat(0x4a5364)
 function box(m,x,y,z,w,h,d,r=.015,rx=0,ry=0,rz=0){
  add(new RoundedBoxGeometry(w,h,d,1,r),m,x,y,z,rx,ry,rz)
@@ -109,14 +113,18 @@ function cylinder(m,x,y,z,r,h,rx=0,rz=0){
  add(new T.CylinderGeometry(r,r,h,20),m,x,y,z,rx,0,rz)
 }
 // An unanimated exhibition mannequin, with no face or portrait likeness.
+const fabric=texture(1969,true)
+white.bumpMap=trim.bumpMap=fabric
+white.bumpScale=trim.bumpScale=.00046
+white.roughness=.96
 const suit=new T.Group()
 scene.add(suit);suit.position.set(1.27,height(1.27,.54),.54);suit.rotation.y=-1.24
 function sleeve(m,x,y,z,r,h,rx,rz){
- const geo=new T.CylinderGeometry(r*.97,r,h,24,27)
+ const geo=new T.CylinderGeometry(r*.97,r,h,34,46)
  const p=geo.attributes.position
  for(let i=0;i<p.count;i++){
   const a=Math.atan2(p.getX(i),p.getZ(i)),v=p.getY(i)/h
-  const f=1+.055*Math.sin(32*v+4*Math.cos(a))+.033*Math.sin(61*v+5*a)+.08*Math.cos(6*v)+.028*Math.cos(9*a+v*8)
+  const f=1+.015*Math.sin(96*v+6*Math.cos(a*3))+.055*Math.sin(32*v+4*Math.cos(a))+.033*Math.sin(61*v+5*a)+.08*Math.cos(6*v)+.028*Math.cos(9*a+v*8)
   p.setX(i,p.getX(i)*f);p.setZ(i,p.getZ(i)*f)
  }
  geo.computeVertexNormals();add(geo,m,x,y,z,rx,0,rz)
@@ -183,6 +191,16 @@ for(const s of [-1,1]){
 }
 for(const y of [1.025,1.39])box(trim,0,y,-.469,.42,.017,.018,.006)
 for(let i=0;i<6;i++)box(i%2?trim:black,-.095+.038*i,1.232,.298,.021,.032,.014,.003)
+// Loose gathered hood around the glass, reinforced seams and a fabric harness.
+for(const s of [-1,1]){
+ const path=new T.CatmullRomCurve3([[.111*s,1.758,.211],[.191*s,1.694,.185],[.205*s,1.581,.17],[.183*s,1.489,.156],[.115*s,1.435,.126]].map(v=>new T.Vector3(...v)))
+ add(new T.TubeGeometry(path,22,.024,10,false),white,0,0,0)
+ const strap=new T.CatmullRomCurve3([[.21*s,.931,.145],[.193*s,1.23,.174],[.179*s,1.365,.135],[.18*s,1.42,-.01],[.16*s,1.383,-.19]].map(v=>new T.Vector3(...v)))
+ add(new T.TubeGeometry(strap,26,.019,8,false),trim,0,0,0)
+ for(const y of [1.051,1.324])box(trim,s*.192,y,.19,.061,.023,.019,.004)
+ for(let k=0;k<7;k++)box(trim,s*.13,.075,.228-k*.043,.236,.011,.014,.003)
+}
+for(let j=0;j<4;j++)cylinder(j%2?trim:white,0,1.402+j*.013,.035,.206,.012)
 batch(suit)
 // Static folded cloth held by the horizontal bar.
 const fx=-.51,fz=0
