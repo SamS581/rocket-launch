@@ -1,0 +1,272 @@
+import {crinkles} from './foil.js'
+import * as T from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+const $=id=>document.getElementById(id),scene=new T.Scene(),cam=new T.PerspectiveCamera(41,1,.026,420)
+const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'})
+const gpu=renderer.getContext(),dbg=gpu.getExtension('WEBGL_debug_renderer_info')
+const software=dbg&&/swiftshader|llvmpipe/i.test(gpu.getParameter(dbg.UNMASKED_RENDERER_WEBGL))
+let dirty=true
+const canvas=renderer.domElement
+document.body.appendChild(canvas)
+renderer.shadowMap.enabled=true
+renderer.shadowMap.type=software?T.BasicShadowMap:T.PCFSoftShadowMap
+renderer.shadowMap.autoUpdate=false
+renderer.shadowMap.needsUpdate=true
+renderer.setClearColor(0x040407)
+function resize(){
+ dirty=true;cam.aspect=innerWidth/innerHeight
+ cam.fov=cam.aspect<1?60:41;cam.updateProjectionMatrix()
+ renderer.setPixelRatio(Math.min(devicePixelRatio,(software?880:1536)/innerWidth,1120/innerHeight))
+ renderer.setSize(innerWidth,innerHeight)
+}
+onresize=resize;resize()
+let seed=19690720
+const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+const light=new T.DirectionalLight(0xfff6e6,6.2)
+light.position.set(-32,9.2,3.6);light.target.position.set(-1,0,0)
+light.castShadow=true;light.shadow.mapSize.setScalar(2048)
+Object.assign(light.shadow.camera,{left:-14,right:14,bottom:-9,top:9,near:1,far:62})
+light.shadow.camera.updateProjectionMatrix()
+light.shadow.normalBias=.009;light.shadow.bias=-.00013
+scene.add(light,light.target,new T.HemisphereLight(0xa6bfff,0xfcdfbb,.33))
+const load=new T.TextureLoader()
+const asset=name=>window.assets?.[name]||'assets/'+name
+function map(name,srgb){
+ const texture=load.load(asset(name),()=>dirty=true)
+ texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.anisotropy=4
+ if(srgb)texture.colorSpace=T.SRGBColorSpace
+ return texture
+}
+function mesh(geo,material,parent=scene){
+ const obj=new T.Mesh(geo,material)
+ obj.castShadow=obj.receiveShadow=true;parent.add(obj);return obj
+}
+const mat=(color,r=.8,m=0)=>new T.MeshStandardMaterial({color,roughness:r,metalness:m})
+const craters=[]
+for(let i=0;i<155;i++){
+ const a=rand()*Math.PI*2,r=4+rand()**1.7*66
+ craters.push([r*Math.cos(a),r*Math.sin(a),Math.min(r*.12,.24+rand()**2*5)])
+}
+function height(x,z){
+ const dist=Math.hypot(x,z)
+ let h=(.28*Math.sin(.21*x+.16*z)+.16*Math.sin(.33*x-.17*z)+.18*Math.cos(z*.58))*Math.min(1,dist*.05)
+ h+=.025*Math.sin(2*x+z)*Math.cos(z*1.9)+.012*Math.sin(4.8*z-2*x)
+ for(const [u,v,r] of craters){
+  if(Math.abs(x-u)>r*1.45||Math.abs(z-v)>r*1.45)continue
+  const d=Math.hypot(x-u,z-v)/r
+  h+=r*(.048*Math.exp(-((d-1)**2)*19)-.18*Math.max(0,1-d*d))
+ }
+ return h-Math.max(0,dist-65)*.017
+}
+const ground=new T.PlaneGeometry(2,2,176,176).rotateX(-Math.PI/2)
+const {position,uv}=ground.attributes,colors=[]
+function expand(u){return u*15+Math.pow(u,7)*129}
+for(let i=0;i<position.count;i++){
+ const x=expand(position.getX(i)),z=expand(position.getZ(i))
+ const h=height(x,z),fine=(rand()-.5)*.017
+ position.setXYZ(i,x,h+fine,z);uv.setXY(i,x*.48,z*.48)
+ const gray=.69+.11*Math.sin(2*x+.4*z)*Math.sin(3*z)+.18*rand()+.06*Math.sin(7*x)
+ colors.push(.91*gray,gray,gray*1.14)
+}
+ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));ground.computeVertexNormals()
+const soil=new T.MeshStandardMaterial({map:map('dust.jpg',true),normalMap:map('grain.jpg'),normalScale:new T.Vector2(.66,.66),roughness:1,vertexColors:true})
+const surface=mesh(ground,soil);surface.castShadow=false
+const buckets=new Map()
+function add(geometry,material,x,y,z,rx=0,ry=0,rz=0){
+ if(geometry.index)geometry=geometry.toNonIndexed()
+ geometry.rotateX(rx);geometry.rotateY(ry);geometry.rotateZ(rz);geometry.translate(x,y,z)
+ if(!buckets.has(material))buckets.set(material,[])
+ buckets.get(material).push(geometry)
+}
+function batch(parent=scene){
+ for(const [m,list] of buckets)mesh(mergeGeometries(list),m,parent)
+ buckets.clear()
+}
+const stone=[0x444349,0x666365,0x817d78,0x39383c].map(c=>mat(c))
+for(let i=0;i<2150;i++){
+ const d=1+rand()**1.75*34,a=rand()*Math.PI*2
+ const x=Math.cos(a)*d,z=Math.sin(a)*d
+ const r=.009+.062*rand()**5+Math.max(0,d-5)*.02*rand()**9
+ add(new T.IcosahedronGeometry(r,0).scale(1.3,.66,1),stone[i%4],x,height(x,z),z,rand(),rand()*6)
+}
+batch()
+// Dark impressions and ridges along an illustrative walking track.
+const dust=mat(0x3d393a),edge=mat(0x87837f)
+for(let trail=0;trail<3;trail++){
+ for(let j=0;j<28;j++){
+  const x=-6+j*.39+rand()*.09,z=.54+trail*1.56+Math.sin(j*.31+trail)*.82+(j%2?.116:-.116)+.049*rand()
+  const a=-1.57+.56*Math.cos(j*.31+trail)+.52*(rand()-.5)
+  const h=height(x,z)
+  add(new T.CircleGeometry(1,20).scale(.074,.154,1),dust,x,h+.012,z,-Math.PI/2,a)
+  for(let k=-4;k<=4;k++){
+   const u=k*.029
+   add(new T.BoxGeometry(.116,.008,.009),edge,x+Math.sin(a)*u,h+.017,z+Math.cos(a)*u,0,a)
+  }
+ }
+}
+batch()
+const foil=mat(0xb3aba0,.35,.36),white=mat(0xe7e3d8),trim=mat(0xaaa8a2),black=mat(0x26272a),blue=mat(0x4a5364)
+function box(m,x,y,z,w,h,d,r=.015,rx=0,ry=0,rz=0){
+ add(new RoundedBoxGeometry(w,h,d,1,r),m,x,y,z,rx,ry,rz)
+}
+function oval(m,x,y,z,w,h,d,rx=0){
+ add(new T.SphereGeometry(1,24,16).scale(w,h,d),m,x,y,z,rx)
+}
+function cylinder(m,x,y,z,r,h,rx=0,rz=0){
+ add(new T.CylinderGeometry(r,r,h,20),m,x,y,z,rx,0,rz)
+}
+// An unanimated exhibition mannequin, with no face or portrait likeness.
+const suit=new T.Group()
+scene.add(suit);suit.position.set(1.27,height(1.27,.54),.54);suit.rotation.y=-1.24
+function sleeve(m,x,y,z,r,h,rx,rz){
+ const geo=new T.CylinderGeometry(r*.97,r,h,24,27)
+ const p=geo.attributes.position
+ for(let i=0;i<p.count;i++){
+  const a=Math.atan2(p.getX(i),p.getZ(i)),v=p.getY(i)/h
+  const f=1+.033*Math.sin(32*v+4*Math.cos(a))+.019*Math.sin(61*v+5*a)+.08*Math.cos(6*v)
+  p.setX(i,p.getX(i)*f);p.setZ(i,p.getZ(i)*f)
+ }
+ geo.computeVertexNormals();add(geo,m,x,y,z,rx,0,rz)
+}
+box(white,0,1.09,0,.46,.642,.401,.16)
+box(trim,0,1.211,-.29,.486,.785,.314,.066,.056)
+box(white,0,1.224,-.321,.469,.746,.29,.063,.056)
+box(white,0,1.696,-.323,.46,.216,.281,.044,.04)
+for(const y of [.98,1.52,1.59])box(trim,0,y,-.344,.486,.027,.268,.01)
+box(white,0,1.226,.224,.298,.192,.14,.028)
+box(black,0,1.153,.302,.24,.044,.016)
+cylinder(trim,0,1.416,.035,.191,.102)
+oval(white,0,1.61,.041,.211,.229,.232)
+oval(black,0,1.615,.142,.207,.191,.187)
+const visor=mat(0x503114,.17,.42)
+const goldFace=document.createElement('canvas');goldFace.width=256;goldFace.height=128
+const paint=goldFace.getContext('2d'),reflection=paint.createLinearGradient(0,0,0,128)
+reflection.addColorStop(0,'#111116');reflection.addColorStop(.45,'#130e10');reflection.addColorStop(.49,'#dfae69');reflection.addColorStop(1,'#41291a')
+paint.fillStyle=reflection;paint.fillRect(0,0,256,128)
+const env=new T.CanvasTexture(goldFace);env.mapping=T.EquirectangularReflectionMapping;env.colorSpace=T.SRGBColorSpace
+visor.envMap=env;visor.envMapIntensity=1.8
+oval(visor,0,1.609,.159,.204,.175,.184)
+box(white,0,1.789,.154,.389,.049,.262,.024,-.12)
+for(const s of [-1,1]){
+ const x=s*.13
+ sleeve(white,x,.684,.005,.123,.421,.05,-s*.06)
+ sleeve(trim,x,.314,.019,.115,.385,-.1,s*.038)
+ for(const y of [.431,.49,.535])cylinder(trim,x,y,.011,.127,.019)
+ box(blue,x,.112,.095,.232,.19,.386,.066)
+ box(black,x,.049,.094,.24,.049,.396,.019)
+ sleeve(white,.266*s,1.209,.016,.102,.345,-.08,s*.21)
+ sleeve(white,.291*s,.926,.101,.093,.316,-.43,s*.06)
+ cylinder(trim,.294*s,.802,.151,.093,.061,-.43)
+ oval(trim,.291*s,.737,.198,.086,.119,.08,-.49)
+ for(let k=0;k<4;k++)oval(blue,.29*s,.661,.145+.03*k,.034,.069,.017,-.37)
+ cylinder(trim,.208*s,1.621,.036,.071,.032,0,Math.PI/2)
+ const curve=new T.CatmullRomCurve3([[.2*s,1.02,.183],[.276*s,.813,.16],[.294*s,.78,-.16],[.198*s,1.104,-.37]].map(a=>new T.Vector3(...a)))
+ add(new T.TubeGeometry(curve,25,.016,8,false),white,0,0,0)
+}
+for(const s of [-1,1]){
+ for(const [y,z] of [[1.38,-.052],[1.03,-.052],[.328,.026]])box(trim,s*.208,y,z,.038,.035,.32,.01)
+ for(let j=0;j<3;j++)box(trim,.246*s,1.65+.051*j,-.308,.021,.017,.265,.005)
+ box(white,.335*s,1.273,.01,.055,.119,.134)
+ for(let j=0;j<7;j++)box(j<4?blue:trim,.366*s,1.31-j*.012,-.006,.006,.006,.091)
+ box(white,.182*s,.71,.111,.111,.12,.08,.021)
+ box(blue,.182*s,.731,.153,.086,.01,.007)
+}
+batch(suit)
+// Static folded cloth held by the horizontal bar.
+const fx=-.51,fz=0
+cylinder(foil,fx,1.13,fz,.017,2.28)
+cylinder(foil,fx-.516,2.205,fz,.012,1.055,0,Math.PI/2)
+batch()
+const banner=document.createElement('canvas');banner.width=950;banner.height=500
+const ctx=banner.getContext('2d')
+for(let i=0;i<13;i++){ctx.fillStyle=i%2?'#f9f5eb':'#c93330';ctx.fillRect(0,i*500/13,950,40)}
+ctx.fillStyle='#172751';ctx.fillRect(570,0,380,270)
+ctx.fillStyle='white'
+for(let row=0;row<9;row++)for(let j=0;j<6-row%2;j++){
+ const cx=601+j*63+(row%2)*31.5,cy=26+row*27
+ ctx.beginPath()
+ for(let k=0;k<10;k++){
+  const a=k*Math.PI/5-Math.PI/2,r=k%2?5:13
+  ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)
+ }
+ ctx.closePath();ctx.fill()
+}
+const flag=new T.PlaneGeometry(1.14,.8,65,48),fp=flag.attributes.position
+for(let i=0;i<fp.count;i++){
+ const u=flag.attributes.uv.getX(i),v=flag.attributes.uv.getY(i)
+ fp.setXYZ(i,fx-1.1+u*1.09+.05*(1-v)*Math.sin(11*u),1.396+.809*v-.109*(1-u)*v+.043*Math.sin(7*u)*(1-v),fz+.056*Math.sin(19*u+v)+.027*Math.sin(37*v+u*9)+.031*Math.sin(29*u+4*v))
+}
+flag.computeVertexNormals()
+const flagMap=new T.CanvasTexture(banner);flagMap.colorSpace=T.SRGBColorSpace
+mesh(flag,new T.MeshStandardMaterial({map:flagMap,side:T.DoubleSide,roughness:1}))
+const eagle=new T.Group();scene.add(eagle)
+new GLTFLoader().load(asset('eagle.glb'),gltf=>{
+ const model=gltf.scene,bounds=new T.Box3().setFromObject(model),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3())
+ console.log('Display model bounds',size.toArray(),center.toArray())
+ model.position.set(-center.x,-bounds.min.y,-center.z)
+ const wrinkles=crinkles()
+ model.traverse(obj=>{if(obj.isMesh){obj.castShadow=obj.receiveShadow=true;const m=obj.material
+ m.metalness=.11
+ if(m.color.r>m.color.b*2){
+  m.bumpMap=wrinkles;m.bumpScale=.008;m.roughness=.46;m.metalness=.22
+  m.color.setHex(0xcf9245)
+ }}})
+ eagle.add(model);eagle.scale.setScalar(6.8/size.y)
+ eagle.position.set(-7.72,-.15,-2.65);eagle.rotation.y=.61;dirty=true
+ renderer.shadowMap.needsUpdate=true
+ $('hint').textContent='Walk with WASD or the button. Drag to look around.'
+ document.body.dataset.ready='yes'
+},undefined,()=>{$('hint').textContent='Eagle could not load. Open this scene from its HTTP server.'})
+const stops=[
+ [0,6.35,0,-.111,'Flag and bootprints','View Eagle'],
+ [-1.8,10.35,.44,.136,'Eagle at rest','Walk the tracks'],
+ [-2.16,4.17,-.17,-.59,'Tracks in the dust','Look back'],
+ [5.3,-2.25,2.04,-.08,'Across Tranquility Base','Flag view']
+]
+let view=0,x,z,yaw,pitch,drag,hold=false,last=0
+function visit(i){
+ dirty=true;view=i;[x,z,yaw,pitch]=stops[i]
+ $('title').textContent=stops[i][4];$('next').textContent=stops[i][5]+' →'
+}
+visit(0)
+$('next').onclick=()=>visit((view+1)%stops.length)
+$('reset').onclick=()=>visit(0)
+$('photo').onclick=()=>{
+ dirty=true;$('compare').hidden=!$('compare').hidden
+ $('photo').textContent=$('compare').hidden?'NASA photograph':'Return to 3D'
+ document.querySelector('footer').hidden=!$('compare').hidden
+}
+const keys=new Set()
+onkeydown=e=>keys.add(e.code)
+onkeyup=e=>keys.delete(e.code)
+onblur=()=>{keys.clear();hold=false}
+$('walk').onpointerdown=e=>{$('walk').setPointerCapture(e.pointerId);hold=true}
+$('walk').onlostpointercapture=()=>hold=false
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}
+canvas.onlostpointercapture=()=>drag=null
+canvas.onpointermove=e=>{
+ if(!drag)return
+ dirty=true;yaw-=(e.clientX-drag[0])*.003
+ pitch=T.MathUtils.clamp(pitch-(e.clientY-drag[1])*.003,-1.42,1.23)
+ drag=[e.clientX,e.clientY]
+}
+function loop(time){
+ requestAnimationFrame(loop)
+ const dt=Math.min(.18,(time-last)/1000);last=time
+ if(!$('compare').hidden||(!dirty&&!hold&&!keys.size))return
+ dirty=false
+ const f=Number(hold||keys.has('KeyW'))-Number(keys.has('KeyS'))
+ const l=Number(keys.has('KeyD'))-Number(keys.has('KeyA'))
+ yaw+=dt*(Number(keys.has('ArrowLeft'))-Number(keys.has('ArrowRight')))
+ const step=dt*1.26/Math.max(1,Math.hypot(f,l))
+ const X=x+step*(l*Math.cos(yaw)-f*Math.sin(yaw)),Z=z-step*(f*Math.cos(yaw)+l*Math.sin(yaw))
+ if(Math.hypot(X,Z)<21&&Math.hypot(X+7.72,Z+2.65)>4.5&&Math.hypot(X-1.27,Z-.54)>.59&&Math.hypot(X-fx,Z)>.38){x=X;z=Z}
+ cam.position.set(x,1.57+height(x,z),z)
+ cam.rotation.set(pitch,yaw,0,'YXZ')
+ renderer.render(scene,cam)
+ canvas.dataset.eye=[x,cam.position.y,z].map(n=>n.toFixed(3)).join(',')
+ canvas.dataset.frames=String(1+Number(canvas.dataset.frames||0))
+}
+requestAnimationFrame(loop)
