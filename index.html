@@ -27,9 +27,12 @@ i{height:3px;width:38px;background:#ffffff44}
 [hidden]{display:none}
 @media(max-width:780px){footer{align-items:start;flex-direction:column}header{letter-spacing:1px}#photo{width:155dvh}#track{margin-top:14px}}
 @media(max-height:480px){main{padding:15px}h1{font-size:24px}footer{flex-direction:row}#track{display:none}}
+#sky{position:absolute;left:85.72%;top:20.65%;width:12.65%;height:25.7%;border-radius:50%;overflow:hidden;background:linear-gradient(#00030a 37%,#061433 45%,#15589e 49%,#80dafa 51%,#efffff 52%,#5881a1 55%,#20385a 65%);background-size:100% 440%;box-shadow:inset 0 0 7px #09111e99}
+#view{cursor:grab}#view:active{cursor:grabbing}header,section{pointer-events:none}button{pointer-events:auto}header span{background:#09132185;padding:9px;border-radius:6px}#photo{will-change:transform}
+@media(max-width:480px){header{gap:5px}nav{gap:5px}nav button{padding:10px;font-size:12px}}
 </style>
 <main>
-<div id=view><div id=photo></div></div><div id=shade></div>
+<div id=view><div id=photo><div id=sky></div></div></div><div id=shade></div>
 <header><span><b>KESTREL</b> / 01</span><nav><button id=mute>Sound on</button><button id=hold hidden>Pause</button></nav></header>
 <section>
 <div id=clock></div>

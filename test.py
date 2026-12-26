@@ -1,3 +1,4 @@
+import sys
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import time
@@ -6,7 +7,7 @@ with sync_playwright() as p:
  page=browser.new_page(viewport={'width':1280,'height':800})
  errors=[]
  page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto('http://localhost:8123/index.html')
+ page.goto('http://localhost:8123/'+(sys.argv[1] if len(sys.argv)>1 else 'index.html'))
  page.evaluate("Promise.all(plates.map(i=>i.decode()))")
  def shot(name):
   page.wait_for_timeout(450)
@@ -27,6 +28,8 @@ with sync_playwright() as p:
  page.evaluate('window.samples=[];function sample(t){samples.push(t);if(index<11)requestAnimationFrame(sample)}requestAnimationFrame(sample)')
  page.wait_for_function('index===9',timeout=18000)
  shot('launch')
+ page.wait_for_function('index===10 && elapsed>2')
+ shot('ascent')
  page.wait_for_function('index===11',timeout=29000)
  shot('orbit')
  print('fps',page.evaluate('1000*(samples.length-1)/(samples.at(-1)-samples[0])'))
@@ -34,5 +37,10 @@ with sync_playwright() as p:
  assert page.evaluate('index===0')
  page.set_viewport_size({'width':390,'height':844})
  shot('phone')
+ page.mouse.move(310,270)
+ page.mouse.down()
+ page.mouse.move(55,270)
+ page.mouse.up()
+ assert page.evaluate('pan<-200')
  assert not errors,errors
  browser.close()

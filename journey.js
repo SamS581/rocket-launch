@@ -17,10 +17,25 @@ const steps=[
  [7,'Low Earth orbit','Home',null,'Fly again']
 ]
 let index=0,paused=false,muted=false,elapsed=0,last=performance.now(),context,master,filter,level,voice
+const media=name=>window.embedded?.[name]||'media/'+name
 const clips={}
-for(const [, , ,id] of steps) if(id)clips[id]=new Audio('media/'+id+'.mp3')
+let pan=0,drag=null
+const view=$('view')
+view.onpointerdown=e=>{
+ view.setPointerCapture(e.pointerId)
+ drag=[e.clientX,pan]
+}
+view.onpointermove=e=>{
+ if(!drag)return
+ const edge=Math.max(0,($('photo').offsetWidth-innerWidth)/2-3)
+ pan=Math.min(edge,Math.max(-edge,drag[1]+e.clientX-drag[0]))
+}
+view.onlostpointercapture=()=>drag=null
+window.onresize=()=>pan=0
+
+for(const [, , ,id] of steps) if(id)clips[id]=new Audio(media(id+'.mp3'))
 const plates=['ground','flight'].map(name=>{
- const img=new Image();img.src='media/'+name+'.png';return img
+ const img=new Image();img.src=media(name+'.png');return img
 })
 function startAudio(){
  context=new AudioContext()
@@ -46,6 +61,11 @@ function cue(){
  tone.connect(gain).connect(master);tone.start();tone.stop(t+.16)
 }
 function show(n){
+ if(steps[index][0]!==steps[n][0]){
+  pan=0
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    $('photo').animate([{opacity:.15},{opacity:1}],{duration:320})
+ }
  index=n;elapsed=0
  const [frame,place,title,id,action]=steps[n]
  const pic=$('photo')
@@ -54,7 +74,7 @@ function show(n){
  $('place').textContent=place
  $('title').textContent=title
  $('who').textContent=id?(id[0]==='0'?'Milo  /  Crewmate':n===6?'Ground crew':'Mission control'):n?'You  /  Seat 04':'Civilian astronaut experience'
- $('speech').textContent=id?lines[id[0]][id[1]]:n?'It’s beautiful. I can see the whole coast.':'From the space center to Earth orbit. Headphones recommended.'
+ $('speech').textContent=id?lines[id[0]][id[1]]:n?'It’s beautiful. I can see the whole coast.':'From the space center to Earth orbit. Drag to look around.'
  $('go').hidden=!action
  $('go').textContent=action||''
  $('hold').hidden=!n
@@ -103,9 +123,16 @@ function render(now){
   level.gain.setTargetAtTime(index===9?2:index===10?.95:index===2?.22:index?.065:0,context.currentTime,.2)
   filter.frequency.value=flight?148+Math.random()*65:index===2?300:750
  }
- const shake=flight?(index===9?6:2):0
+ const sky=$('sky')
+ sky.hidden=!flight
+ if(flight){
+  const progress=Math.min(1,(elapsed+(index===10?9:0))/18)
+  sky.style.opacity=Math.min(1,progress*3)
+  sky.style.backgroundPosition='center '+(58-progress*21)+'%'
+ }
+ const shake=flight&&!matchMedia('(prefers-reduced-motion: reduce)').matches?(index===9?6:2):0
  const jitter=()=>shake*(Math.random()-.5)
- $('photo').style.transform='translate('+jitter()+'px,'+jitter()+'px)'
+ $('photo').style.transform='translate('+(pan+jitter())+'px,'+jitter()+'px)'
 }
 show(0)
 requestAnimationFrame(render)
