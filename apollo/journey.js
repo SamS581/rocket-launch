@@ -2,8 +2,9 @@
 export const journey=[
  ['0-3','16 JUL','Before dawn','At Kennedy Space Center, Neil Armstrong, Michael Collins and Buzz Aldrin sit down to breakfast. In a few hours they will leave Florida for the Moon.','S69-39764'],
  ['0-4','16 JUL','The walkout','Armstrong leads Collins and Aldrin from the Manned Spacecraft Operations Building. Outside, a transfer van waits for the eight-mile trip to Pad 39A.','S69-39956'],
- ['van','16 JUL','The transfer van','Walk up the steps and look around. The cabin furnishings are conjectural.'],
+ ['van','16 JUL','The transfer van','Walk from the suit room to the van. Compressed reconstruction with estimated furnishings.'],
  ['1-21','JUL','Pad 39A','A narrow passage high above the pad leads to Columbia. This earlier rehearsal photograph shows the crew leaving the spacecraft through the White Room.','69HC704 · rehearsal'],
+ ['room','16 JUL','The White Room','Walk toward Columbia. A stage set inspired by rehearsal photographs. Dimensions and hatch are imagined.'],
  ['launch','16 JUL','Liftoff','At 9:32 a.m. EDT, Apollo 11 leaves Kennedy Space Center. These three photographs from the tower follow the spacecraft upward.','S69-39961 / 39959 / 39960'],
  ['0-12','16 JUL','Once around Earth','A weather system fills the view during the first orbit. Earth still stretches beyond the edges of the frame.','AS11-36-5298'],
  ['0-13','16 JUL','Inside Columbia','Michael Collins handles a television camera in the command module. All three crew members share this cabin on the way out.','AS11-36-5292'],

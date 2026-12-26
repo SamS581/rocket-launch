@@ -244,7 +244,7 @@ canvas.onpointermove=e=>{
  pitch=T.MathUtils.clamp(pitch-(e.clientY-drag[1])*.003,-1.42,1.23)
  drag=[e.clientX,e.clientY]
 }
-const bay=departure()
+const bay=departure(),padRoom=departure(true)
 const museum=new T.Scene()
 museum.add(new T.HemisphereLight(0xfffcf6,0xdadfff,3.24))
 const seats=[[0,1.72,.0,3.14,.39],[-.3,1.83,.42,1.83,.33],[.26,1.87,.46,-1.86,.34],[.34,1.75,.53,.3,-.16]]
@@ -273,7 +273,7 @@ function openChapter(i){
  mode=id;dirty=true;hold=false;keys.clear()
  renderer.shadowMap.needsUpdate=true
  $('compare').hidden=true;document.querySelector('footer').hidden=false
- const isMoon=id==='surface',isVan=id==='van',scan=id==='museum',fly=id==='descent',archive=!isMoon&&!isVan&&!fly&&!scan
+ const isMoon=id==='surface',isVan=id==='van',scan=id==='museum',fly=id==='descent',archive=id!=="room"&&!isMoon&&!isVan&&!fly&&!scan
  $('album').hidden=!archive
  $('photo').hidden=!isMoon&&!isVan
  $('photo').textContent='NASA photograph'
@@ -285,7 +285,7 @@ function openChapter(i){
  $('jump').hidden=isMoon
  $('back').hidden=i===0
  $('next').hidden=!isMoon&&!scan
- $('walk').hidden=!isMoon&&!isVan
+ $('walk').hidden=id!=='room'&&!isMoon&&!isVan
  $('forward').textContent=i===journey.length-1?'Start again':i===moon-1?'Explore in 3D →':i===moon?'Reunion →':'Continue →'
  $('progress').style.width=(i+1)*100/journey.length+'%'
  $('meta').textContent=scan?'SMITHSONIAN   /   3D COLLECTION':archive?'':'JULY 1969   /   '+(fly?'CINEMATIC RECONSTRUCTION':'3D RECONSTRUCTION')
@@ -305,7 +305,8 @@ function openChapter(i){
   }else $('plate').src=archival(id)
  }else if(scan)seat(0)
  else if(isMoon)visit(0)
- else if(isVan){x=0;z=4.72;yaw=0;pitch=-.1}
+ else if(id==='room'){x=0;z=3.42;yaw=0;pitch=-.08}
+ else if(isVan){x=0;z=13.93;yaw=0;pitch=-.1}
  else started=performance.now()
  prints.chapter(fly)
  for(const obj of scene.children)if(obj.userData.exhibit)obj.visible=!fly
@@ -320,7 +321,7 @@ function loop(time){
  requestAnimationFrame(loop)
  const dt=Math.min(.18,(time-last)/1000);last=time
  if(!$('compare').hidden||!$('album').hidden)return
- const fov=mode==='museum'?83:mode==='van'?62:cam.aspect<1?60:41
+ const fov=mode==='museum'?83:(mode==='van'||mode==='room')?62:cam.aspect<1?60:41
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
  if(mode==='museum'){
   if(!dirty)return
@@ -345,14 +346,15 @@ function loop(time){
  yaw+=dt*(Number(keys.has('ArrowLeft'))-Number(keys.has('ArrowRight')))
  const step=dt*1.26/Math.max(1,Math.hypot(f,l))
  const X=x+step*(l*Math.cos(yaw)-f*Math.sin(yaw)),Z=z-step*(f*Math.cos(yaw)+l*Math.sin(yaw))
- if(mode==='van'){
-  z=T.MathUtils.clamp(Z,-3.94,4.9)
-  x=T.MathUtils.clamp(X,z<1.46?-.47:-1.19,z<1.46?.47:1.19)
+ if(mode==='room'){z=T.MathUtils.clamp(Z,-1.63,3.52);x=T.MathUtils.clamp(X,-.94,.94)}else if(mode==='van'){
+  z=T.MathUtils.clamp(Z,-3.94,14.24)
+  const bound=z<1.46?.47:z>8?.81:1.06
+  x=T.MathUtils.clamp(X,-bound,bound)
  }else if(Math.hypot(X,Z)<21&&Math.hypot(X+7.72,Z+2.65)>4.5&&Math.hypot(X-1.27,Z-.54)>.59&&Math.hypot(X-fx,Z)>.38){x=X;z=Z}
  if(mode==="surface")prints.step(x,z,yaw)
- cam.position.set(x,mode==="van"?1.59+.61*T.MathUtils.smoothstep(1.48-z,0,1.06):1.57+height(x,z),z)
+ cam.position.set(x,mode==="room"?1.59:mode==="van"?1.59+.51*T.MathUtils.smoothstep(z,4.92,7.08)+.61*T.MathUtils.smoothstep(1.48-z,0,1.06):1.57+height(x,z),z)
  cam.rotation.set(pitch,yaw,0,'YXZ')
- renderer.render(mode==="van"?bay:scene,cam)
+ renderer.render(mode==="room"?padRoom:mode==="van"?bay:scene,cam)
  canvas.dataset.eye=[x,cam.position.y,z].map(n=>n.toFixed(3)).join(',')
  canvas.dataset.frames=String(1+Number(canvas.dataset.frames||0))
 }

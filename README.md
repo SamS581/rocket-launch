@@ -2,7 +2,7 @@
 
 [Download Apollo11.html](https://raw.githubusercontent.com/SamS581/rocket-launch/main/Apollo11.html) using Save Link As. The file includes the scene, photographs, textures and credits. For the tested web route, extract the repository, run `python3 -m http.server 8158` in its root and open [the journey](http://localhost:8158/) in a WebGL 2 browser.
 
-Follow 18 chapters from the crew's July 16 breakfast to the Pacific on July 24. Choose **Moon walk** at any point to jump to Tranquility Base. Drag to look around. Use WASD or hold the walk button in the transfer van and on the Moon. The Smithsonian cabin has four selectable viewing positions.
+Follow 19 chapters from the crew's July 16 breakfast to the Pacific on July 24. Choose **Moon walk** at any point to jump to Tranquility Base. Drag to look around. Use WASD or hold the walk button in the transfer van and on the Moon. The Smithsonian cabin has four selectable viewing positions.
 
 ![Reconstruction of the lunar surface](apollo/evidence/flag.jpg)
 ![Smithsonian Columbia museum scan](apollo/evidence/columbiaLeft.jpg)
@@ -18,3 +18,5 @@ The transfer van, cinematic descent and walkable surface are interpretations. Th
 The earlier fictional civilian experience remains separate. [Kestrel documentation](KESTREL.md) · [3D edition](Kestrel-3D.html) · [Illustrated edition](Kestrel.html) · [Exterior comparison](evidence/exterior/README.md). Serve /story.html for the original Kestrel entry, or /story.html#story for its illustrated fallback.
 
 [Walking test, NASA bootprint comparison and performance](apollo/SURFACE.md)
+
+[Walkout and boarding study](apollo/WALKOUT.md)

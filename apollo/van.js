@@ -1,9 +1,10 @@
+import {interior} from './interiors.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 
 // Visitor-scale evocation of the departure bay seen in S69-39956.
-export function departure(){
+export function departure(pad=false){
  const room=new T.Scene(),parts=new Map()
  room.background=new T.Color(0x11233a)
  const ivory=0xede4ce,chrome=0x89949c,glass=0x172637,walnut=0x503528,red=0x98342c,black=0x171c21
@@ -27,6 +28,8 @@ export function departure(){
   const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map}))
   m.position.set(x,y,z);m.rotation.y=angle;room.add(m)
  }
+ interior({room,box,rod,solid,sign},pad)
+ if(!pad){
  box(0x545660,0,-.13,0,33,.25,32)
  box(0xb4b2aa,0,.011,4.72,19,.05,7)
  box(0xe4aa36,0,.04,1.44,18,.012,.25)
@@ -45,8 +48,6 @@ export function departure(){
   for(const y of [.62,1.14])rod(chrome,s*1.35,y,6.24,.036,2.42,Math.PI/2)
  }
  box(ivory,0,4.59,4.8,15,.3,5.6)
- box(0x484943,0,1.57,7.64,3.09,3.14,.18)
- box(black,0,1.61,7.53,.046,3.12,.06)
  for(let i=0;i<5;i++){
   box(0x494644,0,.089+i*.099,5.17+i*.42,2.56,.117,.43)
   box(chrome,0,.145+i*.099,4.97+i*.42,2.56,.02,.045)
@@ -101,13 +102,15 @@ export function departure(){
   for(const s of [-1,1])box(chrome,s*.805,.083+i*.176,1.147-i*.307,.066,.162,.348,.011)
   box(chrome,0,.149+i*.176,1.326-i*.307,1.721,.055,.039)
  }
+ }
  for(const [color,list] of parts){
   const o=new T.Mesh(mergeGeometries(list),new T.MeshStandardMaterial({color,roughness:color===chrome?.35:.74,metalness:color===chrome?.37:0}))
   o.castShadow=o.receiveShadow=true;room.add(o)
  }
  room.add(new T.HemisphereLight(0xd6e7ff,0xb09884,1.04))
  const key=new T.SpotLight(0xffefd8,136,20,1.06,.48)
- key.position.set(-2.4,4.17,3.27);key.target.position.set(.78,.69,.64)
+ key.position.set(...(pad?[0,2.7,1]:[-2.4,4.17,3.27]));key.target.position.set(.78,.69,.64)
+ if(pad){key.target.position.set(0,1,-3);key.intensity=24}
  key.castShadow=true;key.shadow.mapSize.setScalar(1024);key.shadow.normalBias=.012
  room.add(key,key.target)
  const fill=new T.PointLight(0xffe8ce,4,5)
