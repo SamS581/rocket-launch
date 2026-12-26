@@ -22,3 +22,7 @@ The earlier fictional civilian experience remains separate. [Kestrel documentati
 [Walkout and boarding study](apollo/WALKOUT.md)
 
 [Minimal interface, controls and browser comparisons](apollo/IMMERSION.md)
+
+Choose **Inspect film** on Once around Earth, A world in one frame or The far side. Pinch, scroll or use +/− to magnify the 4,400 × 4,600 NASA scans. Drag or use the arrow keys to pan. Tap or press Escape to return.
+
+[Orbital weather](apollo/evidence/AS11-36-5298-zoom.jpg) · [Earth](apollo/evidence/AS11-36-5355-zoom.jpg) · [Lunar far side](apollo/evidence/AS11-36-5405-zoom.jpg) · [NASA credits](apollo/ARCHIVE.md)

@@ -29,3 +29,11 @@ NASA specifically identifies [69HC704](https://www.nasa.gov/image-article/guente
 Smithsonian Institution, National Air and Space Museum, [Command Module, Apollo 11, A19700102000](https://3d.si.edu/object/nasm_A19700102000), transferred from the National Aeronautics and Space Administration. The museum's 3D media record explicitly designates this media public domain and permits copying, modification and distribution under [Smithsonian Open Access](https://www.si.edu/openaccess). See also the [Smithsonian announcement](https://www.si.edu/newsdesk/releases/smithsonian-releases-high-resolution-3-d-model-apollo-11-command-module-explore-and-print).
 
 The [combined interior GLB](https://3d-api.si.edu/content/document/d8c63e8a-4ebc-11ea-b77f-2e728ce88125/x3d-cm-interior_combined-100k-2048_std_draco.glb) is the AR asset listed in the [Voyager resource manifest](https://3d-api.si.edu/content/document/d8c63e8a-4ebc-11ea-b77f-2e728ce88125/document.json). Only the public-domain model is included. The museum viewer and its JSON exhibit are not redistributed. We decoded mesh compression with glTF Transform CLI 4.2.1 using the copy command. The viewer supplies neutral lighting and four estimated visitor viewpoints. Panel markings are passive texture. There is no simulation of cockpit systems or procedures.
+
+## High-resolution film inspection
+
+Image courtesy of the Earth Science and Remote Sensing Unit, NASA Johnson Space Center. Source https://eol.jsc.nasa.gov/ and [usage terms](https://eol.jsc.nasa.gov/FAQ/#terms). The three astronaut photographs are NASA mission imagery. No third-party credit or individual restriction was identified. The JPEGs are unmodified, including scan borders and color casts. The captions use the historical article renditions listed above. The inspector uses these scans of the same frames.
+
+* [AS11-36-5298](https://eol.jsc.nasa.gov/DatabaseImages/ISD/highres/AS11/AS11-36-5298.JPG) · Earth orbit
+* [AS11-36-5355](https://eol.jsc.nasa.gov/DatabaseImages/ISD/highres/AS11/AS11-36-5355.JPG) · Earth during the crossing
+* [AS11-36-5405](https://eol.jsc.nasa.gov/DatabaseImages/ISD/highres/AS11/AS11-36-5405.JPG) · Lunar far side

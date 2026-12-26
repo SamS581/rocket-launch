@@ -34,10 +34,16 @@ p{line-height:1.52;color:#c6c6c5}
 }
 @media(max-height:500px){#album{padding:3vh 5vw}h2{font-size:27px}#description{font-size:13px;margin:.4em 0}}
 @media(prefers-reduced-motion:reduce){#cue{transition:none}}
+#film{border:0;padding:0;margin:0;background:black;color:white;overflow:hidden;max-width:none;max-height:none;width:100vw;height:100dvh;touch-action:none;cursor:grab}
+#negative{position:absolute;left:0;top:0;pointer-events:none}
+#film p{position:absolute;width:100%;bottom:4vh;text-align:center;color:white;text-shadow:0 1px 3px black;animation:vanish 4s forwards;font-size:14px}
+#filmCredit{display:block;letter-spacing:0;font-size:11px}
+@keyframes vanish{0%,75%{opacity:1}100%{opacity:0}}
 </style>
-<section id=album hidden><figure><img id=plate alt=""><figcaption id=credit></figcaption></figure><article id=essay><small id=date></small><h2 id=headline></h2><p id=description></p><button id=advance>Continue →</button><button id=menu>Options</button></article></section>
+<section id=album hidden><figure><img id=plate alt=""><figcaption id=credit></figcaption></figure><article id=essay><small id=date></small><h2 id=headline></h2><p id=description></p><small id=filmCredit hidden>Image courtesy of the Earth Science and Remote Sensing Unit, NASA Johnson Space Center · eol.jsc.nasa.gov</small><button id=inspect hidden>Inspect film</button><button id=advance>Continue →</button><button id=menu>Options</button></article></section>
 
 <div id=compare hidden><img id=original alt="NASA photograph showing a flag, Buzz Aldrin and part of Eagle"><h1>AS11-40-5875 · NASA / Neil Armstrong</h1><p>Original exposure, July 1969. The 3D view estimates perspective, distance and terrain.</p><button id=closePhoto>Return to 3D</button></div>
+<dialog id=film aria-label="Film scan. Zoom with plus or minus, pan with arrows. Escape to close."><img id=negative draggable=false alt=""><p>Pinch, scroll or +/− to zoom · drag to pan · tap to return</p></dialog>
 <button id=access>Open options</button>
 <div id=cue role=status aria-live=polite></div>
 <dialog id=options aria-label="Journey options">

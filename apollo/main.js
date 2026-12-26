@@ -1,3 +1,4 @@
+import {film} from "./film.js"
 import {boarding} from './boarding.js'
 import {fragment,texture} from './relief.js'
 import {tower} from './tower.js'
@@ -357,12 +358,14 @@ new GLTFLoader().load(asset('columbia.glb'),data=>{
 },undefined,()=>{document.body.dataset.museum='error'})
 
 const archival=key=>window.assets?.[key]||'archive/'+key+'.jpg'
+const setFilm=film(archival)
 let chapter=0,mode='',timer,started=0
 const moon=journey.findIndex(j=>j[0]==='surface')
 function openChapter(i){
  clearInterval(timer)
  chapter=i
  const [id,day,title,description,credit]=journey[i]
+ setFilm(id)
  const previous=mode
  mode=id;dirty=true;hold=false;keys.clear()
  renderer.shadowMap.needsUpdate=true
