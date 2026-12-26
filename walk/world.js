@@ -1,0 +1,269 @@
+import * as T from 'three'
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+const $=id=>document.getElementById(id)
+const scene=new T.Scene(), cam=new T.PerspectiveCamera(68,1,.035,550)
+const renderer=new T.WebGLRenderer({antialias:false})
+document.body.append(renderer.domElement)
+renderer.shadowMap.enabled=true
+renderer.shadowMap.type=T.PCFShadowMap
+renderer.shadowMap.autoUpdate=false
+function resize(){
+ renderer.setPixelRatio(Math.min(1,800/innerWidth))
+ renderer.setSize(innerWidth,innerHeight)
+ cam.aspect=innerWidth/innerHeight
+ cam.fov=cam.aspect<1?85:68
+ cam.updateProjectionMatrix()
+}
+onresize=resize;resize()
+const white=0xe0e6ea,steel=0x89959e,black=0x17232f,dark=0x344556,orange=0xf89332,ice=0x64e8ff
+const sun=new T.DirectionalLight(0xffecd4,2.35)
+sun.position.set(8,7,12);sun.target.position.set(0,0,6)
+scene.add(sun,sun.target,new T.HemisphereLight(0xe8f4ff,0x8995a5,1.95))
+Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:.2,far:32})
+sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.014
+sun.castShadow=true;renderer.shadowMap.needsUpdate=true
+scene.background=new T.Color(0xa9dbfb)
+const parts=[],mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.69})
+function solid(geo,c,x,y,z,rx=0,ry=0,rz=0){
+ if(geo.index)geo=geo.toNonIndexed()
+ geo.rotateX(rx);geo.rotateY(ry);geo.rotateZ(rz);geo.translate(x,y,z)
+ const color=new T.Color(c),a=new Float32Array(geo.attributes.position.count*3)
+ for(let i=0;i<a.length;i+=3)color.toArray(a,i)
+ geo.setAttribute('color',new T.BufferAttribute(a,3));parts.push(geo)
+}
+function batch(){
+ const mesh=new T.Mesh(mergeGeometries(parts.splice(0)),mat)
+ mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);return mesh
+}
+function box(c,x,y,z,w,h,d,r=0,rx=0,ry=0,rz=0){
+ solid(r?new RoundedBoxGeometry(w,h,d,1,r):new T.BoxGeometry(w,h,d),c,x,y,z,rx,ry,rz)
+}
+function oval(c,x,y,z,w,h,d,rx=0,ry=0){
+ solid(new T.SphereGeometry(1,24,16).scale(w,h,d),c,x,y,z,rx,ry)
+}
+function ring(c,x,y,z,r,t,sy=1){
+ solid(new T.TorusGeometry(r,t,12,64).scale(1,sy,1),c,x,y,z)
+}
+function print(text,x,y,z,w,h,bg='#183042',ink='#effaff'){
+ const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=256
+ const ctx=canvas.getContext('2d')
+ ctx.fillStyle=bg;ctx.fillRect(0,0,1024,256)
+ ctx.font='bold 136px sans-serif';ctx.textAlign='center';ctx.fillStyle=ink;ctx.fillText(text,512,175,945)
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
+ const mesh=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}))
+ mesh.position.set(x,y,z);scene.add(mesh);return mesh
+}
+// Walkway deck, expansion joints, braced bays and service conduits.
+box(dark,0,-.12,8,3,.2,17)
+for(let i=0;i<17;i++){
+ box(0x98a5ad,0,-.02,i,2.65,.04,.99)
+ for(const s of [-1,1]){
+  box(orange,s*.91,.004,i,.036,.005,.99)
+  for(const dx of [1.02,1.14,1.26])box(dark,s*dx,.005,i,.03,.01,.94)
+ }
+}
+for(const s of [-1,1]){
+ const x=s*1.34
+ for(const y of [.15,2.67])box(white,x,y,8,.18,.3,17)
+ for(const y of [.5,.98])box(steel,s*1.19,y,8,.067,.067,17,.03)
+ for(let z=0;z<=16;z+=2){
+  box(white,x,1.4,z,.16,2.8,.16)
+  box(steel,x,1.4,z,.175,.42,.17)
+  if(z<16)box(white,x,1.41,z+1,.14,3.02,.15,0,z%4?.72:-.72)
+  for(const y of [.3,2.48])box(dark,x,y,z,.185,.16,.19)
+ }
+ for(let i=0;i<3;i++)box(i===1?steel:white,s*(.84+.11*i),2.61,8,.095,.095,17,.04)
+}
+for(let z=0;z<=16;z+=2){
+ box(white,0,2.72,z,2.8,.2,.17)
+ box(dark,0,2.61,z,.98,.06,.16)
+ const lamp=new T.Mesh(new T.BoxGeometry(.9,.035,.12),new T.MeshBasicMaterial({color:0xf6ffff}))
+ lamp.position.set(0,2.57,z);scene.add(lamp)
+ box(0xc3d0db,0,2.86,z+1,2.8,.1,2)
+}
+box(white,0,1.45,16.4,3,3,.1)
+// A rounded pressure doorway cut through a single bulkhead.
+const wall=new T.Shape()
+wall.moveTo(-3,-1);wall.lineTo(-3,4);wall.lineTo(3,4);wall.lineTo(3,-1);wall.closePath()
+const hole=new T.Path();hole.absellipse(0,1.18,.84,1.09,0,Math.PI*2,false)
+wall.holes.push(hole)
+solid(new T.ExtrudeGeometry(wall,{depth:.26,bevelEnabled:false}),white,0,0,-.26)
+for(const z of [0,-.27]){
+ ring(steel,0,1.18,z,.91,.1,1.28)
+ ring(black,0,1.18,z+.025,.82,.04,1.29)
+}
+for(let i=0;i<24;i++){
+ const a=i*Math.PI/12
+ oval(dark,.93*Math.cos(a),1.18+1.16*Math.sin(a),.1,.026,.026,.013)
+}
+for(const s of [-1,1]){
+ box(orange,1.1*s,1.28,.12,.065,.52,.085,.03)
+ for(const y of [1.05,1.51])box(black,1.1*s,y,.06,.1,.08,.12)
+}
+print('KESTREL     /     01',0,2.51,.02,1.16,.2)
+batch()
+// Cabin liner, seat shells and restraint cushions
+box(dark,0,-.1,-2.45,4.4,.2,4.5)
+for(let i=0;i<6;i++){
+ const z=-.6-.72*i
+ box(white,0,2.68,z,3.4,.15,.71,.045)
+ for(const s of [-1,1]){
+  box(0xb0bcc7,s*1.95,1.25,z,.15,2.35,.71,.05)
+  box(white,s*1.81,2.41,z,.19,.68,.71,.05,0,0,s*.72)
+  box(steel,s*1.81,.28,z,.22,.7,.71,.05,0,0,-s*.72)
+ }
+}
+for(const s of [-1,1]){
+ const x=.57*s
+ box(steel,x,.29,-1.8,.56,.52,.64,.08)
+ box(black,x,.57,-1.94,.76,.19,.95,.08)
+ box(dark,x,.7,-1.98,.66,.12,.88,.045)
+ box(black,x,1.14,-1.5,.77,1.31,.18,.085,-.19)
+ box(dark,x,1.19,-1.61,.62,1.1,.12,.056,-.19)
+ for(const k of [-1,1])box(black,x+k*.36,.86,-1.94,.085,.13,.69,.036)
+}
+// Forward window has a real opening through the surrounding panels.
+for(const s of [-1,1])box(white,s*1.68,1.34,-4.44,.82,2.72,.18,.08)
+box(white,0,.68,-4.44,2.61,1.36,.2,.06)
+box(white,0,2.53,-4.44,2.61,.36,.2,.06)
+for(const y of [1.37,2.35])box(black,0,y,-4.34,2.65,.13,.21,.05)
+for(const x of [-1.27,0,1.27])box(black,x,1.86,-4.34,.1,1,.19,.04)
+box(black,0,1.08,-3.11,2.42,.66,.19,.065)
+for(const x of [-.76,0,.76]){
+ box(steel,x,1.1,-3,.74,.48,.05,.02)
+ box(black,x,1.1,-2.97,.72,.46,.035,.016)
+ for(let i=0;i<5;i++)box(i===1?ice:steel,x-.25+i*.12,.8,-2.99,.067,.022,.04)
+}
+print('CABIN   •   01',-.76,1.11,-2.94,.62,.16)
+print('CREW  /  02',.76,1.11,-2.94,.62,.16)
+let display=print('WELCOME',0,1.11,-2.94,.63,.17,'#124257')
+batch()
+// Seated companion and first-person suit
+for(const x of [-.57,.57]){
+ for(const s of [-1,1]){
+  oval(white,x+s*.15,.83,-2.18,.145,.145,.39)
+  oval(white,x+s*.15,.57,-2.48,.136,.36,.13,-.25)
+  oval(black,x+s*.15,.23,-2.63,.15,.13,.24)
+  oval(black,x+s*.285,.94,-2.15,.099,.08,.17)
+  oval(white,x+s*.28,.95,-1.94,.103,.105,.21)
+  if(x<0){
+   oval(white,x+s*.27,1.19,-1.78,.105,.27,.12,.28)
+   box(black,x+s*.122,1.2,-2,.085,.53,.048,.017,.15,0,s*.17)
+  }
+ }
+ if(x<0){
+  oval(white,x,1.17,-1.81,.26,.365,.207,.14)
+  oval(black,x,1.45,-1.83,.19,.055,.18)
+ }
+}
+batch()
+oval(white,0,0,0,.195,.21,.22)
+oval(black,0,.008,-.092,.196,.152,.171)
+oval(0x274059,0,.018,-.114,.191,.126,.156)
+for(const s of [-1,1])oval(steel,s*.19,-.02,0,.025,.072,.072)
+const helmet=batch();helmet.position.set(-.57,1.63,-1.84)
+const cabin=new T.PointLight(0xe6f6ff,4,5)
+cabin.position.set(.1,2.42,-2.45);scene.add(cabin)
+const loader=new T.TextureLoader()
+function backdrop(file){
+ const map=loader.load(file)
+ map.colorSpace=T.SRGBColorSpace
+ map.wrapS=T.MirroredRepeatWrapping;map.repeat.x=2
+ const mesh=new T.Mesh(new T.CylinderGeometry(90,90,190,96,1,true),new T.MeshBasicMaterial({map,side:T.BackSide}))
+ mesh.rotation.y=1.57;scene.add(mesh);return mesh
+}
+const coast=backdrop('coast.png'),earth=backdrop('earth.png')
+earth.material.transparent=true;earth.material.opacity=0;earth.scale.setScalar(.98)
+const keys=new Set(),clamp=T.MathUtils.clamp,mix=T.MathUtils.lerp
+let x=0,z=14,yaw=0,pitch=-.08,drag,auto=false,stage=0,t=0,muted=false,voice,steps=0
+const captions=[["There she is. Looks a little bigger in person, huh?","Look down. You can see the whole coast from here.","Follow me across. Last walk in gravity.","I'm right beside you. How's your harness?","Feel that? We're off the ground!","Hey, look out your window. That's home."],["Kestrel crew, your ride is outside. Radio check.","Welcome to the pad. The elevator is waiting.","White room here. Your seat is on the right.","Kestrel, we hear you. Enjoy the ride.","First stage away. You're riding the second stage.","Kestrel, welcome to orbit. How's the view?"]]
+
+function radio(id){
+ voice?.pause();voice=new Audio('../media/'+id+'.mp3');voice.muted=muted;voice.play().catch(()=>{})
+ $('line').textContent=(id[0]==='0'?'Milo   /   ':'Control   /   ')+captions[id[0]][id[1]]
+}
+$('sound').onclick=()=>{
+ muted=!muted;if(voice)voice.muted=muted
+ $('sound').textContent=muted?'Sound off':'Sound on'
+}
+function prompt(title,text,action){
+ $('phase').textContent=title
+ $('line').textContent=text
+ $('act').hidden=!action
+ $('act').textContent=action
+}
+prompt('ACCESS ARM','WASD to walk　·　Drag to look　·　Or follow the crew','Join crew')
+function enter(n){
+ stage=n;t=0;auto=false
+ if(n===1){prompt('WHITE ROOM','','Climb aboard');radio('12')}
+ if(n===2)prompt('BOARDING','Moving into the right seat…')
+ if(n===3){prompt('SEAT 04','','Snug. I’m ready');radio('03')}
+ if(n===4){prompt('COUNTDOWN','','');radio('13')}
+ if(n===5){prompt('LIFTOFF','','');radio('04')}
+ if(n===6){prompt('ASCENT','','');radio('14')}
+ if(n===7){prompt('ORBIT','','Call control');radio('05')}
+ if(n===8){prompt('ORBIT','','Fly again');radio('15')}
+}
+$('act').onclick=()=>{
+ if(stage===0){
+  auto=!auto
+  $('act').textContent=auto?'Stop walking':'Continue'
+  if(auto)radio('02')
+ }else if(stage===8)location.reload()
+ else enter(stage+1)
+}
+onkeydown=e=>{
+ keys.add(e.code)
+ if(e.code==='KeyE'&&!e.repeat&&!$('act').hidden)$('act').click()
+}
+onkeyup=e=>keys.delete(e.code)
+onblur=()=>keys.clear()
+const canvas=renderer.domElement
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}
+canvas.onpointermove=e=>{
+ if(!drag)return
+ yaw-=(e.clientX-drag[0])*.004
+ pitch=clamp(pitch-(e.clientY-drag[1])*.004,-1.28,1.25)
+ drag=[e.clientX,e.clientY]
+}
+canvas.onlostpointercapture=()=>drag=null
+let prev=performance.now()
+function loop(now){
+ const dt=Math.min(.35,(now-prev)/1000);prev=now;t+=dt
+ let y=1.59
+ if(stage===0){
+  const f=Number(keys.has('KeyW'))-Number(keys.has('KeyS'))
+  const l=Number(keys.has('KeyD'))-Number(keys.has('KeyA'))
+  const v=dt*1.62/Math.max(1,Math.hypot(f,l))
+  x=clamp(x+v*(l*Math.cos(yaw)-f*Math.sin(yaw)),-.91,.91)
+  z=clamp(z-v*(auto?1:f*Math.cos(yaw)+l*Math.sin(yaw)),.98,15.9)
+  if(f||l||auto){steps+=dt*11;y+=.024*Math.sin(steps)}
+  if(z<=1)enter(1)
+ }else if(stage===2){
+  const smooth=(a,b)=>T.MathUtils.smoothstep(t,a,b)
+  x=mix(x,0,smooth(0,1))+.57*smooth(2.65,3.7)
+  z=.98-3.19*smooth(.4,3)+.34*smooth(3.3,4.45)
+  y=1.59-.33*smooth(.1,1.25)+.46*smooth(1.45,2.8)-.18*smooth(3.45,4.45)
+  yaw*=Math.exp(-dt*5);pitch=mix(pitch,-.15,dt*4)
+  if(t>=4.45)enter(3)
+ }else if(stage>=3){
+  x=.57;y=1.54;z=-1.87
+  helmet.rotation.y=mix(helmet.rotation.y,stage===3?-1.12:-.12,dt*3)
+  if(stage===4){
+   $('phase').textContent='COUNTDOWN    /    '+Math.ceil(10-t)
+   if(t>=10)enter(5)
+  }else if(stage===5||stage===6){
+   const u=(t+(stage===6?9:0))/18
+   coast.position.y=-48*u
+   earth.material.opacity=T.MathUtils.smoothstep(u,.42,.99)
+   y+=Math.sin(t*49)*.006
+   if(t>=9)enter(stage+1)
+  }
+ }
+ cam.position.set(x,y,z)
+ cam.rotation.set(pitch,yaw,0,'YXZ')
+ renderer.render(scene,cam)
+ requestAnimationFrame(loop)
+}
+requestAnimationFrame(loop)
