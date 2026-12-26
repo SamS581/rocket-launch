@@ -28,4 +28,10 @@ python journey_test.py
 python journey_test.py index.html
 ```
 
-The [walking sample](evidence/movement.json) counts 14 scene renders during held D at 880 × 676 on SwiftShader. The portable baseline at 1178894 delivered 5.47 renders/s. The denser ground mesh and persistent tracks delivered 3.89 in a short run. Both are sluggish. These are browser submissions on a shared CPU, with no display timing or hardware GPU measurement. Prioritize separate distant terrain detail levels and smaller dirty texture uploads before increasing density again.
+The [walking sample](evidence/movement.json) counts 14 scene renders during held D at 880 × 676 on SwiftShader. The portable baseline at 1178894 delivered 5.47 renders/s. The denser ground mesh and persistent tracks delivered 3.89 in an earlier run and 4.25 in the current visor build. Both are sluggish. These are browser submissions on a shared CPU, with no display timing or hardware GPU measurement. Prioritize separate distant terrain detail levels and smaller dirty texture uploads before increasing density again.
+
+## Close suit comparison
+
+![Lunar suit study](evidence/visor.jpg)
+
+Use View Eagle and advance through the surface views to See suit. [NASA JSC AS11-40-5903](https://images-api.nasa.gov/search?nasa_id=AS11-40-5903) identifies Aldrin on the surface. [See the original photograph](https://images-assets.nasa.gov/image/as11-40-5903/as11-40-5903~small.jpg) for the folds, dark fittings, reflected ground and bent arm. The original is linked for study only. Our anonymous stationary mannequin has simpler fabric and joint shapes, a different pose and no photographer in the reflection. The scene captures its surroundings once from helmet height, so later visitor tracks do not appear in the visor.

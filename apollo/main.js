@@ -97,7 +97,7 @@ for(let i=0;i<2150;i++){
 batch()
 const landscape=new Set(scene.children)
 const prints=regolith(soil,rand)
-const foil=mat(0xb3aba0,.35,.36),white=mat(0xe7e3d8),trim=mat(0xaaa8a2),black=mat(0x26272a),blue=mat(0x4a5364)
+const foil=mat(0xb3aba0,.35,.36),white=mat(0xc5c3bc),trim=mat(0xaaa8a2),black=mat(0x26272a),blue=mat(0x4a5364)
 function box(m,x,y,z,w,h,d,r=.015,rx=0,ry=0,rz=0){
  add(new RoundedBoxGeometry(w,h,d,1,r),m,x,y,z,rx,ry,rz)
 }
@@ -115,7 +115,7 @@ function sleeve(m,x,y,z,r,h,rx,rz){
  const p=geo.attributes.position
  for(let i=0;i<p.count;i++){
   const a=Math.atan2(p.getX(i),p.getZ(i)),v=p.getY(i)/h
-  const f=1+.033*Math.sin(32*v+4*Math.cos(a))+.019*Math.sin(61*v+5*a)+.08*Math.cos(6*v)
+  const f=1+.055*Math.sin(32*v+4*Math.cos(a))+.033*Math.sin(61*v+5*a)+.08*Math.cos(6*v)+.028*Math.cos(9*a+v*8)
   p.setX(i,p.getX(i)*f);p.setZ(i,p.getZ(i)*f)
  }
  geo.computeVertexNormals();add(geo,m,x,y,z,rx,0,rz)
@@ -129,16 +129,23 @@ box(white,0,1.226,.224,.298,.192,.14,.028)
 box(black,0,1.153,.302,.24,.044,.016)
 cylinder(trim,0,1.416,.035,.191,.102)
 oval(white,0,1.61,.041,.211,.229,.232)
-oval(black,0,1.615,.142,.207,.191,.187)
-const visor=mat(0x503114,.17,.42)
-const goldFace=document.createElement('canvas');goldFace.width=256;goldFace.height=128
-const paint=goldFace.getContext('2d'),reflection=paint.createLinearGradient(0,0,0,128)
-reflection.addColorStop(0,'#111116');reflection.addColorStop(.45,'#130e10');reflection.addColorStop(.49,'#dfae69');reflection.addColorStop(1,'#41291a')
-paint.fillStyle=reflection;paint.fillRect(0,0,256,128)
-const env=new T.CanvasTexture(goldFace);env.mapping=T.EquirectangularReflectionMapping;env.colorSpace=T.SRGBColorSpace
-visor.envMap=env;visor.envMapIntensity=1.8
-oval(visor,0,1.609,.159,.204,.175,.184)
-box(white,0,1.789,.154,.389,.049,.262,.024,-.12)
+oval(black,0,1.615,.105,.203,.181,.139)
+const visor=new T.MeshBasicMaterial({color:0xffd083})
+let reflected=false
+function captureVisor(){
+ const probe=new T.WebGLCubeRenderTarget(128)
+ const eye=new T.CubeCamera(.05,100,probe)
+ eye.position.copy(suit.position);eye.position.y+=1.61
+ suit.visible=false
+ eye.update(renderer,scene)
+ suit.visible=true
+ visor.envMap=probe.texture;visor.needsUpdate=true
+ renderer.shadowMap.needsUpdate=true
+ reflected=true
+}
+oval(visor,0,1.609,.171,.19,.17,.172)
+add(new T.TorusGeometry(.179,.013,10,48).scale(1.07,.94,1),trim,0,1.61,.194)
+box(white,0,1.789,.154,.367,.034,.219,.024,-.12)
 for(const s of [-1,1]){
  const x=s*.13
  sleeve(white,x,.684,.005,.123,.421,.05,-s*.06)
@@ -163,6 +170,18 @@ for(const s of [-1,1]){
  box(white,.182*s,.71,.111,.111,.12,.08,.021)
  box(blue,.182*s,.731,.153,.086,.01,.007)
 }
+// Cloth piping, glove thumbs, stitched pockets and pack edging.
+for(const s of [-1,1]){
+ oval(trim,s*.247,.765,.255,.031,.065,.029,-.5)
+ for(const y of [.811,.841])cylinder(blue,s*.294,y,.15,.095,.008,-.43)
+ for(const y of [.409,.46,.58,.614])cylinder(white,s*.13,y,.012,.124,.021)
+ for(const y of [.65,.77])box(trim,s*.182,y,.15,.107,.008,.009,.002)
+ for(let i=0;i<3;i++)cylinder(i===1?blue:trim,s*.112,1.067+i*.071,.21,.026,.036,Math.PI/2)
+ box(white,s*.21,1.23,-.46,.019,.666,.031,.008)
+ box(trim,s*.21,1.415,-.458,.031,.028,.041,.004)
+}
+for(const y of [1.025,1.39])box(trim,0,y,-.469,.42,.017,.018,.006)
+for(let i=0;i<6;i++)box(i%2?trim:black,-.095+.038*i,1.232,.298,.021,.032,.014,.003)
 batch(suit)
 // Static folded cloth held by the horizontal bar.
 const fx=-.51,fz=0
@@ -214,7 +233,8 @@ const stops=[
  [0,6.35,0,-.111,'Flag and bootprints','View Eagle'],
  [-1.8,10.35,.44,.136,'Eagle at rest','Walk the tracks'],
  [-2.16,4.17,-.17,-.59,'Tracks in the dust','Look back'],
- [5.3,-2.25,2.04,-.08,'Across Tranquility Base','Flag view']
+ [5.3,-2.25,2.04,-.08,'Across Tranquility Base','See suit'],
+ [-.11,1.74,-.85,-.14,'Surface suit study','Flag view']
 ]
 let view=0,x,z,yaw,pitch,drag,hold=false,last=0
 function visit(i){
@@ -248,6 +268,12 @@ const bay=departure(),padRoom=departure(true)
 const museum=new T.Scene()
 museum.add(new T.HemisphereLight(0xfffcf6,0xdadfff,3.24))
 const seats=[[0,1.72,.0,3.14,.39],[-.3,1.83,.42,1.83,.33],[.26,1.87,.46,-1.86,.34],[.34,1.75,.53,.3,-.16]]
+// A museum view inset, not a registration of the actual hatch geometry.
+const cabinImage=new T.WebGLRenderTarget(768,768)
+const cabinLens=new T.PerspectiveCamera(89,1,.025,20)
+const inset=new T.Mesh(new T.CircleGeometry(.785,80),new T.MeshBasicMaterial({map:cabinImage.texture,color:0xcccccc}))
+inset.position.set(0,1.46,-2.773)
+padRoom.add(inset)
 let section=0
 function seat(index){
  section=index
@@ -260,6 +286,11 @@ new GLTFLoader().load(asset('columbia.glb'),data=>{
   if(obj.isMesh){obj.material.side=T.DoubleSide;obj.material.metalness=0}
  })
  museum.add(data.scene);dirty=true
+ cabinLens.position.set(...seats[0].slice(0,3))
+ cabinLens.rotation.set(.39,Math.PI,0,'YXZ')
+ renderer.setRenderTarget(cabinImage)
+ renderer.render(museum,cabinLens)
+ renderer.setRenderTarget(null)
  document.body.dataset.museum='yes'
 },undefined,()=>{document.body.dataset.museum='error'})
 
@@ -351,6 +382,7 @@ function loop(time){
   const bound=z<1.46?.47:z>8?.81:1.06
   x=T.MathUtils.clamp(X,-bound,bound)
  }else if(Math.hypot(X,Z)<21&&Math.hypot(X+7.72,Z+2.65)>4.5&&Math.hypot(X-1.27,Z-.54)>.59&&Math.hypot(X-fx,Z)>.38){x=X;z=Z}
+ if(mode==="surface"&&!reflected&&eagle.children.length)captureVisor()
  if(mode==="surface")prints.step(x,z,yaw)
  cam.position.set(x,mode==="room"?1.59:mode==="van"?1.59+.51*T.MathUtils.smoothstep(z,4.92,7.08)+.61*T.MathUtils.smoothstep(1.48-z,0,1.06):1.57+height(x,z),z)
  cam.rotation.set(pitch,yaw,0,'YXZ')

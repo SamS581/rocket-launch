@@ -24,4 +24,5 @@ with sync_playwright() as pw:
  p.click('#next');shot('dust')
  p.click('#photo');shot('archive')
  p.click('#photo');p.click('#next');shot('return')
+ p.click("#next");shot("visor")
  print('draws',p.locator('canvas').get_attribute('data-frames'))
