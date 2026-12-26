@@ -61,7 +61,7 @@ function cue(){
  tone.connect(gain).connect(master);tone.start();tone.stop(t+.16)
 }
 function show(n){
- $('spatial').hidden=!!window.embedded || ![0,4,5].includes(n)
+ $('spatial').hidden=(!!window.embedded && !window.cabin) || ![0,4,5].includes(n)
  if(steps[index][0]!==steps[n][0]){
   pan=0
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -137,4 +137,14 @@ function render(now){
 }
 show(0)
 requestAnimationFrame(render)
-$("spatial").onclick=()=>location.href="walk/"
+$('spatial').onclick=()=>{
+ if(!window.cabin){location.href='walk/';return}
+ paused=true
+ context?.suspend()
+ const frame=document.createElement('iframe')
+ frame.title='Kestrel 3D'
+ frame.style='position:fixed;inset:0;border:0;width:100%;height:100%'
+ frame.srcdoc=window.cabin
+ document.body.append(frame)
+ frame.focus()
+}

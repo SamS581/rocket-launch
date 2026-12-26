@@ -27,3 +27,19 @@ The left display calls Milo and turns toward him. Drag back to the center, then 
 ![Orbit](../evidence/orbit3d.jpg)
 
 Integrated verification in Chromium with SwiftShader at a 960 × 600 viewport and an 800 × 500 drawing buffer averaged 5.38 animation callbacks/s across the walk, cockpit, captures and orbit. This is slow software rendering. No device or discrete GPU performance claim. The test clicked the middle panel, toggled sound, reached orbit, called control and replayed.
+
+## Shared edition and next steps
+
+After building app.js run `python3 bundle.py` here to create ../Kestrel-3D.html. This embeds an iframe containing the compiled scene, Three.js license and scenery, with MP3s shared from the parent. Test it via `python3 verify.py --packed` with the same server running. For changes to the original story, also run `python3 pack.py` from the root.
+
+The next SwiftShader run averaged 10.07 animation callbacks/s at 600 × 375 scaled to 960 × 600 after switching to diffuse shading, simpler shadows and less geometry after boarding. This remains visibly slow. Hardware rendering keeps the original standard material and a width cap of 1440. Neither physical phones nor dedicated GPUs were measured.
+
+![Rear liner from the right seat](../evidence/closed.jpg)
+
+Remaining work in order of impact
+
+1. Extend the deck to a working glass lift, then build the moving transport and departure site in the same world. The current illustrated opening still cuts to WebGL.
+2. Replace primitive suits with original rigged figures, add contact and restraint animation, and test seated sightlines in both directions. The liner only hides the bridge. There is no simulated separation mechanism.
+3. Measure frame timing on hardware, inspect texture detail and verify sound with headphones. Retest both shared and source entries before release.
+
+Final packed verification after separating the rear bulkhead from the bridge mesh passed through replay at 8.70 mean animation callbacks/s (same SwiftShader viewport and 600 × 375 drawing buffer). The rear-facing capture was visually checked. The HTML contains four embedded PNGs, twelve MP3s and the full Three.js license. Standalone file navigation remains unverified. All packed runs used HTTP.

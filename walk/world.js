@@ -6,10 +6,13 @@ const scene=new T.Scene(), cam=new T.PerspectiveCamera(68,1,.035,550)
 const renderer=new T.WebGLRenderer({antialias:false})
 document.body.append(renderer.domElement)
 renderer.shadowMap.enabled=true
-renderer.shadowMap.type=T.PCFShadowMap
+renderer.shadowMap.type=software?T.BasicShadowMap:T.PCFShadowMap
 renderer.shadowMap.autoUpdate=false
+const gl=renderer.getContext()
+const info=gl.getExtension('WEBGL_debug_renderer_info')
+const software=info&&/swiftshader|llvmpipe/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
 function resize(){
- renderer.setPixelRatio(Math.min(1,800/innerWidth))
+ renderer.setPixelRatio(Math.min(1,(software?600:1440)/innerWidth))
  renderer.setSize(innerWidth,innerHeight)
  cam.aspect=innerWidth/innerHeight
  cam.fov=cam.aspect<1?85:68
@@ -24,7 +27,7 @@ Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:.2,far
 sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.014
 sun.castShadow=true;renderer.shadowMap.needsUpdate=true
 scene.background=new T.Color(0xa9dbfb)
-const parts=[],mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.69})
+const parts=[],mat=software?new T.MeshLambertMaterial({vertexColors:true}):new T.MeshStandardMaterial({vertexColors:true,roughness:.69})
 function solid(geo,c,x,y,z,rx=0,ry=0,rz=0){
  if(geo.index)geo=geo.toNonIndexed()
  geo.rotateX(rx);geo.rotateY(ry);geo.rotateZ(rz);geo.translate(x,y,z)
@@ -83,6 +86,7 @@ for(let z=0;z<=16;z+=2){
  box(0xc3d0db,0,2.86,z+1,2.8,.1,2)
 }
 box(white,0,1.45,16.4,3,3,.1)
+const bridge=batch()
 // A rounded pressure doorway cut through a single bulkhead.
 const wall=new T.Shape()
 wall.moveTo(-3,-1);wall.lineTo(-3,4);wall.lineTo(3,4);wall.lineTo(3,-1);wall.closePath()
@@ -103,6 +107,13 @@ for(const s of [-1,1]){
 }
 print('KESTREL     /     01',0,2.51,.02,1.16,.2)
 batch()
+// A fictional sliding liner closes the view back into the bridge after boarding.
+box(0xb1bcc4,0,1.2,-.4,1.94,2.44,.12,.055)
+ring(steel,0,1.18,-.47,.7,.036,1.33)
+box(dark,0,1.18,-.48,.54,.13,.065,.03)
+for(const k of [-1,1])box(orange,.24*k,1.18,-.53,.05,.14,.04)
+const liner=batch()
+liner.visible=false
 // Cabin liner, seat shells and restraint cushions
 box(dark,0,-.1,-2.45,4.4,.2,4.5)
 for(let i=0;i<6;i++){
@@ -117,14 +128,14 @@ for(let i=0;i<6;i++){
 for(const s of [-1,1]){
  const x=.57*s
  for(const side of [-1,1]){
-  box(steel,x+side*.22,1.23,-1.37,.052,.85,.051,.02,-.19)
+  box(steel,x+side*.22,x<0?1.23:1,-1.37,.052,x<0?.85:.44,.051,.02,-.19)
   box(orange,x+side*.22,1.1,-1.32,.069,.11,.04,.014,-.19)
  }
  box(steel,x,.29,-1.8,.56,.52,.64,.08)
  box(black,x,.57,-1.94,.76,.19,.95,.08)
  box(dark,x,.7,-1.98,.66,.12,.88,.045)
- box(black,x,1.14,-1.5,.77,1.31,.18,.085,-.19)
- box(dark,x,1.19,-1.61,.62,1.1,.12,.056,-.19)
+ box(black,x,x<0?1.14:.91,-1.5,.77,x<0?1.31:.75,.18,.085,-.19)
+ box(dark,x,x<0?1.19:.95,-1.61,.62,x<0?1.1:.66,.12,.056,-.19)
  for(const k of [-1,1])box(black,x+k*.36,.86,-1.94,.085,.13,.69,.036)
 }
 // Forward window has a real opening through the surrounding panels.
@@ -222,6 +233,7 @@ for(const x of [-.57,.57]){
  }
  if(x<0){
   oval(white,x,1.17,-1.81,.26,.365,.207,.14)
+  oval(white,x,1.42,-1.83,.155,.145,.15)
   oval(black,x,1.45,-1.83,.19,.055,.18)
  }
 }
@@ -233,12 +245,12 @@ oval(0x98b8cc,0,.082,-.244,.09,.009,.008)
 oval(0x99b6ce,.102,.07,-.223,.018,.026,.009)
 oval(steel,0,-.149,-.115,.094,.016,.043)
 for(const s of [-1,1])oval(steel,s*.19,-.02,0,.025,.072,.072)
-const helmet=batch();helmet.position.set(-.57,1.63,-1.84)
+const helmet=batch();helmet.position.set(-.57,1.585,-1.84)
 const cabin=new T.PointLight(0xe6f6ff,4,5)
 cabin.position.set(.1,2.42,-2.45);scene.add(cabin)
 const loader=new T.TextureLoader()
 function backdrop(file){
- const map=loader.load(file)
+ const map=loader.load(file,()=>paint())
  map.colorSpace=T.SRGBColorSpace
  map.wrapS=T.MirroredRepeatWrapping;map.repeat.x=2
  const mesh=new T.Mesh(new T.CylinderGeometry(90,90,190,96,1,true),new T.MeshBasicMaterial({map,side:T.BackSide}))
@@ -274,7 +286,7 @@ let x=0,z=14,yaw=0,pitch=-.08,drag,auto=false,stage=0,t=0,muted=false,voice,step
 const captions=[["There she is. Looks a little bigger in person, huh?","Look down. You can see the whole coast from here.","Follow me across. Last walk in gravity.","I'm right beside you. How's your harness?","Feel that? We're off the ground!","Hey, look out your window. That's home."],["Kestrel crew, your ride is outside. Radio check.","Welcome to the pad. The elevator is waiting.","White room here. Your seat is on the right.","Kestrel, we hear you. Enjoy the ride.","First stage away. You're riding the second stage.","Kestrel, welcome to orbit. How's the view?"]]
 
 function radio(id){
- voice?.pause();voice=new Audio('../media/'+id+'.mp3');voice.muted=muted;voice.play().catch(()=>{})
+ voice?.pause();voice=new Audio(!window.packed?'../media/'+id+'.mp3':window.parent.embedded[id+'.mp3']);voice.muted=muted;voice.play().catch(()=>{})
  $('line').textContent=(id[0]==='0'?'Milo   /   ':'Control   /   ')+captions[id[0]][id[1]]
 }
 $('sound').onclick=()=>{
@@ -338,7 +350,7 @@ let tick=-1,lastDraw=-1000
 let prev=performance.now()
 function loop(now){
  const dt=Math.min(.35,(now-prev)/1000);prev=now;t+=dt
- if(now-lastDraw>170){paint();lastDraw=now}
+ if(stage>=2&&now-lastDraw>250){paint();lastDraw=now}
  let y=1.59
  if(stage===0){
   const f=Number(keys.has('KeyW'))-Number(keys.has('KeyS'))
@@ -357,6 +369,9 @@ function loop(now){
   if(t>=4.45)enter(3)
  }else if(stage>=3){
   x=.57;y=1.54;z=-1.87
+  liner.visible=true
+  liner.position.x=stage===3?2.05*(1-T.MathUtils.smoothstep(t,0,1.6)):0
+  bridge.visible=liner.position.x>0
   helmet.rotation.y=mix(helmet.rotation.y,stage===3||selected===0?-1.12:-.12,dt*3)
   if(stage===4){
    if(tick!==Math.floor(t)){tick=Math.floor(t);pulse(690,.03)}
@@ -375,4 +390,5 @@ function loop(now){
  renderer.render(scene,cam)
  requestAnimationFrame(loop)
 }
+paint()
 requestAnimationFrame(loop)

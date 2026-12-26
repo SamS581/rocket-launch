@@ -2,6 +2,9 @@
 
 ## Walk aboard in 3D
 
+**Shared edition** — [save Kestrel-3D.html](https://raw.githubusercontent.com/SamS581/rocket-launch/main/Kestrel-3D.html) with Save Link As. It contains the story, 3D route, Three.js license and audio in one file. Open in a WebGL 2 browser or serve it as /Kestrel-3D.html using the command below. Direct file navigation could not be tested under the managed browser policy. Select **3D bridge** at the elevator to switch modes. There is a page transition at this point.
+
+
 Serve the extracted repository over HTTP and open [the local entry point](http://localhost:8124/index.html) after running `python3 -m http.server 8124`. Select **3D bridge** immediately, or choose **Begin journey** and switch to the 3D bridge when the elevator arrives. **Step out** continues the illustrated route. The downloadable Kestrel.html remains entirely illustrated.
 
 [3D controls, evidence and build notes](walk/README.md)
@@ -10,7 +13,7 @@ Serve the extracted repository over HTTP and open [the local entry point](http:/
 
 An interactive, first-person illustrated story about a fictional civilian crew.
 
-**Share one file** — [download Kestrel.html](https://raw.githubusercontent.com/SamS581/rocket-launch/main/Kestrel.html) using Save Link As. The file embeds all images, sound and scripts. Open the saved file in a browser that permits local pages. For the tested HTTP route, serve its folder with the command below and visit http://localhost:8123/Kestrel.html.
+**Illustrated fallback** — [download Kestrel.html](https://raw.githubusercontent.com/SamS581/rocket-launch/main/Kestrel.html) using Save Link As. The file embeds all images, sound and scripts. Open the saved file in a browser that permits local pages. For the tested HTTP route, serve its folder with the command below and visit http://localhost:8123/Kestrel.html.
 
 **Source version** — Download the repository ZIP, extract it, run `python3 -m http.server 8123` in the extracted folder and open http://localhost:8123/index.html. No account, runtime dependencies or network assets. Share the ZIP or serve the same files on a static web host.
 
