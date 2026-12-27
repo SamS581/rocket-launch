@@ -4,30 +4,69 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 // Visitor-scale furnishings after NASA KSC 69PC-365 and KSC-69P-558.
 // Color, spacing and orientation are estimates. All objects are scenery.
 export function preparation({box,rod,solid,room}){
- const vinyl=0xbab4a4,cloth=0xe5dfcc,steel=0x89949c,welt=0x594f43,seal=0x292c2f
+ const vinyl=0xbab4a4,cloth=0xe6dfcc,steel=0x89949c,welt=0x594f43,seal=0x292c2f
  function seam(points,r=.005,c=welt,closed=true){
   const path=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)),closed)
-  solid(new T.TubeGeometry(path,48,r,6,closed),c,0,0,0)
+  solid(new T.TubeGeometry(path,Math.max(48,points.length*2),r,6,closed),c,0,0,0)
  }
  function cushion(x,y,z,w,h,d,angle,seed){
-  const g=new RoundedBoxGeometry(w,h,d,8,.052),p=g.attributes.position
+  // A dense face grid lets folds cross the centre, not just the corners.
+  const g=new T.BoxGeometry(w,h,d,46,34,6),p=g.attributes.position
   function shape(a,b,c){
    const u=2*a/w,v=2*b/h
    const soft=(1-u*u)*(1-v*v)
-   const folds=.013*Math.sin(37*v+7*u+seed)*u**4+.006*Math.sin(27*u+8*v)*v**4
-   const depth=c+.041*soft+.015*Math.sin(6*u+2*v)*soft+folds
-   return [x+a+.013*Math.sin(4*v+seed)*u*u,y+b*Math.cos(angle)-depth*Math.sin(angle)+.014*Math.sin(3*u+seed),z+b*Math.sin(angle)+depth*Math.cos(angle)]
+   const ripple=(18+3*Math.sin(seed))*v+seed+u*3+6*v*u*u+3*Math.sin(4*u+seed)+v*u*8
+   const folds=(.012*Math.sin(ripple)+.006*Math.sin(1.83*ripple))*(.09+.91*u*u)
+    +.007*Math.sin(26*u+8*v+seed)*v**4
+   const dent=.061*Math.exp(-6*u*u-3*(v+.16)**2)
+   const depth=c+(c>0?1:-.2)*(.068*soft-dent+folds)*Math.min(1,Math.abs(c)*2/d)
+   return [x+a*(1-.045*v**8)+.007*Math.sin(4*v+seed)*u*u,
+    y+b*(1-.064*u**8)*Math.cos(angle)-depth*Math.sin(angle)+.009*Math.sin(3*u+seed),
+    z+b*Math.sin(angle)+depth*Math.cos(angle)]
   }
-  for(let i=0;i<p.count;i++)p.setXYZ(i,...shape(p.getX(i),p.getY(i),p.getZ(i)))
+  const center=new T.Vector3(),q=new T.Vector3()
+  const limits=new T.Vector3(w/2-.044,h/2-.044,d/2-.044),lower=limits.clone().negate()
+  for(let i=0;i<p.count;i++){
+   q.fromBufferAttribute(p,i)
+   center.copy(q).clamp(lower,limits)
+   q.sub(center).setLength(.044).add(center)
+   p.setXYZ(i,...shape(q.x,q.y,q.z))
+  }
   g.computeVertexNormals()
   solid(g,cloth,0,0,0)
   const edge=[]
-  for(let j=0;j<64;j++){
-   const a=j*Math.PI/32
-   const curve=t=>Math.sign(t)*Math.abs(t)**.24
-   edge.push(shape(curve(Math.cos(a))*(w*.5-.028),curve(Math.sin(a))*(h*.5-.028),d*.5-.003))
+  for(let sign of [1,-1]){
+   for(let i=0;i<22;i++)edge.push(shape(sign*(i/11-1)*(w/2-.036),sign*(h/2-.036),d/2+.003))
+   for(let i=0;i<34;i++)edge.push(shape(sign*(w/2-.036),sign*(1-i/17)*(h/2-.036),d/2+.003))
   }
-  seam(edge,.006)
+  seam(edge,.0055)
+ }
+ // Soft contact shadows under the chair base, upholstery and loose gloves.
+ const shade=document.createElement('canvas');shade.width=shade.height=128
+ const ctx=shade.getContext('2d'),gradient=ctx.createRadialGradient(64,64,0,64,64,64)
+ gradient.addColorStop(0,'#161210de');gradient.addColorStop(.51,'#16121082');gradient.addColorStop(1,'#16121000')
+ ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128)
+ const shadow=new T.MeshBasicMaterial({map:new T.CanvasTexture(shade),transparent:true,depthWrite:false})
+ function contact(x,y,z,w,d){
+  const o=new T.Mesh(new T.PlaneGeometry(w,d),shadow)
+  o.rotation.x=-Math.PI/2;o.position.set(x,y,z);room.add(o)
+ }
+ function gloves(x,z){
+  // Unoccupied display. The dark gloves in 69PC-365 are worn in the photo.
+  for(const s of [-1,1]){
+   const a=x+s*.081,b=z+.18+s*.029,navy=0x222535
+   contact(a,1.143,b,.225,.434)
+   box(navy,a,1.177,b,.127,.071,.133,.034)
+   rod(steel,a,1.187,b-.09,.069,.055,Math.PI/2)
+   rod(seal,a,1.187,b-.12,.06,.007,Math.PI/2)
+   rod(0x14151e,a,1.187,b-.125,.047,.009,Math.PI/2)
+   for(let i=0;i<4;i++){
+    const u=a+s*(i-1.5)*.029,len=.071+.034*Math.sin(i*1.25)
+    seam([[u,1.177,b+.03],[u,1.176,b+.064],[u+.004*s,1.169,b+.046+len],[u+.01*s,1.155,b+.051+len]],.014,navy,false)
+    solid(new T.SphereGeometry(.014,10,8),navy,u+.01*s,1.155,b+.051+len)
+   }
+   seam([[a+s*.037,1.17,b-.012],[a+s*.075,1.17,b+.01],[a+s*.083,1.16,b+.062]],.019,navy,false)
+  }
  }
  for(const s of [-1,1]){
   const x=1.56*s
@@ -35,12 +74,20 @@ export function preparation({box,rod,solid,room}){
    box(seal,x,.66,z,.687,.191,.731,.038)
    box(vinyl,x,.858,z,.833,.276,.87,.077)
    box(cloth,x,1.035,z,.814,.212,.866,.093)
-   box(vinyl,x,.924,z+.51,.744,.291,.192,.049,-.23)
-   box(vinyl,x,1.566,z-.459,.842,1.233,.192,.064,-.245)
+   solid(new RoundedBoxGeometry(.744,.291,.192,3,.049),vinyl,x,.924,z+.51,-.23)
+   solid(new RoundedBoxGeometry(.842,1.233,.167,3,.064),vinyl,x,1.566,z-.495,-.245)
+   contact(x,.559,z,1.76,1.87)
+   contact(x,1.143,z-.259,1.06,.43)
+   if(s<0&&z>12)gloves(x-.116,z)
    cushion(x,1.464,z-.318,.736,.616,.133,-.25,z*s)
    cushion(x,1.967,z-.44,.782,.439,.146,-.25,z*s+1)
    for(const t of [-1,1]){
     const a=x+.414*t
+    // Narrow tubular edge catches the overhead strip lights.
+    rod(steel,a,.85,z+.01,.017,.80,Math.PI/2)
+    rod(steel,a,.834,z-.36,.021,.36)
+    rod(seal,a,.636,z-.36,.029,.058)
+    box(steel,a,1.271,z,.106,.02,.77,.008)
     box(vinyl,a,1.074,z,.119,.548,.795,.04)
     box(cloth,a,1.347,z+.036,.175,.115,.907,.049)
     seam([[a-.067,1.34,z-.35],[a-.076,1.34,z+.41],[a,1.34,z+.485],[a+.076,1.34,z+.41],[a+.067,1.34,z-.35],[a,1.34,z-.41]])
@@ -56,7 +103,7 @@ export function preparation({box,rod,solid,room}){
     const b=.004*Math.cos(Math.floor(i/11)*Math.PI/2)
     a.setXYZ(i,a.getX(i)+b*n.getX(i),a.getY(i)+b*n.getY(i),a.getZ(i)+b*n.getZ(i))
    }
-   tube.computeVertexNormals();solid(tube,cloth,0,0,0)
+   tube.computeVertexNormals();solid(tube,0xe5dfcc,0,0,0)
    rod(0x233f62,2.139*s,1.307,z+.081,.047,.086)
    rod(steel,2.139*s,1.244,z+.081,.034,.041)
    box(steel,2.369*s,1.59,z-.49,.073,.203,.161,.024)
@@ -64,8 +111,8 @@ export function preparation({box,rod,solid,room}){
   }
  }
  // A separate, low-intensity bounce brings out the upholstery facing the entry.
- const fill=new T.PointLight(0xfff9ee,2.8,5)
- fill.position.set(-.35,2.62,14.1)
+ const fill=new T.PointLight(0xf5faff,4.3,5)
+ fill.position.set(-.05,2.88,14.29)
  room.add(fill)
 }
 

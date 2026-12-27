@@ -137,12 +137,14 @@ export function departure(pad=false,ride=false){
  }
  }
  // Stitched vinyl and brushed trim with object-space grain.
- const upholstery=new Set([walnut,0x534338,0x644c3c,0x684d39,0xbab4a4,0xe5dfcc,0xd7d6ce,0x999993,0x93938d])
+ const upholstery=new Set([walnut,0x534338,0x644c3c,0x684d39,0xbab4a4,0xe6dfcc,0xe5dfcc,0xd7d6ce,0x999993,0x93938d])
  for(const [color,list] of parts){
   const o=new T.Mesh(mergeGeometries(list),new T.MeshStandardMaterial({color,roughness:color===chrome?.35:.74,metalness:color===chrome?.37:0}))
   if(color===glass)glazing(o.material)
   if(upholstery.has(color)||color===chrome||color===ivory){
-   o.material.customProgramCacheKey=()=>color===walnut?'van-walnut':'van-grain'
+   const cushion=color===0xe6dfcc
+   if(cushion)o.material.roughness=.89
+   o.material.customProgramCacheKey=()=>cushion?'seat-canvas':color===walnut?'van-walnut':'van-grain'
    o.material.onBeforeCompile=shader=>{
     shader.vertexShader='varying vec3 samplePoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nsamplePoint=position;')
     shader.fragmentShader='varying vec3 samplePoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
@@ -152,6 +154,16 @@ export function departure(pad=false,ride=false){
      noise+=dot(noise,noise.yzx+33.33);
      float fleck=fract((noise.x+noise.y)*noise.z);
      diffuseColor.rgb*=.93+.14*fleck;
+     ${cushion?`
+      // Soft contact darkening where padding meets the armrests and seat.
+      float side=abs(abs(samplePoint.x)-1.56);
+      float seam=abs(samplePoint.y-1.758);
+      float fold=abs(samplePoint.y-1.15);
+      float edge=smoothstep(.26,.37,side)*(1.-smoothstep(.37,.43,side));
+      diffuseColor.rgb*=1.-.26*edge*(1.-smoothstep(1.3,1.54,samplePoint.y))
+        -.24*exp(-seam*24.)-.28*exp(-fold*19.);
+      diffuseColor.rgb*=.965+.063*fleck;
+     `:''}
      ${color===walnut?`
       float q=samplePoint.y*81.+samplePoint.z*5.;
       float g=samplePoint.x*218.+samplePoint.z*183.+sin(q*.18)*2.+.28*sin(q);

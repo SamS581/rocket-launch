@@ -11,7 +11,7 @@ Follow 22 chapters from the crew's July 16 breakfast to the Pacific on July 24. 
 
 The transfer van, elevator, boarding passage, cinematic descent and walkable surface are interpretations. The Columbia scene uses the Smithsonian's public-domain scan of the museum artifact. The other chapters use NASA photographs with original captions, including a timed three-frame liftoff sequence. Original synthesized ambience starts on interaction. Choose Mute sound in Options for silence. The exhibit does not simulate controls, training or flight dynamics. It is an independent educational project with no NASA or Smithsonian endorsement.
 
-[Compare the reference photograph with translated views](apollo/README.md) · [Individual photo and scan credits](apollo/ARCHIVE.md) · [Preparation and walkout](apollo/PREPARATION.md) · [Tower landscape](apollo/CAPE.md) · [Suit study](apollo/GARMENT.md) · [Lunar soil comparisons](apollo/POWDER.md) · [Surface experiments](apollo/EXCURSION.md) · [Browser captures](apollo/evidence)
+[Compare the reference photograph with translated views](apollo/README.md) · [Individual photo and scan credits](apollo/ARCHIVE.md) · [Preparation and walkout](apollo/PREPARATION.md) · [Recliner study](apollo/LOUNGE.md) · [Tower landscape](apollo/CAPE.md) · [Suit study](apollo/GARMENT.md) · [Lunar soil comparisons](apollo/POWDER.md) · [Surface experiments](apollo/EXCURSION.md) · [Browser captures](apollo/evidence)
 
 ## Kestrel archive
 
