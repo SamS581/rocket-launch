@@ -1,3 +1,4 @@
+import {plain,groundSampler} from './plain.js'
 import {foldedFlag} from './banner.js'
 import {garment,shoulderPatch} from './garment.js'
 import {field,sites} from './field.js'
@@ -91,6 +92,7 @@ function reliefAt(x,z){
  }
  return T.MathUtils.lerp(T.MathUtils.lerp(h(i,j),h(i+1,j),u),T.MathUtils.lerp(h(i,j+1),h(i+1,j+1),u),v)
 }
+const terrain=plain()
 function height(x,z){
  const dist=Math.hypot(x,z)
  const fan=Math.min(1,dist*.057)
@@ -102,7 +104,7 @@ function height(x,z){
   const d=Math.hypot(x-u,z-v)/r*(1+.15*broken)
   h+=r*(.048*Math.exp(-((d-1)**2)*19)-.18*Math.max(0,1-d*d))
  }
- return h-Math.max(0,dist-65)*.017
+ return h+terrain.relief(x,z,broken)-Math.max(0,dist-65)*.017
 }
 const ground=new T.PlaneGeometry(2,2,256,256).rotateX(-Math.PI/2)
 const {position,uv}=ground.attributes,colors=[]
@@ -111,7 +113,7 @@ for(let i=0;i<position.count;i++){
  const x=expand(position.getX(i)),z=expand(position.getZ(i))
  const h=height(x,z),fine=(rand()-.5)*.017
  position.setXYZ(i,x,h+fine,z);uv.setXY(i,x*.48,z*.48)
- const gray=.72+.215*reliefAt(.46*x,.46*z)+.18*rand()+.18*reliefAt(2.1*x,2.1*z)
+ const gray=.70+.28*reliefAt(.46*x,.46*z)+.18*rand()+.18*reliefAt(2.1*x,2.1*z)
  colors.push(.94*gray,gray,gray*1.09)
 }
 ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));ground.computeVertexNormals()
@@ -148,6 +150,7 @@ function batch(parent=scene){
  for(const [m,list] of buckets)mesh(mergeGeometries(list),m,parent)
  buckets.clear()
 }
+const surfaceY=groundSampler(position,cells)
 const stone=[0x444349,0x666365,0x817d78,0x39383c].map(c=>mat(c))
 const grain=texture(11,false),contacts=[]
 for(const rock of stone){rock.bumpMap=grain;rock.bumpScale=.0009;rock.roughness=.97}
@@ -156,8 +159,12 @@ for(let i=0;i<2150;i++){
  const x=Math.cos(a)*d,z=Math.sin(a)*d
  const r=.009+.062*rand()**5+Math.max(0,d-5)*.02*rand()**9
  if(d<11.6)contacts.push([x,z,r])
- add(fragment(r,x,z),stone[i%4],x,height(x,z),z,rand(),rand()*6)
+ add(fragment(r,x,z),stone[i%4],x,surfaceY(x,z)-.06*r,z,rand()*.5,rand()*6)
 }
+terrain.scatter((x,z,r,rx,ry)=>{
+ if(Math.max(Math.abs(x),Math.abs(z))<11.6)contacts.push([x,z,r])
+ add(fragment(r,x,z),stone[Math.floor(ry*4)%4],x,surfaceY(x,z)-.09*r,z,rx,ry)
+})
 batch()
 const landscape=new Set(scene.children)
 const lunarFilm=grains(window.assets?.['AS11-40-5878']||'archive/AS11-40-5878.jpg',()=>{
