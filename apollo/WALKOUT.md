@@ -1,5 +1,7 @@
 # Walkout and boarding study
 
+[Updated preparation bay, transfer van and portable movement comparisons](TRANSFER.md)
+
 | Preparation area | At the exit |
 |---|---|
 | ![Room](evidence/suitroom.jpg) | ![Doorway](evidence/doorway.jpg) |

@@ -1,3 +1,4 @@
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import * as T from 'three'
 
 // Original stage sets, with a deliberately compressed walkout.
@@ -36,8 +37,8 @@ export function interior({room,box,rod,solid,sign},pad){
     const x=s*1.56
     box(seal,x,.68,z,.76,.22,.82,.05)
     box(seat,x,1,z,.84,.31,.91,.108)
-    solid(new T.BoxGeometry(.82,1.13,.18),seat,x,1.61,z+.49,-.24)
-    box(paint,x,1.97,z+.45,.69,.38,.22,.1)
+    solid(new RoundedBoxGeometry(.82,1.13,.18,3,.072),seat,x,1.61,z+.49,-.24)
+    box(paint,x,1.97,z+.56,.69,.38,.22,.1)
     for(const t of [-1,1]){
      rod(steel,x+t*.44,1,z,.029,.68)
      box(seat,x+t*.44,1.34,z,.15,.14,.86,.056)

@@ -1,3 +1,4 @@
+import {trim,glazing} from './trim.js'
 import {shore} from './road.js'
 import {interior} from './interiors.js'
 import * as T from 'three'
@@ -31,6 +32,7 @@ export function departure(pad=false,ride=false){
  }
  if(!ride)interior({room,box,rod,solid,sign},pad)
  if(!pad){
+ trim({room,solid,box,rod},ride)
  if(!ride){
  box(0x545660,0,-.13,0,33,.25,32)
  box(0xb4b2aa,0,.011,4.72,19,.05,7)
@@ -139,10 +141,12 @@ export function departure(pad=false,ride=false){
  }
  }
  // Stitched vinyl and brushed trim with object-space grain.
- const upholstery=new Set([walnut,0x534338,0x644c3c,0x684d39,0xbab4a4])
+ const upholstery=new Set([walnut,0x534338,0x644c3c,0x684d39,0xbab4a4,0xe5dfcc,0xd7d6ce,0x999993,0x93938d])
  for(const [color,list] of parts){
   const o=new T.Mesh(mergeGeometries(list),new T.MeshStandardMaterial({color,roughness:color===chrome?.35:.74,metalness:color===chrome?.37:0}))
+  if(color===glass)glazing(o.material)
   if(upholstery.has(color)||color===chrome||color===ivory){
+   o.material.customProgramCacheKey=()=>color===walnut?'van-walnut':'van-grain'
    o.material.onBeforeCompile=shader=>{
     shader.vertexShader='varying vec3 samplePoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nsamplePoint=position;')
     shader.fragmentShader='varying vec3 samplePoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
@@ -152,6 +156,11 @@ export function departure(pad=false,ride=false){
      noise+=dot(noise,noise.yzx+33.33);
      float fleck=fract((noise.x+noise.y)*noise.z);
      diffuseColor.rgb*=.93+.14*fleck;
+     ${color===walnut?`
+      float q=samplePoint.y*81.+samplePoint.z*5.;
+      float g=samplePoint.x*218.+samplePoint.z*183.+sin(q*.18)*2.+.28*sin(q);
+      diffuseColor.rgb*=1.+.081*sin(g)+.049*sin(2.8*g)+.045*sin(.36*g);
+     `:''}
      diffuseColor.rgb*=.74+.26*smoothstep(.65,1.62,samplePoint.y);
     `)
    }
@@ -162,9 +171,9 @@ export function departure(pad=false,ride=false){
  const key=new T.SpotLight(0xffefd8,136,20,1.06,.48)
  key.position.set(...(pad?[0,2.7,1]:[-2.4,4.17,3.27]));key.target.position.set(.78,.69,.64)
  if(pad){key.target.position.set(0,1,-3);key.intensity=24}
- key.castShadow=true;key.shadow.mapSize.setScalar(1024);key.shadow.normalBias=.012
+ key.castShadow=true;key.shadow.mapSize.setScalar(!pad&&!ride?2048:1024);key.shadow.normalBias=.012
  room.add(key,key.target)
- const fill=new T.PointLight(0xffe8ce,4,5)
+ const fill=new T.PointLight(0xffeedc,2.5,5)
  fill.position.set(0,2.32,-1.45);room.add(fill)
  if(ride){
   room.userData.move=shore(room)
