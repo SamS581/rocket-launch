@@ -4,7 +4,7 @@
 | --- | --- |
 | ![Clear patch](evidence/clean.jpg) | ![New print](evidence/walked.jpg) |
 
-NASA Johnson Space Center identifies [AS11-40-5878](https://images-api.nasa.gov/search?nasa_id=AS11-40-5878) as a bootprint photographed during the Apollo 11 surface visit. Compare [the NASA frame](https://images-assets.nasa.gov/image/as11-40-5878/as11-40-5878~small.jpg) with the images above. The transverse ridges and dark impression are visible in both. The photograph shows displaced soil and a much stronger lip shadow. Our original canvas drawing changes the soil color and apparent surface normals while following terrain slope. It does not displace grains. No copy of this additional reference is distributed. See [credits](ARCHIVE.md).
+NASA Johnson Space Center identifies [AS11-40-5878](https://images-api.nasa.gov/search?nasa_id=AS11-40-5878) as a bootprint photographed during the Apollo 11 surface visit. Compare [the NASA frame](https://images-assets.nasa.gov/image/as11-40-5878/as11-40-5878~small.jpg) with the images above. The transverse ridges and dark impression are visible in both. The photograph shows displaced soil and a much stronger lip shadow. Our original canvas drawing changes the soil color and apparent surface normals while following terrain slope. It does not displace grains. The full JSC scan is available in the surface menu at the tracks viewpoint. See [credits](ARCHIVE.md).
 
 The scene keeps new tracks within about 12 metres of the flag along each axis until reload. Reset restores the camera. The existing trails and visitor's stride are invented. No tracks or exhibits are shown during the cinematic approach.
 
@@ -34,7 +34,7 @@ The [walking sample](evidence/movement.json) counts 14 scene renders during held
 
 ![Lunar suit study](evidence/visor.jpg)
 
-Use View Eagle and advance through the surface views to See suit. [NASA JSC AS11-40-5903](https://images-api.nasa.gov/search?nasa_id=AS11-40-5903) identifies Aldrin on the surface. [See the original photograph](https://images-assets.nasa.gov/image/as11-40-5903/as11-40-5903~small.jpg) for the folds, dark fittings, reflected ground and bent arm. The original is linked for study only. Our anonymous articulated mannequin has simpler fabric and joint shapes, a different pose and no photographer in the reflection. The scene captures its surroundings once from helmet height, so later visitor tracks do not appear in the visor.
+Use View Eagle and advance through the surface views to See suit. [NASA JSC AS11-40-5903](https://images-api.nasa.gov/search?nasa_id=AS11-40-5903) identifies Aldrin on the surface. [See the original photograph](https://images-assets.nasa.gov/image/as11-40-5903/as11-40-5903~small.jpg) for the folds, dark fittings, reflected ground and bent arm. Open the suit photograph from Options for the full JSC scan. Our anonymous articulated mannequin has simpler fabric and joint shapes, a different pose and no photographer in the reflection. The scene captures its surroundings once from helmet height, so later visitor tracks do not appear in the visor.
 
 ## Close detail comparison
 
@@ -78,3 +78,19 @@ compare -metric MAE /tmp/previous-flag.jpg evidence/flag.jpg null:
 ```
 
 Substitute walked.jpg for both source paths to examine the new print.
+
+## Photographic detail in the walk
+
+| Original procedural pass | With AS11-40-5878 grain |
+|---|---|
+| ![Ground before](evidence/dustPreFilm.jpg) | ![Ground after](evidence/dust.jpg) |
+| ![Flag before](evidence/flagPreFilm.jpg) | ![Flag after](evidence/flag.jpg) |
+| ![Suit before](evidence/visorPreFilm.jpg) | ![Suit after](evidence/visor.jpg) |
+
+[grains.js](grains.js) reads a 1,660-pixel square starting at (235, 2100) in the NASA JSC scan of the boot impression. It removes broad illumination variation and blends the edges before projecting the resulting detail into the modeled soil. The texture changes the shading, with no new elevation measurements. Baked dark specks in the photograph and tile repetition can still show. The angle of illumination, visible horizon and foreground placement remain estimates.
+
+| Flag and horizon | Boot impression | Suit |
+|---|---|---|
+| ![Scan](evidence/scan5875.jpg) | ![Scan](evidence/scan5878.jpg) | ![Scan](evidence/scan5903.jpg) |
+
+From the flag, tracks and suit views, tap or use Escape to inspect the corresponding full film scan. The photographs remain fixed during inspection. Tap to return. Run `python surface_film_test.py` to open each scan from the portable build. [Credits](ARCHIVE.md)

@@ -1,6 +1,6 @@
 // Original scans in a full-viewport light table. Only the viewing transform changes.
 export function film(asset){
- const ids={'0-12':'5298','0-17':'5355','0-20':'5405'}
+ const ids={'0-13':'5292','0-15':'5390','0-12':'5298','0-17':'5355','0-20':'5405'}
  const box=document.getElementById('film'),img=document.getElementById('negative')
  const inspect=document.getElementById('inspect'),note=document.getElementById('filmCredit')
  const touches=new Map()
@@ -21,6 +21,7 @@ export function film(asset){
  }
  inspect.onclick=()=>{
   x=y=0;factor=1
+  box.querySelector("p").textContent=inspect.dataset.frame+" · NASA JSC · Pinch or scroll · Tap to return"
   img.src=asset(inspect.dataset.frame);img.alt=inspect.dataset.frame
   box.showModal();paint()
   box.querySelector('p').getAnimations().forEach(a=>{a.cancel();a.play()})
@@ -47,7 +48,9 @@ export function film(asset){
   drag=null
  }
  box.onlostpointercapture=e=>{touches.delete(e.pointerId);drag=null}
+ box.onclose=()=>{box.blur();touches.clear();drag=null}
  box.onkeydown=e=>{
+  if(!box.open)return
   e.stopPropagation()
   if(e.key==='Escape')return
   if(e.key==='Enter'){box.close();return}

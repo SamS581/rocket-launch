@@ -1,3 +1,4 @@
+import {grains} from './grains.js'
 import {ambience} from "./ambience.js"
 import {film} from "./film.js"
 import {boarding} from './boarding.js'
@@ -123,7 +124,10 @@ for(let i=0;i<2150;i++){
 }
 batch()
 const landscape=new Set(scene.children)
-const prints=regolith(soil,rand,contacts,renderer)
+const lunarFilm=grains(window.assets?.['AS11-40-5878']||'archive/AS11-40-5878.jpg',()=>{
+ dirty=true;document.body.dataset.grains='ready'
+})
+const prints=regolith(soil,rand,contacts,renderer,lunarFilm)
 const foil=mat(0xb3aba0,.35,.36),white=mat(0xbdbdb8),trim=mat(0xaaa8a2),black=mat(0x26272a),blue=mat(0x4a5364)
 function box(m,x,y,z,w,h,d,r=.015,rx=0,ry=0,rz=0){
  add(new RoundedBoxGeometry(w,h,d,1,r),m,x,y,z,rx,ry,rz)
@@ -331,6 +335,9 @@ const stops=[
 let view=0,x,z,yaw,pitch,drag,hold=false,last=0
 function visit(i){
  pose.last=0;poseTime=0;previousPose=-1;dirty=true;view=i;[x,z,yaw,pitch]=stops[i]
+ const frame=[5875,5875,5878,5875,5903][i]
+ $('surfaceFilm').dataset.frame='AS11-40-'+frame
+ $('surfaceFilm').textContent=frame===5878?'Inspect bootprint':frame===5903?'Inspect suit photograph':'Inspect flag photograph'
  $('title').textContent=stops[i][4];$('next').textContent=stops[i][5]+' →'
 }
 visit(0)
@@ -431,6 +438,10 @@ new GLTFLoader().load(asset('columbia.glb'),data=>{
 
 const archival=key=>window.assets?.[key]||'archive/'+key+'.jpg'
 const setFilm=film(archival)
+$('surfaceFilm').onclick=()=>{
+ $('inspect').dataset.frame=$('surfaceFilm').dataset.frame
+ $('inspect').click()
+}
 let chapter=0,mode='',timer,started=0
 const moon=journey.findIndex(j=>j[0]==='surface')
 function openChapter(i){
@@ -444,6 +455,7 @@ function openChapter(i){
  $('compare').hidden=true
  const isMoon=id==='surface',isVan=id==='van',scan=id==='museum',fly=id==='descent',archive=id!=="board"&&id!=="lift"&&id!=="road"&&id!=="room"&&!isMoon&&!isVan&&!fly&&!scan
  $('album').hidden=!archive
+ $('surfaceFilm').hidden=!isMoon
  $('photo').hidden=!isMoon&&!isVan
  $('photo').textContent='NASA photograph'
  $('original').src=isVan?archival('0-4'):asset('as11-40-5875.jpg')

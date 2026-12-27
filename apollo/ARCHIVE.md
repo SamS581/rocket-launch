@@ -37,3 +37,15 @@ Image courtesy of the Earth Science and Remote Sensing Unit, NASA Johnson Space 
 * [AS11-36-5298](https://eol.jsc.nasa.gov/DatabaseImages/ISD/highres/AS11/AS11-36-5298.JPG) · Earth orbit
 * [AS11-36-5355](https://eol.jsc.nasa.gov/DatabaseImages/ISD/highres/AS11/AS11-36-5355.JPG) · Earth during the crossing
 * [AS11-36-5405](https://eol.jsc.nasa.gov/DatabaseImages/ISD/highres/AS11/AS11-36-5405.JPG) · Lunar far side
+
+## Surface and crew photography
+
+Image courtesy of the Earth Science and Remote Sensing Unit, NASA Johnson Space Center · [eol.jsc.nasa.gov](https://eol.jsc.nasa.gov/FAQ/#terms). The source scans are unaltered NASA astronaut photography with no separate copyright or third-party credit identified. The images are presented for historical study without endorsement. Scan orientation and color differ from the historical article reproductions.
+
+* [AS11-36-5292](https://eol.jsc.nasa.gov/DatabaseImages/ISD/highres/AS11/AS11-36-5292.JPG) · Collins in Columbia
+* [AS11-36-5390](https://eol.jsc.nasa.gov/DatabaseImages/ISD/highres/AS11/AS11-36-5390.JPG) · Aldrin in Eagle
+* [AS11-40-5875](https://eol.jsc.nasa.gov/DatabaseImages/ISD/highres/AS11/AS11-40-5875.JPG) · Flag scene
+* [AS11-40-5878](https://eol.jsc.nasa.gov/DatabaseImages/ISD/highres/AS11/AS11-40-5878.JPG) · Boot impression
+* [AS11-40-5903](https://eol.jsc.nasa.gov/DatabaseImages/ISD/highres/AS11/AS11-40-5903.JPG) · Surface suit
+
+The real-time soil material samples a region to the left of the print in AS11-40-5878. This is a derivative rendering with contrast extraction, overlapped edges, repetition at two artistic scales and simulated lighting. The print itself is excluded. No dimensional calibration or terrain survey is implied.

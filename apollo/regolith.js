@@ -1,7 +1,7 @@
 import * as T from 'three'
 
 // Horizontal projection keeps impressions attached across changes in elevation.
-export function regolith(material,random,contacts,renderer){
+export function regolith(material,random,contacts,renderer,lunarFilm){
  const sheet=document.createElement('canvas')
  sheet.width=sheet.height=2048
  const ctx=sheet.getContext('2d')
@@ -51,14 +51,21 @@ export function regolith(material,random,contacts,renderer){
  }
  const visible={value:1}
  material.onBeforeCompile=s=>{
+  s.uniforms.lunarFilm={value:lunarFilm}
   s.uniforms.tracks={value:map};s.uniforms.walked=visible
-  s.fragmentShader='uniform sampler2D tracks; uniform float walked;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+  s.fragmentShader='uniform sampler2D lunarFilm; uniform sampler2D tracks; uniform float walked;\n'+s.fragmentShader.replace('#include <map_fragment>',`
    #include <map_fragment>
    vec2 p=vMapUv/.48;
    float streak=texture2D(map,mat2(.061,.049,-.049,.061)*p).g;
    vec2 micro=mat2(1.61,.8,-.8,1.61)*p;
    float flecks=texture2D(map,micro).r;
    diffuseColor.rgb*=clamp(.65+flecks*1.65,.65,1.45);
+   // Two ground-space scales keep soil detail stable under translations.
+   vec2 grainUv=mat2(.441,.31,-.31,.441)*p+vec2(.2,.13);
+   float closeFilm=texture2D(lunarFilm,grainUv).r-.502;
+   float wideFilm=texture2D(lunarFilm,p*.162).r-.502;
+   float relief=closeFilm+.56*wideFilm;
+   diffuseColor.rgb*=clamp(1.+1.55*relief,.37,1.56);
    float tread=texture2D(tracks,p*(84./2048.)+.5).r;
    diffuseColor.rgb*=clamp(.55+1.9*streak,.6,1.65)*mix(1.,1.992*tread,walked);
   `).replace('#include <normal_fragment_maps>',`
@@ -67,7 +74,8 @@ export function regolith(material,random,contacts,renderer){
     vec2 off=vec2(1./2048.,0.);
     vec2 slope=vec2(texture2D(tracks,st+off.xy).r-texture2D(tracks,st-off.xy).r,
                     texture2D(tracks,st+off.yx).r-texture2D(tracks,st-off.yx).r);
-    normal=normalize(normal-mat3(viewMatrix)*vec3(slope.x,0.,slope.y)*.43*walked);
+    vec2 grains=vec2(dFdx(closeFilm),dFdy(closeFilm));
+    normal=normalize(normal-mat3(viewMatrix)*vec3(slope.x,0.,slope.y)*.43*walked-vec3(grains*.49,0.));
   `).replace('#include <opaque_fragment>',`
    // Stylized mixture of diffuse and single scattering on dusty ground.
    // Three supplies both light direction and surface normals in eye space.
