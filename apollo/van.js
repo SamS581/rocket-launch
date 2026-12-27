@@ -177,8 +177,18 @@ export function departure(pad=false,ride=false){
     `)
    }
   }
+  if(color===0xe9e6dd){
+   o.material.vertexColors=true
+   o.material.roughness=.91
+  }
+  if(color===0x191b29)o.material.roughness=.42
+  const linoleum=!pad&&!ride&&(color===0x999993||color===0x93938d)
+  if(linoleum){
+   o.material.color.setHex(color===0x999993?0x74645a:0x79695f)
+   o.material.roughness=.43
+  }
   if(color===glass)glazing(o.material)
-  if(upholstery.has(color)||color===chrome||color===ivory){
+  if(color===0xe9e6dd||upholstery.has(color)||color===chrome||color===ivory){
    const cushion=color===0xe6dfcc
    if(cushion)o.material.roughness=.89
    o.material.customProgramCacheKey=()=>cushion?'seat-canvas':color===walnut?'van-walnut':'van-grain'
