@@ -23,7 +23,7 @@ with sync_playwright() as pw:
   p.wait_for_function("z=>Number(document.querySelector('canvas').dataset.eye.split(',')[2])<z",arg=threshold,timeout=75000)
   p.keyboard.up('w')
   shot(name)
-  if name=='Room' and sys.argv[1]=='newWhite':
+  if name=='Room' and sys.argv[1] in ('newWhite','bayOld','bayNew'):
    for delta,label in [(-355,'Cabinet'),(620,'Stand'),(-265,None)]:
     # Drag from the same eye position. The three yaw changes cancel.
     p.mouse.move(410,350);p.mouse.down();p.mouse.move(410+delta,350);p.mouse.up()

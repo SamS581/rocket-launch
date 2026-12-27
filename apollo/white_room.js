@@ -1,8 +1,10 @@
+import {gallery} from './gallery.js'
 import * as T from 'three'
 
 // Scenic interpretation of NASA 69HC704. The fixtures are inert and the
 // circular museum view is independently framed by the boarding transition.
 export function whiteRoom({room,box,rod,solid}){
+ gallery({room,box,rod,solid})
  const alloy=0x89949c,graphite=0x363937,cloth=0xede4ce,cream=0xded8c9,
   red=0xa33220,slate=0x767d7e,dark=0x282c31
  function line(color,r,path){
@@ -17,7 +19,6 @@ export function whiteRoom({room,box,rod,solid}){
  box(cream,-1.224,1.617,-.57,.102,1.696,1.352,.035)
  const face=-1.159
  rod(dark,face,1.993,-.57,.324,.04,0,Math.PI/2)
- rod(0x697b82,face+.027,1.993,-.57,.289,.022,0,Math.PI/2)
  loop(alloy,.28,.011,face+.043,1.993,-.57,Math.PI/2)
  loop(graphite,.318,.021,face+.027,1.993,-.57,Math.PI/2)
  for(let j=0;j<8;j++){
@@ -88,14 +89,14 @@ export function whiteRoom({room,box,rod,solid}){
  box(0xb1afa5,0,1.5,-3,3,3,.16)
  box(slate,0,1.45,-2.898,2.435,2.467,.044,.019)
  box(cream,0,1.45,-2.867,2.37,2.404,.04,.018)
- const skirt=new T.RingGeometry(.855,1.156,200,16)
+ const skirt=new T.RingGeometry(.855,1.156,304,28)
  const p=skirt.attributes.position
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),a=Math.atan2(y,x)
   const t=(Math.hypot(x,y)-.855)/.301
   const f=1+.148*t*t*Math.sin(2*a)**2
-  const crease=.018*Math.sin(a*52+2*t+1.4*Math.cos(9*a))+.011*Math.sin(83*a-4*t)
-  p.setXYZ(i,x*f,y*f,.052*Math.sin(t*Math.PI)+crease*Math.sin(t*Math.PI))
+  const crease=.026*Math.sin(a*39+4*t+3*Math.cos(9*a)+Math.sin(19*a))+.013*Math.sin(83*a-7*t+2*Math.cos(17*a))+.016*Math.cos(13*a+t*4)
+  p.setXYZ(i,x*f,y*f,.066*Math.sin(t*Math.PI)+crease*Math.sin(t*Math.PI))
  }
  skirt.computeVertexNormals()
  solid(skirt,cloth,0,1.46,-2.82)

@@ -44,7 +44,7 @@ export function interior({room,box,rod,solid,sign},pad){
    const tube=new T.Mesh(new T.BoxGeometry(.135,.035,1.72),new T.MeshBasicMaterial({color:0xfff9df}))
    tube.position.set(.222*i,floor+2.89,z);room.add(tube)
   }
-  const bulb=new T.PointLight(pad?0xffe3c0:0xfff8e6,pad?5.4:9,5)
+  const bulb=new T.PointLight(pad?0xffd1a4:0xfff8e6,pad?4.6:9,5)
   bulb.position.set(0,floor+2.71,z);room.add(bulb)
  }
  if(!pad){

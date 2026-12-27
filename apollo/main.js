@@ -541,7 +541,7 @@ function openChapter(i){
  }
  else if(fly){windowView??=eagleCabin();yaw=0;pitch=0;lean=0;started=performance.now()}
  else if(id==='lift'){started=performance.now();yaw=0;pitch=0}
- else if(id==='room'){lift(1);x=0;z=11.93;yaw=0;pitch=-.075}
+ else if(id==='room'){lift(1);padRoom.userData.reflectGlass?.(renderer);x=0;z=11.93;yaw=0;pitch=-.075}
  else if(isVan){x=0;z=13.93;yaw=0;pitch=-.1}
  else {started=performance.now();if(id==='road'){yaw=-1.21;pitch=.085}}
  $('advance').textContent=i===journey.length-1?'Start again':i===0?'Begin →':'Continue →'

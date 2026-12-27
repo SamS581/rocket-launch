@@ -191,12 +191,47 @@ export function departure(pad=false,ride=false){
     `)
    }
   }
+  if(pad){
+   const metal=color===chrome||color===0x767d7e
+   if(metal){o.material.metalness=.31;o.material.roughness=.39}
+   const floor=color===0x999993||color===0x93938d
+   if(floor)o.material.roughness=.57
+   // Baked corner falloff in set coordinates. Restrict to the indoor bay.
+   const base=o.material.onBeforeCompile,cache=o.material.customProgramCacheKey()
+   o.material.customProgramCacheKey=()=>cache+(floor?'-tile':'-gallery')
+   o.material.onBeforeCompile=shader=>{
+    base.call(o.material,shader)
+    shader.vertexShader='varying vec3 galleryPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ngalleryPoint=position;')
+    shader.fragmentShader='varying vec3 galleryPoint;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+     vec3 loc=galleryPoint;
+     ${floor?`
+      // Broad, scuffed reflections of the two banks of ceiling strips.
+      vec3 ray=reflect(normalize(loc-cameraPosition),vec3(0.,1.,0.));
+      vec2 ceiling=loc.xz+ray.xz*2.89/max(.05,ray.y);
+      float spread=abs(ceiling.x);
+      float along=min(abs(ceiling.y+1.6),abs(ceiling.y-1.95));
+      float gloss=exp(-spread*spread*.85-along*along*.46);
+      float mottling=.72+.11*sin(loc.z*45.+sin(loc.x*28.))+.22*fleck;
+      outgoingLight+=vec3(.118,.098,.08)*gloss*mottling;
+     `:''}
+     float side=abs(loc.x);
+     float edge=1.-smoothstep(.94,1.42,side);
+     float floorBounce=smoothstep(.04,.7,loc.y);
+     float corner=(1.-edge)*(1.-floorBounce);
+     float top=smoothstep(2.46,3.,loc.y);
+     float nearWall=1.-smoothstep(-2.9,-2.14,loc.z);
+     float gain=1.-.56*corner-.27*top*(1.-edge)-.29*nearWall*(1.-edge);
+     outgoingLight*=mix(vec3(1.),vec3(gain)*vec3(1.035,.974,.916),1.-smoothstep(3.7,4.,loc.z));
+     #include <opaque_fragment>
+    `)
+   }
+  }
   o.castShadow=o.receiveShadow=true;room.add(o)
  }
  room.add(new T.HemisphereLight(0xd6e7ff,0xb09884,1.04))
  const key=new T.SpotLight(0xffefd8,108,20,1.06,.48)
  key.position.set(...(pad?[0,2.7,1]:[-2.4,4.17,3.27]));key.target.position.set(.78,.69,.64)
- if(pad){key.target.position.set(0,1,-3);key.intensity=12}
+ if(pad){key.target.position.set(0,1,-3);key.intensity=8}
  key.castShadow=true;key.shadow.mapSize.setScalar(!pad&&!ride?2048:1024);key.shadow.normalBias=.012
  room.add(key,key.target)
  const fill=new T.PointLight(0xffeedc,pad?1.3:1.8,5)
