@@ -1,3 +1,4 @@
+import {coach} from './coach.js'
 import {loadingBay} from './preparation.js'
 import {trim,glazing} from './trim.js'
 import {shore} from './road.js'
@@ -33,6 +34,7 @@ export function departure(pad=false,ride=false){
  }
  if(!ride)interior({room,box,rod,solid,sign},pad)
  if(!pad){
+ coach({room,solid,box,rod,ride})
  trim({room,solid,box,rod},ride)
  if(!ride){
  box(0x545660,0,-.13,0,33,.25,32)
@@ -65,17 +67,12 @@ export function departure(pad=false,ride=false){
  box(walnut,0,1.11,-4.5,2.21,.745,.072,.019)
  box(chrome,0,1.486,-4.431,2.29,.043,.117,.012)
  for(const s of [-1,1]){
-  for(let k=0;k<25;k++){
-   const offset=k*.043
-   box(k%2?0x937e60:0xbeb298,s*(.072+offset),1.989,-4.445+.014*Math.cos(k*3.14),.049,.748,.054,.014)
-  }
   box(chrome,.58*s,1.593,-4.393,1.07,.024,.025)
   rod(black,.57*s,1.544,-4.376,.007,.107)
   rod(ivory,.57*s,1.48,-4.376,.016,.056)
   for(let k=0;k<10;k++)box(0x35251e,s*(.085+.103*k),1.1,-4.46,.009,.686,.013)
  }
  sign('NO SMOKING',.41,.09,0,1.303,-4.44)
- for(let k=0;k<3;k++)box(0xfaf6dd,0,2.535,-.41-1.5*k,.21,.05,1.05,.025)
  for(const s of [-1,1]){
   if(ride){
    box(ivory,s*1.229,1.095,-2.08,.169,1.08,4.99)
@@ -83,7 +80,6 @@ export function departure(pad=false,ride=false){
    for(let i=0;i<4;i++)box(ivory,s*1.177,2,.225-1.43*i,.23,.9,.212)
    box(walnut,s*.63,1.6,.33,1.26,2,.11)
    box(black,s*.63,1.96,.25,1.04,.85,.05)
-   for(let i=0;i<13;i++)rod(i%2?ivory:0xafa48e,s*(.16+i*.078),1.96,.197,.053,.78)
   }else box(ivory,s*1.229,1.6,-2.08,.169,2.16,4.99,.06)
   box(chrome,s*1.037,1.665,-2.13,.092,.032,4.31)
   for(let i=0;i<15;i++)rod(black,s*.986,1.665,-.16-i*.277,.007,.012,0,Math.PI/2)
@@ -94,19 +90,12 @@ export function departure(pad=false,ride=false){
     for(const k of [-1,1]){
      box(chrome,s*1.08,2,z+k*.63,.065,.83,.059)
      box(chrome,s*1.08,1.99+.393*k,z,.069,.046,1.29)
-     for(let i=0;i<4;i++)rod(i%2?0xb2a58d:ivory,s*1.012,2,z+k*(.59-i*.042),.031,.74)
     }
    }else{
    box(chrome,s*1.129,1.99,z,.066,.918,1.322,.03)
    box(glass,s*1.082,1.99,z,.044,.803,1.24,.021)
    }
    box(0x534338,s*.866,.879,z,.49,.465,1.356,.045)
-   box(0x644c3c,s*.84,1.124,z,.582,.145,1.374,.066)
-   box(0x684d39,s*1.063,1.39,z,.151,.622,1.32,.063)
-   for(let i=0;i<7;i++){
-    box(walnut,s*.987,1.412,z-.54+i*.18,.014,.492,.013,.006)
-    box(walnut,s*.841,1.197,z-.54+i*.18,.469,.009,.013,.004)
-   }
    rod(chrome,s*.995,2.364,z,.022,1.39,Math.PI/2)
    for(const k of [-1,1])rod(chrome,s*1.043,2.364,z+.57*k,.023,.14,0,Math.PI/2)
    box(chrome,s*1.04,1.962,z,.031,.042,1.21)
@@ -124,12 +113,12 @@ export function departure(pad=false,ride=false){
   box(walnut,s*1.812,1.594,.677,1.041,1.973,.055,.026,-s*.22)
   box(black,s*1.798,2.036,.741,.816,.884,.043,.021,-s*.22)
   box(glass,s*1.796,2.037,.77,.742,.803,.043,.02,-s*.22)
-  for(let j=0;j<9;j++)rod(j%2?0xb5a48a:ivory,s*(1.471+j*.031),2.04,.779,.024,.927)
   rod(chrome,s*2.13,1.423,.85,.029,.21,0,Math.PI/2)
   for(let j=0;j<3;j++)box(chrome,s*1.287,1+j*.638,.698,.107,.138,.08,.023)
  }
  sign('NO SMOKING',.603,.13,-1.84,1.35,.761,.22)
  for(let i=0;i<3;i++){
+  for(let k=-4;k<=4;k++)box(0x414144,0,.175+i*.176,1.161-i*.307+.031*k,1.66,.006,.008,.002)
   box(black,0,.12+i*.176,1.161-i*.307,1.729,.105,.327,.028)
   box(0x363434,0,.075+i*.176,1.044-i*.307,1.664,.195,.166)
   for(const s of [-1,1])box(chrome,s*.805,.083+i*.176,1.147-i*.307,.066,.162,.348,.011)
@@ -137,9 +126,38 @@ export function departure(pad=false,ride=false){
  }
  }
  // Stitched vinyl and brushed trim with object-space grain.
- const upholstery=new Set([walnut,0x534338,0x644c3c,0x684d39,0xbab4a4,0xe6dfcc,0xe5dfcc,0xd7d6ce,0x999993,0x93938d])
+ const upholstery=new Set([0xb8ae96,0x76513c,walnut,0x534338,0xbab4a4,0xe6dfcc,0xe5dfcc,0xd7d6ce,0x999993,0x93938d])
  for(const [color,list] of parts){
   const o=new T.Mesh(mergeGeometries(list),new T.MeshStandardMaterial({color,roughness:color===chrome?.35:.74,metalness:color===chrome?.37:0}))
+  if(color===0xb8ae96||color===0x76513c){
+   o.material.vertexColors=true
+   o.material.roughness=color===0xb8ae96?.95:.48
+   o.material.side=T.DoubleSide
+  }
+  if(color===0x545660||color===0xb4b2aa){
+   o.material.roughness=.92
+   o.material.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec2 pavement;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npavement=position.xz;')
+    shader.fragmentShader=`
+     varying vec2 pavement;
+     float mottling(vec2 q){
+      vec3 h=fract(q.xyx*.1031);
+      h+=dot(h,h.yzx+33.33);
+      return fract((h.x+h.y)*h.z);
+     }
+     float aggregate(vec2 q){
+      vec2 p=floor(q),t=smoothstep(vec2(0.),vec2(1.),fract(q));
+      return mix(mix(mottling(p),mottling(p+vec2(1,0)),t.x),
+       mix(mottling(p+vec2(0,1)),mottling(p+1.),t.x),t.y);
+     }
+    `+shader.fragmentShader.replace('#include <color_fragment>',`
+     #include <color_fragment>
+     float stones=aggregate(pavement*94.);
+     float wear=aggregate(pavement*4.)*.09+aggregate(pavement*.81)*.16;
+     diffuseColor.rgb*=.63+wear+.33*stones+.08*mottling(floor(pavement*270.));
+    `)
+   }
+  }
   if(color===glass)glazing(o.material)
   if(upholstery.has(color)||color===chrome||color===ivory){
    const cushion=color===0xe6dfcc
@@ -176,12 +194,12 @@ export function departure(pad=false,ride=false){
   o.castShadow=o.receiveShadow=true;room.add(o)
  }
  room.add(new T.HemisphereLight(0xd6e7ff,0xb09884,1.04))
- const key=new T.SpotLight(0xffefd8,136,20,1.06,.48)
+ const key=new T.SpotLight(0xffefd8,108,20,1.06,.48)
  key.position.set(...(pad?[0,2.7,1]:[-2.4,4.17,3.27]));key.target.position.set(.78,.69,.64)
  if(pad){key.target.position.set(0,1,-3);key.intensity=12}
  key.castShadow=true;key.shadow.mapSize.setScalar(!pad&&!ride?2048:1024);key.shadow.normalBias=.012
  room.add(key,key.target)
- const fill=new T.PointLight(0xffeedc,pad?1.3:2.5,5)
+ const fill=new T.PointLight(0xffeedc,pad?1.3:1.8,5)
  fill.position.set(0,2.32,-1.45);room.add(fill)
  if(ride){
   room.userData.move=shore(room)

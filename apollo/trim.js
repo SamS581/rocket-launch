@@ -122,14 +122,12 @@ export function trim({room,solid,box,rod},ride){
   for(let j=0;j<3;j++){
    const z=-.49-1.43*j
    contact(s*.77,.647,z,1.31,2.75)
-   rod(edge,s*.557,1.157,z,.009,1.29,Math.PI/2)
-   rod(edge,s*.995,1.69,z,.009,1.245,Math.PI/2)
    box(rubber,s*.609,.86,z,.027,.27,1.16,.013)
    box(0x513b30,s*.589,.86,z,.022,.238,1.11,.009)
    box(nickel,s*.574,.921,z,.022,.022,.169,.006)
    for(let k=-2;k<=2;k++){
     const u=z+k*.18
-    rod(edge,s*.974,1.445,u,.014,.016,0,Math.PI/2)
+    rod(edge,s*.985,1.445,u,.014,.029,0,Math.PI/2)
     box(nickel,s*1.063,1.696,u,.047,.049,.013)
    }
   }
