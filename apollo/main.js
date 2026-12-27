@@ -1,3 +1,4 @@
+import {garment,shoulderPatch} from './garment.js'
 import {field,sites} from './field.js'
 import {eagleCabin} from './eagle_cabin.js'
 import {passenger} from './passenger.js'
@@ -184,7 +185,7 @@ function sleeve(m,x,y,z,r,h,rx,rz){
  const p=geo.attributes.position
  for(let i=0;i<p.count;i++){
   const a=Math.atan2(p.getX(i),p.getZ(i)),v=p.getY(i)/h
-  const f=1+.015*Math.sin(96*v+6*Math.cos(a*3))+.055*Math.sin(32*v+4*Math.cos(a))+.033*Math.sin(61*v+5*a)+.08*Math.cos(6*v)+.028*Math.cos(9*a+v*8)
+  const f=1+.009*Math.sin(96*v+6*Math.cos(a*3))+.042*Math.sin(32*v+4*Math.cos(a))+.024*Math.sin(61*v+5*a)+.08*Math.cos(6*v)+.028*Math.cos(9*a+v*8)
   p.setX(i,p.getX(i)*f);p.setZ(i,p.getZ(i)*f)
  }
  geo.computeVertexNormals();add(geo,m,x,y,z,rx,0,rz)
@@ -214,24 +215,25 @@ function jacket(a,v){
    const seam=Array.from({length:75},(_,j)=>jacket(angle*sign,j/74))
    add(new T.TubeGeometry(new T.CatmullRomCurve3(seam),88,.004,5,false),trim,0,0,0)
   }
-  // Gathered canvas surrounds a pair of recessed decorative fittings.
-  for(let j=0;j<2;j++){
-   const x=sign*(.072+.051*j),y=.97+.09*j,z=.199-.026*j
-   for(const [r,d,m] of [[.043,0,trim],[.033,.012,foil],[.026,.018,black],[.017,.022,j?blue:trim]])
-    cylinder(m,x,y,z+d,r,.019,Math.PI/2)
-  }
  }
 }
 box(trim,0,1.211,-.29,.486,.785,.314,.066,.056)
 box(white,0,1.224,-.321,.469,.746,.29,.063,.056)
 box(white,0,1.696,-.323,.46,.216,.281,.044,.04)
 for(const y of [.98,1.52,1.59])box(trim,0,y,-.344,.486,.027,.268,.01)
-box(white,0,1.226,.224,.298,.192,.14,.028)
-box(black,0,1.153,.302,.24,.044,.016)
+garment({add,box,oval,cylinder,white,trim,black,foil,blue,mat})
 cylinder(trim,0,1.416,.035,.191,.102)
 oval(white,0,1.61,.041,.211,.229,.232)
 oval(black,0,1.615,.105,.203,.181,.139)
-const visor=new T.MeshBasicMaterial({color:0xffd083})
+const visor=new T.MeshBasicMaterial({color:0xffdeac})
+// Dark amber glass retains a little ambient light even above the horizon.
+visor.onBeforeCompile=shader=>{
+ shader.fragmentShader=shader.fragmentShader.replace('#include <envmap_fragment>',`
+  #include <envmap_fragment>
+
+  outgoingLight=outgoingLight*.82+vec3(.019,.017,.014);
+ `)
+}
 let reflected=false
 function captureVisor(){
  const probe=new T.WebGLCubeRenderTarget(128)
@@ -244,9 +246,7 @@ function captureVisor(){
  renderer.shadowMap.needsUpdate=true
  reflected=true
 }
-oval(visor,0,1.609,.171,.19,.17,.172)
-add(new T.TorusGeometry(.179,.013,10,48).scale(1.07,.94,1),trim,0,1.61,.194)
-box(white,0,1.789,.154,.367,.034,.219,.024,-.12)
+add(new T.SphereGeometry(1,64,40).scale(.19,.178,.166),visor,0,1.609,.171)
 for(const s of [-1,1]){
  const x=s*.13
  sleeve(white,x,.684,.005,.123,.421,.05,-s*.06)
@@ -261,8 +261,6 @@ for(const s of [-1,1]){
 for(const s of [-1,1]){
  for(const [y,z] of [[1.38,-.052],[1.03,-.052],[.328,.026]])box(trim,s*.208,y,z,.038,.035,.32,.01)
  for(let j=0;j<3;j++)box(trim,.246*s,1.65+.051*j,-.308,.021,.017,.265,.005)
- box(white,.335*s,1.273,.01,.055,.119,.134)
- for(let j=0;j<7;j++)box(j<4?blue:trim,.366*s,1.31-j*.012,-.006,.006,.006,.091)
  box(white,.182*s,.71,.111,.111,.12,.08,.021)
  box(blue,.182*s,.731,.153,.086,.01,.007)
 }
@@ -270,16 +268,12 @@ for(const s of [-1,1]){
 for(const s of [-1,1]){
  for(const y of [.409,.46,.58,.614])cylinder(white,s*.13,y,.012,.124,.021)
  for(const y of [.65,.77])box(trim,s*.182,y,.15,.107,.008,.009,.002)
- for(let i=0;i<3;i++)cylinder(i===1?blue:trim,s*.112,1.067+i*.071,.21,.026,.036,Math.PI/2)
  box(white,s*.21,1.23,-.46,.019,.666,.031,.008)
  box(trim,s*.21,1.415,-.458,.031,.028,.041,.004)
 }
 for(const y of [1.025,1.39])box(trim,0,y,-.469,.42,.017,.018,.006)
-for(let i=0;i<6;i++)box(i%2?trim:black,-.095+.038*i,1.232,.298,.021,.032,.014,.003)
 // Loose gathered hood around the glass, reinforced seams and a fabric harness.
 for(const s of [-1,1]){
- const path=new T.CatmullRomCurve3([[.111*s,1.758,.211],[.191*s,1.694,.185],[.205*s,1.581,.17],[.183*s,1.489,.156],[.115*s,1.435,.126]].map(v=>new T.Vector3(...v)))
- add(new T.TubeGeometry(path,22,.024,10,false),white,0,0,0)
  const strap=new T.CatmullRomCurve3([[.21*s,.931,.145],[.193*s,1.23,.174],[.179*s,1.365,.135],[.18*s,1.42,-.01],[.16*s,1.383,-.19]].map(v=>new T.Vector3(...v)))
  add(new T.TubeGeometry(strap,26,.019,8,false),trim,0,0,0)
  for(const y of [1.051,1.324])box(trim,s*.192,y,.19,.061,.023,.019,.004)
@@ -301,6 +295,7 @@ for(const s of [-1,1]){
  sleeve(white,.266*s,1.209,.016,.102,.345,-.08,s*.21)
  oval(white,.29*s,1.055,.035,.102,.097,.102)
  batch(shoulder.geometry)
+ if(s===1)shoulderPatch(shoulder.geometry)
  const elbow=joint(shoulder.geometry,.29*s,1.057,.035)
  sleeve(white,.291*s,.926,.101,.093,.316,-.43,s*.06)
  cylinder(trim,.294*s,.802,.151,.093,.061,-.43)
