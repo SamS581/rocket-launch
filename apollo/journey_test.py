@@ -8,8 +8,15 @@ with sync_playwright() as pw:
  p.on("console",lambda msg: errors.append(msg.text[:400]) if msg.type=="error" else None)
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.on('response',lambda r:errors.append(r.status) if r.status>=400 else None)
- p.goto(sys.argv[1] if len(sys.argv)>1 and sys.argv[1].startswith("file:") else 'http://localhost:8158/'+(sys.argv[1] if len(sys.argv)>1 else 'Apollo11.html'))
+ target=next((arg for arg in sys.argv[1:] if arg!='--offline'),'Apollo11.html')
+ p.goto(target if target.startswith('file:') else 'http://localhost:8158/'+target)
  p.wait_for_selector('body[data-ready=yes]',timeout=60000)
+ if '--offline' in sys.argv:
+  # Drop connectivity after the portable document loads, before chapter one.
+  p.on('requestfailed',lambda r:errors.append(r.url[:120]) if r.url.startswith(('http:','https:')) else None)
+  p.context.set_offline(True)
+  assert not p.evaluate('navigator.onLine')
+  print('Offline after initial load',flush=True)
  def shot(name):
   if name in ['suitroom','whiteRoom','moon','phoneMoon','columbia','descent','roadStart']:
    p.wait_for_timeout(3900)
