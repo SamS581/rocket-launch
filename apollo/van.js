@@ -1,3 +1,4 @@
+import {loadingBay} from './preparation.js'
 import {trim,glazing} from './trim.js'
 import {shore} from './road.js'
 import {interior} from './interiors.js'
@@ -38,12 +39,7 @@ export function departure(pad=false,ride=false){
  box(0xb4b2aa,0,.011,4.72,19,.05,7)
  box(0xe4aa36,0,.04,1.44,18,.012,.25)
  for(let j=-5;j<=5;j++)box(0x676665,j*1.8,.041,4.72,.012,.01,7)
- box(0x32435b,0,4,-6,31,12,.3)
- for(let j=-7;j<=7;j++){
-  box(black,j*1.78,4.8,-5.8,1.6,2.6,.14)
-  box(0x10253a,j*1.78,4.8,-5.69,1.47,2.44,.14)
-  box(0x4e5d72,j*1.78,4.8,-5.58,.047,2.5,.055)
- }
+ loadingBay({room,box,rod,solid})
  for(const s of [-1,1]){
   box(ivory,3.54*s,2.24,4.91,.65,4.48,3.16)
   box(0xaba8a3,4.64*s,2.3,7.5,6.12,4.6,.51)

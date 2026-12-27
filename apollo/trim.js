@@ -48,13 +48,6 @@ export function trim({room,solid,box,rod},ride){
    for(const z of [10,12.7]){
     const x=s*1.56
     contact(x,.562,z,2.18,2.46)
-    for(const t of [-1,1]){
-     const a=x+.358*t
-     pipe(nickel,.021,[[a,.8,z+.28],[a,1.15,z+.51],[a,1.38,z+.568],[a,1.99,z+.69]])
-     for(const y of [1.45,1.88])rod(rubber,a,y,z+.594+(y-1.45)*.24,.034,.03,Math.PI/2)
-    }
-    for(let i=0;i<5;i++)box(0xa09886,x,1.27+i*.118,z+.516+i*.029,.64,.013,.032,.006)
-    box(nickel,x,1.1,z+.524,.61,.044,.035)
    }
    // Wheeled service trolley with pressed trays and corner guards.
    const x=s*1.61,z=11.57
@@ -70,7 +63,25 @@ export function trim({room,solid,box,rod},ride){
     for(const b of [-1,1])box(nickel,x+b*.321,y+.049,z,.018,.068,.685)
    }
    kit(x, .816,z)
-   if(s===1)kit(x,1.46,z)
+   if(s===1){
+    // Rounded white carry case with metal edging as seen in KSC-69P-558.
+    contact(x,1.463,z,.72,.59)
+    box(linen,x,1.718,z,.408,.508,.256,.049)
+    box(nickel,x,1.718,z+.113,.402,.499,.047,.02)
+    box(linen,x,1.718,z+.13,.384,.481,.041,.019)
+    pipe(nickel,.012,[[x-.139,1.949,z],[x-.082,2.052,z],[x+.082,2.052,z],[x+.139,1.949,z]])
+    box(rubber,x,2.059,z,.162,.036,.034,.015)
+    for(const t of [-1,1]){
+     for(const y of [1.53,1.86]){
+      rod(nickel,x+t*.146,y,z+.16,.022,.024,Math.PI/2)
+      rod(rubber,x+t*.146,y,z+.175,.011,.009,Math.PI/2)
+     }
+     box(nickel,x+t*.21,1.693,z,.031,.084,.18,.007)
+    }
+    for(let i=0;i<5;i++)box(web,x,1.767-i*.018,z+.154,.15,.008,.009)
+    rod(nickel,x,1.563,z+.158,.057,.035,Math.PI/2)
+    rod(rubber,x,1.563,z+.181,.041,.016,Math.PI/2)
+   }
    else{
     // Empty display helmet with a clear bubble, rear padding and locking rim.
     for(const [dy,r,c] of [[0,.18,rubber],[.032,.192,nickel],[.064,.185,0x9d432e],[.083,.173,linen]])

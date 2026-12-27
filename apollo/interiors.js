@@ -1,10 +1,10 @@
 import {whiteRoom} from './white_room.js'
-import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+import {preparation} from './preparation.js'
 import * as T from 'three'
 
 // Original stage sets, with a deliberately compressed walkout.
 export function interior({room,box,rod,solid,sign},pad){
- const paint=0xece8dc,steel=0x80878a,seal=0x303638,seat=0xbab4a4
+ const paint=0xece8dc,steel=0x80878a,seal=0x303638
  const floor=pad?0:.55,end=pad?-3:7.8,mid=end+3.5
  const half=pad?1.47:3
  box(0x676c6c,0,floor-.06,mid,half*2,.12,7.1)
@@ -25,7 +25,7 @@ export function interior({room,box,rod,solid,sign},pad){
    if(!pad){
     box(0xd7d6ce,s*2.68,1.87,z,.55,2.5,.97,.02)
     box(seal,s*2.395,1.81,z+.33,.025,.21,.061)
-    for(let n=0;n<5;n++)box(steel,s*2.396,2.83+n*.035,z,.02,.012,.37)
+    box(steel,s*2.39,1.81,z+.33,.04,.046,.022)
    }else if(i>=4){
     rod(steel,s*1.34,1.5,z,.04,3)
     for(const y of [.86,2.45])box(paint,s*1.28,y,z,.22,.14,.99,.04)
@@ -34,20 +34,9 @@ export function interior({room,box,rod,solid,sign},pad){
   if(!pad){
    box(paint,s*2.16,2.05,end,1.69,3,.14)
    box(steel,s*1.29,2.04,end,.09,3,.23)
-   for(const z of [10,12.7]){
-    const x=s*1.56
-    box(seal,x,.68,z,.76,.22,.82,.05)
-    box(seat,x,1,z,.84,.31,.91,.108)
-    solid(new RoundedBoxGeometry(.82,1.13,.18,3,.072),seat,x,1.61,z+.49,-.24)
-    box(paint,x,1.97,z+.56,.69,.38,.22,.1)
-    for(const t of [-1,1]){
-     rod(steel,x+t*.44,1,z,.029,.68)
-     box(seat,x+t*.44,1.34,z,.15,.14,.86,.056)
-    }
-    box(seat,x,.94,z-.58,.75,.21,.39,.06)
-   }
   }
  }
+ if(!pad)preparation({room,box,rod,solid})
  for(const dz of [1.4,4.95]){
   const z=end+dz
   box(steel,0,floor+2.95,z,1.24,.09,1.84)
