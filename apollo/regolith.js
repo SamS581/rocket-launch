@@ -106,8 +106,14 @@ export function regolith(material,random,contacts,renderer,lunarFilm){
    vec2 grainUv=mat2(.441,.31,-.31,.441)*p+vec2(.2,.13);
    float closeFilm=texture2D(lunarFilm,grainUv).r-.502;
    float wideFilm=texture2D(lunarFilm,p*.162).r-.502;
-   float relief=closeFilm+.56*wideFilm;
-   diffuseColor.rgb*=clamp(1.+1.55*relief,.37,1.56);
+   // Break up the photographic repeat with a third, oblique scale.
+   // Its broad clumps modulate the strength of the finer particles.
+   vec2 drift=mat2(.081,-.058,.058,.081)*p;
+   float bank=texture2D(lunarFilm,drift+vec2(.31,.09)).r-.502;
+   float relief=closeFilm*(1.2+bank)+.84*wideFilm+.64*bank;
+   // Reduce the inherited warm tint of the source dust texture.
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.24,.68,.08))),.62);
+   diffuseColor.rgb*=clamp(1.+2.05*relief,.29,1.85);
    vec4 printData=texture2D(tracks,p*(84./2048.)+.5);
    float tread=printData.r;
    diffuseColor.rgb*=clamp(.55+1.9*streak,.6,1.65)*mix(1.,1.992*tread*printData.a,walked);
@@ -125,7 +131,11 @@ export function regolith(material,random,contacts,renderer,lunarFilm){
    float emission=max(.0,dot(normal,eye));
    float opposition=pow(max(0.,dot(sun,eye)),9.);
    float response=mix(.95,1.14/(.34+incidence+emission),.51);
-   outgoingLight*=clamp(response,.75,1.8)*(1.16+.55*opposition);
+   // Keep the directional response on sunlit dust. Simulate weak
+   // reflected light on obscured slopes without washing out contacts.
+   float facing=clamp(dot(normal,mat3(viewMatrix)*vec3(0.,1.,0.)),0.,1.);
+   vec3 bounce=diffuseColor.rgb*vec3(.045,.049,.054)*(1.45-.55*facing);
+   outgoingLight=outgoingLight*clamp(response,.75,1.68)*(1.27+.48*opposition)+bounce;
    #include <opaque_fragment>
   `)
  }

@@ -39,13 +39,13 @@ function resize(){
 onresize=resize;resize()
 let seed=19690720
 const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
-const light=new T.DirectionalLight(0xfffaf2,5.35)
+const light=new T.DirectionalLight(0xfffcf8,5.85)
 light.position.set(-32,7.8,3.6);light.target.position.set(-1,0,0)
 light.castShadow=true;light.shadow.mapSize.setScalar(2048)
 Object.assign(light.shadow.camera,{left:-14,right:14,bottom:-9,top:9,near:1,far:62})
 light.shadow.camera.updateProjectionMatrix()
 light.shadow.normalBias=.004;light.shadow.bias=-.00013
-scene.add(light,light.target,new T.HemisphereLight(0x9395a1,0xfff8ef,.395))
+scene.add(light,light.target,new T.HemisphereLight(0xb3bdcc,0xfff8ef,.67))
 const load=new T.TextureLoader()
 const asset=name=>window.assets?.[name]||'assets/'+name
 function map(name,srgb){
@@ -114,10 +114,10 @@ for(let i=0;i<position.count;i++){
  const h=height(x,z),fine=(rand()-.5)*.017
  position.setXYZ(i,x,h+fine,z);uv.setXY(i,x*.48,z*.48)
  const gray=.70+.28*reliefAt(.46*x,.46*z)+.18*rand()+.18*reliefAt(2.1*x,2.1*z)
- colors.push(.94*gray,gray,gray*1.09)
+ colors.push(.92*gray,gray,gray*1.115)
 }
 ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));ground.computeVertexNormals()
-const soil=new T.MeshStandardMaterial({map:map('dust.jpg',true),normalMap:map('grain.jpg'),normalScale:new T.Vector2(.93,.93),roughness:1,vertexColors:true})
+const soil=new T.MeshStandardMaterial({map:map('dust.jpg',true),normalMap:map('grain.jpg'),normalScale:new T.Vector2(1.12,1.12),roughness:1,vertexColors:true})
 // Share positions and normals across tiles. Each tile now has a local bound,
 // so behind-camera terrain can be skipped without changing surface resolution.
 const cells=ground.parameters.widthSegments
