@@ -15,10 +15,27 @@ export function regolith(material,random,contacts,renderer,lunarFilm){
   falloff.addColorStop(1,'rgba(0,0,0,0)')
   ctx.fillStyle=falloff;ctx.fillRect(x-2.4*r,z-2.4*r,r*4.8,r*4.8)
  }
- const map=new T.CanvasTexture(sheet)
- const region=document.createElement('canvas')
- region.width=region.height=48
- const crop=region.getContext('2d'),stampMap=new T.CanvasTexture(region)
+ // Pack the signed one-texel differences alongside the tread. Linear
+ // interpolation commutes with subtraction, so one fetch serves all three.
+ function packed(size){
+  const t=new T.DataTexture(new Uint8Array(size*size*4),size,size)
+  t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter
+  t.generateMipmaps=true
+  return t
+ }
+ const map=packed(2048),stampMap=packed(48)
+ function update(texture,left,top){
+  const {width:n,data:dst}=texture.image
+  const src=ctx.getImageData(left-1,top-1,n+2,n+2).data,stride=(n+2)*4
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+   const i=(y+1)*stride+(x+1)*4,j=((n-1-y)*n+x)*4
+   dst[j]=src[i]
+   dst[j+1]=(256+src[i+4]-src[i-4])>>1
+   dst[j+2]=(256+src[i-stride]-src[i+stride])>>1
+   dst[j+3]=255
+  }
+  texture.needsUpdate=true
+ }
  function stamp(x,z,a,dynamic=false){
   ctx.save();ctx.translate(x,z);ctx.rotate(-a)
   ctx.fillStyle='rgba(44,44,44,.34)'
@@ -41,7 +58,7 @@ export function regolith(material,random,contacts,renderer,lunarFilm){
   if(dynamic){
    // Upload only the disturbed area. Source canvas is top-down, GPU UVs bottom-up.
    const left=Math.round(1024+84*x)-24,top=Math.round(1024-84*z)-24
-   crop.drawImage(sheet,left,top,48,48,0,0,48,48)
+   update(stampMap,left,top)
    renderer.copyTextureToTexture(stampMap,map,null,new T.Vector2(left,2048-top-48))
   }
  }
@@ -72,6 +89,7 @@ export function regolith(material,random,contacts,renderer,lunarFilm){
   }
  }
  for(const step of steps)stamp(...step)
+ update(map,0,0)
  const visible={value:1}
  material.onBeforeCompile=s=>{
   s.uniforms.lunarFilm={value:lunarFilm}
@@ -89,14 +107,12 @@ export function regolith(material,random,contacts,renderer,lunarFilm){
    float wideFilm=texture2D(lunarFilm,p*.162).r-.502;
    float relief=closeFilm+.56*wideFilm;
    diffuseColor.rgb*=clamp(1.+1.55*relief,.37,1.56);
-   float tread=texture2D(tracks,p*(84./2048.)+.5).r;
+   vec3 printData=texture2D(tracks,p*(84./2048.)+.5).rgb;
+   float tread=printData.r;
    diffuseColor.rgb*=clamp(.55+1.9*streak,.6,1.65)*mix(1.,1.992*tread,walked);
   `).replace('#include <normal_fragment_maps>',`
     #include <normal_fragment_maps>
-    vec2 st=p*(84./2048.)+.5;
-    vec2 off=vec2(1./2048.,0.);
-    vec2 slope=vec2(texture2D(tracks,st+off.xy).r-texture2D(tracks,st-off.xy).r,
-                    texture2D(tracks,st+off.yx).r-texture2D(tracks,st-off.yx).r);
+    vec2 slope=(printData.gb-vec2(128./255.))*2.;
     vec2 grains=vec2(dFdx(closeFilm),dFdy(closeFilm));
     normal=normalize(normal-mat3(viewMatrix)*vec3(slope.x,0.,slope.y)*.43*walked-vec3(grains*.49,0.));
   `).replace('#include <opaque_fragment>',`

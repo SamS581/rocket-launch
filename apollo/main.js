@@ -44,9 +44,25 @@ scene.add(light,light.target,new T.HemisphereLight(0x9395a1,0xfff8ef,.31))
 const load=new T.TextureLoader()
 const asset=name=>window.assets?.[name]||'assets/'+name
 function map(name,srgb){
- const texture=load.load(asset(name),()=>dirty=true)
+ const texture=load.load(asset(name),t=>{
+  dirty=true
+  if(!software||!srgb)return
+  // Convert once so repeated terrain samples filter in linear space.
+  const c=document.createElement('canvas')
+  c.width=t.image.width;c.height=t.image.height
+  const ctx=c.getContext('2d')
+  ctx.drawImage(t.image,0,0)
+  const pixels=ctx.getImageData(0,0,c.width,c.height)
+  const table=Uint8Array.from({length:256},(_,i)=>Math.round(255*T.ColorManagement.toWorkingColorSpace(new T.Color(i/255,0,0),T.SRGBColorSpace).r))
+  const d=pixels.data
+  for(let i=0;i<d.length;i+=4){
+   d[i]=table[d[i]];d[i+1]=table[d[i+1]];d[i+2]=table[d[i+2]]
+  }
+  ctx.putImageData(pixels,0,0)
+  t.image=c;t.needsUpdate=true
+ })
  texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.anisotropy=software?1:4
- if(srgb)texture.colorSpace=T.SRGBColorSpace
+ if(srgb&&!software)texture.colorSpace=T.SRGBColorSpace
  return texture
 }
 function mesh(geo,material,parent=scene){
@@ -104,7 +120,8 @@ for(let row=0;row<cells;row+=tile)for(let col=0;col<cells;col+=tile){
 }
 const buckets=new Map()
 function add(geometry,material,x,y,z,rx=0,ry=0,rz=0){
- if(geometry.index)geometry=geometry.toNonIndexed()
+ // Preserve shared vertices on articulated surfaces through material batching.
+ if(!geometry.index)geometry.setIndex(Array.from({length:geometry.attributes.position.count},(_,i)=>i))
  geometry.rotateX(rx);geometry.rotateY(ry);geometry.rotateZ(rz);geometry.translate(x,y,z)
  if(!buckets.has(material))buckets.set(material,[])
  buckets.get(material).push(geometry)
