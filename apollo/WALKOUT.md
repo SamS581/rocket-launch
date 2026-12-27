@@ -1,5 +1,7 @@
 # Walkout and boarding study
 
+[Updated White Room walking and boarding comparisons](WHITE_ROOM.md)
+
 [Updated preparation bay, transfer van and portable movement comparisons](TRANSFER.md)
 
 | Preparation area | At the exit |

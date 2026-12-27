@@ -170,10 +170,10 @@ export function departure(pad=false,ride=false){
  room.add(new T.HemisphereLight(0xd6e7ff,0xb09884,1.04))
  const key=new T.SpotLight(0xffefd8,136,20,1.06,.48)
  key.position.set(...(pad?[0,2.7,1]:[-2.4,4.17,3.27]));key.target.position.set(.78,.69,.64)
- if(pad){key.target.position.set(0,1,-3);key.intensity=24}
+ if(pad){key.target.position.set(0,1,-3);key.intensity=12}
  key.castShadow=true;key.shadow.mapSize.setScalar(!pad&&!ride?2048:1024);key.shadow.normalBias=.012
  room.add(key,key.target)
- const fill=new T.PointLight(0xffeedc,2.5,5)
+ const fill=new T.PointLight(0xffeedc,pad?1.3:2.5,5)
  fill.position.set(0,2.32,-1.45);room.add(fill)
  if(ride){
   room.userData.move=shore(room)

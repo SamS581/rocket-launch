@@ -1,3 +1,4 @@
+import {whiteRoom} from './white_room.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import * as T from 'three'
 
@@ -25,7 +26,7 @@ export function interior({room,box,rod,solid,sign},pad){
     box(0xd7d6ce,s*2.68,1.87,z,.55,2.5,.97,.02)
     box(seal,s*2.395,1.81,z+.33,.025,.21,.061)
     for(let n=0;n<5;n++)box(steel,s*2.396,2.83+n*.035,z,.02,.012,.37)
-   }else{
+   }else if(i>=4){
     rod(steel,s*1.34,1.5,z,.04,3)
     for(const y of [.86,2.45])box(paint,s*1.28,y,z,.22,.14,.99,.04)
    }
@@ -54,7 +55,7 @@ export function interior({room,box,rod,solid,sign},pad){
    const tube=new T.Mesh(new T.BoxGeometry(.135,.035,1.72),new T.MeshBasicMaterial({color:0xfff9df}))
    tube.position.set(.222*i,floor+2.89,z);room.add(tube)
   }
-  const bulb=new T.PointLight(pad?0xffcd99:0xfff8e6,9,5)
+  const bulb=new T.PointLight(pad?0xffe3c0:0xfff8e6,pad?5.4:9,5)
   bulb.position.set(0,floor+2.71,z);room.add(bulb)
  }
  if(!pad){
@@ -63,16 +64,5 @@ export function interior({room,box,rod,solid,sign},pad){
   box(seal,0,.46,7.41,2.64,.17,.75)
   return
  }
- box(paint,0,1.5,end,3,3,.16)
- for(const s of [-1,1]){
-  rod(paint,1.09*s,1.57,end+.37,.137,3)
-  for(let i=0;i<18;i++)rod(steel,1.09*s,.33+i*.133,end+.37,.14,.008)
-  for(let i=0;i<3;i++)rod(paint,s*(.85+i*.14),2.74,mid,.06,6.9,Math.PI/2)
- }
- for(const [radius,c,d] of [[1.03,steel,.11],[.96,paint,.15],[.89,seal,.17],[.83,steel,.19],[.79,0x11161d,.2]]){
-  solid(new T.CylinderGeometry(radius,radius,.04,64),c,0,1.46,end+d,Math.PI/2)
- }
- for(let i=0;i<32;i++)rod(steel,.926*Math.sin(i*.19635),1.46+.926*Math.cos(i*.19635),end+.19,.021,.039,Math.PI/2)
- box(steel,0,.27,end+.58,1.43,.54,.83,.04)
- box(seal,0,.54,end+.58,1.36,.025,.76)
+ whiteRoom({room,box,rod,solid})
 }
