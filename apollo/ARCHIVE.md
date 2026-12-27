@@ -48,6 +48,9 @@ Image courtesy of the Earth Science and Remote Sensing Unit, NASA Johnson Space 
 * [AS11-40-5878](https://eol.jsc.nasa.gov/DatabaseImages/ISD/highres/AS11/AS11-40-5878.JPG) · Boot impression
 * [AS11-40-5903](https://eol.jsc.nasa.gov/DatabaseImages/ISD/highres/AS11/AS11-40-5903.JPG) · Surface suit
 
+* [AS11-40-5952](https://eol.jsc.nasa.gov/DatabaseImages/ISD/highres/AS11/AS11-40-5952.JPG) · Lunar laser ranging reflector
+* [AS11-40-5953](https://eol.jsc.nasa.gov/DatabaseImages/ISD/highres/AS11/AS11-40-5953.JPG) · Passive seismic experiment
+
 The real-time soil material samples a region to the left of the print in AS11-40-5878. This is a derivative rendering with contrast extraction, overlapped edges, repetition at two artistic scales and simulated lighting. The print itself is excluded. No dimensional calibration or terrain survey is implied.
 
 ## Seated departure
@@ -59,3 +62,5 @@ The moving window scene is original cinematic scenery inside the Smithsonian sca
 The stationary helmeted exhibit figure uses original geometry with raised seams, folds and decorative fittings. Compare the gathered waist, sleeve creases and dusty lower legs in the NASA AS11-40-5903 film inspection above. The figure has no likeness or working equipment. The chest and pack remain simplified.
 
 [Orbital context M175124932R](https://www.lroc.asu.edu/data/support/featured_sites/Apollo/11/M175124932R.jpg) courtesy NASA/GSFC/Intuitive Machines, consulted under the [LROC educational terms](https://www.lroc.asu.edu/about/terms). No LROC pixels are included. Dark disturbance around the lander informed the overlapping, widening scuffs. Individual impressions draw on NASA AS11-40-5878. The footpaths are artist placements, not an archaeological map or a measured traverse.
+
+The seismic display uses a grayscale derivative of the copper blanket in AS11-40-5953. The viewer extracts contrast from the 490 × 355 pixel region beginning at (1720, 2640), mirrors that detail on the original sculpted prop and lights it in the scene. Both 5952 and 5953 remain unchanged for full-frame inspection. Credit for both images goes to the Earth Science and Remote Sensing Unit, NASA Johnson Space Center. No separate third-party credit was identified. See the [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) for educational simulations.

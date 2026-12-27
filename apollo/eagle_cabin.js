@@ -76,6 +76,26 @@ export function eagleCabin(){
    cap(seal,x,.961,.121,.019,.026)
    cap(i===2?0x9c3d2d:metal,x,.96,.14,.009,.023)
   }
+  // The projecting lamp and fabric edges are visual cues from AS11-36-5390.
+  const lamp=s*.842
+  box(slate,lamp,1.956,.058,.179,.127,.087,.016)
+  cord(metal,.018,[[lamp,1.97,.069],[lamp,1.923,.147],[lamp,1.88,.165]])
+  add(new T.CylinderGeometry(.035,.072,.145,28),metal,lamp,1.85,.166,.28,0,-s*.34)
+  add(new T.CylinderGeometry(.064,.066,.012,28),canvas,lamp-.027*s,1.782,.148,.28,0,-s*.34)
+  // Worn fabric below the sloping window sill.
+  const liner=new RoundedBoxGeometry(.294,.148,.084,5,.028),w=liner.attributes.position
+  for(let j=0;j<w.count;j++){
+   const x=w.getX(j),y=w.getY(j)
+   w.setZ(j,w.getZ(j)+.006*Math.sin(x*62+2*Math.sin(y*28))+.004*Math.sin(81*y+29*x))
+  }
+  liner.computeVertexNormals()
+  add(liner,canvas,.867*s,1.166,.05)
+  box(0x887f68,.867*s,1.195,.101,.289,.032,.012,.005)
+  for(const x of [.753,.966]){
+   box(metal,x*s,1.196,.111,.044,.043,.009,.003)
+   box(seal,x*s,1.196,.118,.031,.024,.006)
+  }
+  for(let j=0;j<6;j++)box(slate,(.807+.023*j)*s,1.134,.102,.007,.051,.007)
   // Gathered stowage with webbing disappearing over the upper edge.
   const bag=new RoundedBoxGeometry(.65,.23,.45,7,.065),v=bag.attributes.position
   for(let i=0;i<v.count;i++){
@@ -143,7 +163,7 @@ export function eagleCabin(){
   set.add(new T.Mesh(g,m))
  }
  const sky=new T.HemisphereLight(0xb5cdde,0x655e52,.72)
- const bounce=new T.PointLight(0xffe3b7,.66,2.8)
+ const bounce=new T.PointLight(0xffe3b7,.47,2.8)
  bounce.position.set(-.82,1.88,.58)
  const wash=new T.PointLight(0xe7f5ff,.58,2.8)
  wash.position.set(-.47,1.31,.28)
@@ -152,7 +172,7 @@ export function eagleCabin(){
   // Both sets use one projection. Only the cabin origin changes.
   cam.position.set(-.575+lean+.059*Math.sin(6*u),1.563-.039*u,.84-.32*T.MathUtils.smoothstep(u,.1,.84))
   cam.rotation.set(-.16+pitch-.096*Math.sin(u*Math.PI),yaw-.205*(1-T.MathUtils.smoothstep(u,.05,.35)),0,'YXZ')
-  wash.intensity=.49+.41*u
+  wash.intensity=.43+.38*u
   renderer.autoClear=false
   renderer.clearDepth()
   renderer.render(set,cam)

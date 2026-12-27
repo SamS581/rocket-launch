@@ -1,3 +1,4 @@
+import {field,sites} from './field.js'
 import {eagleCabin} from './eagle_cabin.js'
 import {passenger} from './passenger.js'
 import {grains} from './grains.js'
@@ -36,12 +37,12 @@ onresize=resize;resize()
 let seed=19690720
 const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
 const light=new T.DirectionalLight(0xfffaf2,5.35)
-light.position.set(-32,9.2,3.6);light.target.position.set(-1,0,0)
+light.position.set(-32,7.8,3.6);light.target.position.set(-1,0,0)
 light.castShadow=true;light.shadow.mapSize.setScalar(2048)
 Object.assign(light.shadow.camera,{left:-14,right:14,bottom:-9,top:9,near:1,far:62})
 light.shadow.camera.updateProjectionMatrix()
 light.shadow.normalBias=.004;light.shadow.bias=-.00013
-scene.add(light,light.target,new T.HemisphereLight(0x9395a1,0xfff8ef,.31))
+scene.add(light,light.target,new T.HemisphereLight(0x9395a1,0xfff8ef,.395))
 const load=new T.TextureLoader()
 const asset=name=>window.assets?.[name]||'assets/'+name
 function map(name,srgb){
@@ -371,6 +372,8 @@ for(let i=0;i<fp.count;i++){
 flag.computeVertexNormals()
 const flagMap=new T.CanvasTexture(banner);flagMap.colorSpace=T.SRGBColorSpace
 mesh(flag,new T.MeshStandardMaterial({map:flagMap,side:T.DoubleSide,roughness:1}))
+field({scene,add,box,cylinder,batch,mat,height,photo:window.assets?.['AS11-40-5953']||'archive/AS11-40-5953.jpg',
+ ready(){dirty=true;document.body.dataset.blanket='ready'}})
 const eagle=new T.Group();scene.add(eagle)
 for(const obj of scene.children)if(!landscape.has(obj))obj.userData.exhibit=true
 new GLTFLoader().load(asset('eagle.glb'),gltf=>{
@@ -395,14 +398,16 @@ const stops=[
  [-1.8,10.35,.44,.136,'Eagle at rest','Walk the tracks'],
  [-2.16,4.17,-.17,-.59,'Tracks in the dust','Look back'],
  [5.3,-2.25,2.04,-.08,'Across Tranquility Base','See suit'],
- [-.11,1.74,-.85,-.14,'Surface suit study','Flag view']
+ [-.11,1.74,-.85,-.14,'Surface suit study','See reflector'],
+ [-2.37,8.64,.43,-.643,'Lunar reflector','See seismic experiment'],
+ [-5.78,8.48,.094,-.363,'Passive seismic experiment','Flag view']
 ]
 let view=0,x,z,yaw,pitch,drag,hold=false,last=0
 function visit(i){
  pose.last=0;poseTime=0;previousPose=-1;dirty=true;view=i;[x,z,yaw,pitch]=stops[i]
- const frame=[5875,5875,5878,5875,5903][i]
+ const frame=[5875,5875,5878,5875,5903,5952,5953][i]
  $('surfaceFilm').dataset.frame='AS11-40-'+frame
- $('surfaceFilm').textContent=frame===5878?'Inspect bootprint':frame===5903?'Inspect suit photograph':'Inspect flag photograph'
+ $('surfaceFilm').textContent=frame>=5952?'Inspect equipment photograph':frame===5878?'Inspect bootprint':frame===5903?'Inspect suit photograph':'Inspect flag photograph'
  $('title').textContent=stops[i][4];$('next').textContent=stops[i][5]+' →'
 }
 visit(0)
@@ -657,7 +662,7 @@ function loop(time){
   z=T.MathUtils.clamp(Z,-3.94,14.24)
   const bound=z<1.46?.47:z>8?.81:1.06
   x=T.MathUtils.clamp(X,-bound,bound)
- }else if(Math.hypot(X,Z)<21&&Math.hypot(X+7.72,Z+2.65)>4.5&&Math.hypot(X-1.27,Z-.54)>.59&&Math.hypot(X-fx,Z)>.38){x=X;z=Z}
+ }else if(Math.hypot(X,Z)<21&&sites.every(([a,b,r])=>Math.hypot(X-a,Z-b)>r)&&Math.hypot(X+7.72,Z+2.65)>4.5&&Math.hypot(X-1.27,Z-.54)>.59&&Math.hypot(X-fx,Z)>.38){x=X;z=Z}
  if(mode==="surface"&&!reflected&&eagle.children.length)captureVisor()
  audio.step(x,z)
  if(mode==="surface")prints.step(x,z,yaw)

@@ -1,5 +1,7 @@
 """Enter the cinematic chapter via Back from the existing Moon shortcut."""
 from controls import choose
+from pathlib import Path
+import base64
 from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--enable-unsafe-swiftshader'])
@@ -13,8 +15,24 @@ with sync_playwright() as pw:
  def phase(t,name):
   p.wait_for_function('v=>Number(document.querySelector("canvas").dataset.windowTime)>v',arg=t,timeout=45000)
   print(name,p.locator('canvas').get_attribute('data-window-time'),errors,flush=True)
-  p.screenshot(path='evidence/'+name+'.jpg',quality=94)
+  if name=='windowLow':
+   # Capture the live WebGL frame before the browser advances to the still.
+   p.wait_for_function("!!window.lowFrame")
+   Path('evidence/windowLow.jpg').write_bytes(base64.b64decode(p.evaluate('window.lowFrame').split(',')[1]))
+  else:
+   p.screenshot(path='evidence/'+name+'.jpg',quality=94)
+   assert p.locator('#album').is_hidden()
   assert not errors,errors
+ p.evaluate("""()=>{
+  const c=document.querySelector('canvas')
+  const observer=new MutationObserver(()=>{
+   if(Number(c.dataset.windowTime)>.8){
+    window.lowFrame=c.toDataURL('image/jpeg',.94)
+    observer.disconnect()
+   }
+  })
+  observer.observe(c,{attributes:true,attributeFilter:['data-window-time']})
+ }""")
  phase(.19,'windowWide')
  p.keyboard.press('Escape')
  t=p.locator('canvas').get_attribute('data-window-time')
