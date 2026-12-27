@@ -2,7 +2,7 @@ import * as T from 'three'
 
 // Match the projected circular inset to the live scan as its rim leaves the screen.
 // This is a cinematic cut between two independent sets.
-export function boarding(renderer,cam,room,museum,inset,lens){
+export function boarding(renderer,cam,room,museum,inset,lens,passenger){
  let entry,span,begin,turn,tilt,matched,cut
  function start(time,from){
   entry=from?cam.position.clone():new T.Vector3(0,1.59,-1.64)
@@ -29,6 +29,13 @@ export function boarding(renderer,cam,room,museum,inset,lens){
    return 'approach'
   }
   if(cut===null)cut=time
+  const seconds=(time-cut-5700)/1000
+  if(seconds>=0){
+   passenger.frame(seconds,cam,yaw,pitch)
+   renderer.render(museum,cam)
+   renderer.domElement.dataset.passenger=seconds.toFixed(3)
+   return seconds>=20?'done':'seated'
+  }
   const u=smooth(time-cut,0,5300)
   const fov=360/Math.PI*Math.atan(Math.tan(lens.fov*Math.PI/360)*Math.tan(31*Math.PI/180)*endDistance/radius)
   cam.fov=T.MathUtils.lerp(fov,83,u)
@@ -36,7 +43,7 @@ export function boarding(renderer,cam,room,museum,inset,lens){
   cam.position.copy(lens.position).addScaledVector(new T.Vector3(-.11,.04,.15),u)
   cam.rotation.set(lens.rotation.x+u*(pitch+.08),lens.rotation.y+u*(yaw+.44),0,'YXZ')
   renderer.render(museum,cam)
-  return time-cut>8200?'done':'inside'
+  return 'inside'
  }
  return {start,frame}
 }

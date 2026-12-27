@@ -28,3 +28,5 @@ Choose **Inspect film** on Once around Earth, Inside Columbia, A world in one fr
 [Orbital weather](apollo/evidence/AS11-36-5298-zoom.jpg) · [Earth](apollo/evidence/AS11-36-5355-zoom.jpg) · [Lunar far side](apollo/evidence/AS11-36-5405-zoom.jpg) · [NASA credits](apollo/ARCHIVE.md)
 
 [Surface film and ground comparison](apollo/SURFACE.md#photographic-detail-in-the-walk) · [Original sound and playback checks](apollo/IMMERSION.md#sound)
+
+[Seated departure renders, historical sources and playback checks](apollo/PASSENGER.md)

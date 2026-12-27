@@ -1,3 +1,4 @@
+import {passenger} from './passenger.js'
 import {grains} from './grains.js'
 import {ambience} from "./ambience.js"
 import {film} from "./film.js"
@@ -415,7 +416,8 @@ const cabinLens=new T.PerspectiveCamera(89,1,.025,20)
 const inset=new T.Mesh(new T.CircleGeometry(.785,80),new T.MeshBasicMaterial({map:cabinImage.texture,fog:false}))
 inset.position.set(0,1.46,-2.773)
 padRoom.add(inset)
-const board=boarding(renderer,cam,padRoom,museum,inset,cabinLens)
+const flightScene=passenger(museum,key=>window.assets?.[key]||'archive/'+key+'.jpg',audio)
+const board=boarding(renderer,cam,padRoom,museum,inset,cabinLens,flightScene)
 let section=0
 function seat(index){
  section=index
@@ -450,7 +452,8 @@ function openChapter(i){
  const [id,day,title,description,credit]=journey[i]
  setFilm(id)
  const previous=mode
- audio.chapter(id);mode=id;dirty=true;hold=false;keys.clear()
+ flightScene.reset();delete canvas.dataset.passenger
+ audio.chapter(id==='launch'?'cabin':id);mode=id;dirty=true;hold=false;keys.clear()
  renderer.shadowMap.needsUpdate=true
  $('compare').hidden=true
  const isMoon=id==='surface',isVan=id==='van',scan=id==='museum',fly=id==='descent',archive=id!=="board"&&id!=="lift"&&id!=="road"&&id!=="room"&&!isMoon&&!isVan&&!fly&&!scan
@@ -464,6 +467,7 @@ function openChapter(i){
  $('compare').querySelector('h1').textContent=isVan?'S69-39956 · NASA':'AS11-40-5875 · NASA / Neil Armstrong'
  $('reset').hidden=!isMoon&&!isVan&&!scan
  $('jump').hidden=isMoon
+ $("restart").hidden=i===0||i===journey.length-1
  $('back').hidden=i===0
  $('next').hidden=!isMoon&&!scan
  $('forward').textContent=i===journey.length-1?'Start again':i===moon-1?'Explore in 3D →':i===moon?'Reunion →':'Continue →'
@@ -496,6 +500,7 @@ function openChapter(i){
  for(const obj of scene.children)if(obj.userData.exhibit)obj.visible=!fly
 }
 $('jump').onclick=()=>openChapter(moon)
+$("restart").onclick=()=>openChapter(0)
 $('forward').onclick=()=>openChapter((chapter+1)%journey.length)
 $('back').onclick=()=>openChapter(Math.max(0,chapter-1))
 $('reset').onclick=()=>openChapter(chapter)
@@ -521,6 +526,7 @@ function loop(time){
    return
   }
   const state=board.frame(time-started,yaw,pitch)
+  if(state==='seated'&&canvas.dataset.board!=='seated')cue('Liftoff · compressed reconstruction')
   canvas.dataset.board=state
   if(state==='done')openChapter(chapter+1)
   return

@@ -49,3 +49,7 @@ Image courtesy of the Earth Science and Remote Sensing Unit, NASA Johnson Space 
 * [AS11-40-5903](https://eol.jsc.nasa.gov/DatabaseImages/ISD/highres/AS11/AS11-40-5903.JPG) · Surface suit
 
 The real-time soil material samples a region to the left of the print in AS11-40-5878. This is a derivative rendering with contrast extraction, overlapped edges, repetition at two artistic scales and simulated lighting. The print itself is excluded. No dimensional calibration or terrain survey is implied.
+
+## Seated departure
+
+The moving window scene is original cinematic scenery inside the Smithsonian scan listed above. It incorporates a reframed, rotated portion of NASA AS11-36-5298 (0-12), an actual later Earth-orbit weather image. The scene compresses time and invents the alignment and view through the windows. The tower photographs immediately afterward show the launch from outside. [NASA's July 16 history](https://www.nasa.gov/history/50-years-ago-the-journey-to-the-moon-begins/) documents the 9:32 a.m. EDT departure and the orbital photography.

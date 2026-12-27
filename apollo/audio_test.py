@@ -1,6 +1,7 @@
 """Sample the final Web Audio mix in Chromium without changing its destination."""
 from playwright.sync_api import sync_playwright
 from controls import choose
+import sys
 from pathlib import Path
 import json
 with sync_playwright() as pw:
@@ -25,6 +26,14 @@ with sync_playwright() as pw:
   print(label,value,flush=True)
   readings[label]=value
   assert .0001<value<.35 if on else value<.00001
+ if '--seat' in sys.argv:
+  for _ in range(7):choose(p,'#forward')
+  for t,name in [(1,'cabin'),(6,'departure'),(15,'earth')]:
+   p.wait_for_function("n=>Number(document.querySelector('canvas').dataset.passenger)>n",arg=t,timeout=65000)
+   sample(name)
+  assert readings['departure']>readings['cabin'] and readings['departure']>readings['earth']
+  Path('evidence/passengerAudio.json').write_text(json.dumps(readings,indent=2)+'\n')
+  sys.exit(0)
  choose(p,'#forward');sample('hall')
  choose(p,'#forward');choose(p,'#forward');sample('road')
  p.keyboard.press('Escape');sample('pause',False)
