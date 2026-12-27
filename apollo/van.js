@@ -46,8 +46,13 @@ export function departure(pad=false,ride=false){
   box(ivory,3.54*s,2.24,4.91,.65,4.48,3.16)
   box(0xaba8a3,4.64*s,2.3,7.5,6.12,4.6,.51)
   box(0x898a85,1.35*s,.2,6.21,.17,.31,2.5)
-  for(let j=0;j<3;j++)rod(chrome,s*1.35,.62,5.1+1.11*j,.032,1.21)
-  for(const y of [.62,1.14])rod(chrome,s*1.35,y,6.24,.036,2.42,Math.PI/2)
+  for(let j=0;j<3;j++){
+   const z=5.1+1.11*j
+   rod(0xd5dad8,s*1.35,.72+j*.13,z,.032,1.19+.26*j)
+   rod(0x737a79,s*1.35,.37,z,.069,.092)
+   rod(0xa0a6a7,s*1.35,.421,z,.051,.021)
+  }
+  for(const y of [.86,1.57])rod(0xd5dad8,s*1.35,y,6.21,.036,2.43,Math.PI/2-.23)
  }
  box(ivory,0,4.59,4.8,15,.3,5.6)
  for(let i=0;i<5;i++){
@@ -154,7 +159,19 @@ export function departure(pad=false,ride=false){
      #include <color_fragment>
      float stones=aggregate(pavement*94.);
      float wear=aggregate(pavement*4.)*.09+aggregate(pavement*.81)*.16;
-     diffuseColor.rgb*=.63+wear+.33*stones+.08*mottling(floor(pavement*270.));
+     float grit=mottling(floor(pavement*270.));
+     float stains=aggregate(pavement*1.7)*aggregate(pavement*6.);
+     diffuseColor.rgb*=.58+wear+.42*stones+.15*grit-.21*stains;
+     float x=abs(pavement.x),z=pavement.y;
+     // The coach and stairs occlude ambient light even beyond the spotlight.
+     float under=length(max(vec2(x-1.12,z-.44),vec2(0.)));
+     float stair=length(max(vec2(x-.84,z-1.25),vec2(0.)));
+     diffuseColor.rgb*=.31+.69*smoothstep(0.,.93,under);
+     diffuseColor.rgb*=.38+.62*smoothstep(0.,.31,stair);
+     float joint=abs(z-3.32);
+     diffuseColor.rgb*=mix(.31,1.,smoothstep(.003,.016,joint));
+     diffuseColor.rgb*=.73+.27*smoothstep(0.,.17,abs(z-1.29));
+     diffuseColor.rgb*=.43+.57*smoothstep(0.,1.16,z+5.55);
     `)
    }
   }

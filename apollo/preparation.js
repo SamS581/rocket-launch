@@ -120,10 +120,17 @@ export function preparation({box,rod,solid,room}){
 // KSC-69P-558. Distances are shortened to keep the van in the same space.
 export function loadingBay({room,box,rod,solid}){
  const trim=0x75818a,post=0x596469
- box(0x879099,0,4.1,-8,35,11,.4)
+ box(0x536880,0,4.1,-8,35,11,.4)
  for(let j=-3;j<=3;j++){
   const x=j*4.52
-  box(0xadb0aa,x-2.26,4.1,-7.58,.38,9,.49)
+  box(0x8999a7,x-2.26,4.1,-7.58,.38,9,.49)
+  for(let i=-2;i<=2;i++){
+   const u=x+i*.819
+   box(0x374656,u,7.185,-7.784,.015,4.63,.041)
+   box(0x48535e,u,3.36,-7.675,.805,.13,.202)
+   box(0x111d2b,u,4.82,-7.631,.807,.081,.136)
+   if((i+j)%3)box(0x465869,u,4.54,-7.643,.768,.012,.037)
+  }
   box(0x52595b,x,2.68,-7.742,4.18,.016,.04)
   box(0x3a4248,x,4.22,-7.721,4.17,1.42,.07)
   box(0xaaa69d,x,3.495,-7.645,4.19,.111,.23)
@@ -136,23 +143,23 @@ export function loadingBay({room,box,rod,solid}){
  }
  box(0x42494b,0,1.11,-6.97,33,2.22,1.03)
  box(0x677070,0,2.221,-6.92,33,.077,1.13)
- const canvas=document.createElement('canvas')
- canvas.width=canvas.height=128
- const ctx=canvas.getContext('2d')
- ctx.lineWidth=5;ctx.strokeStyle='#a4a59f'
- for(let i=-128;i<=128;i+=128){
-  ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i+128,128)
-  ctx.moveTo(i+128,0);ctx.lineTo(i,128);ctx.stroke()
- }
- const map=new T.CanvasTexture(canvas)
- map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(214,32);map.colorSpace=T.SRGBColorSpace
- const mesh=new T.Mesh(new T.PlaneGeometry(30,2.59),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,opacity:.57}))
- mesh.position.set(0,1.315,-5.56);room.add(mesh)
+ // Recessed square screen and inclined sheet canopy after KSC-69P-558.
+ // Thin rails in the old transparent texture averaged away at walking distance.
  for(let j=-6;j<=6;j++){
   const x=j*2.33
   rod(post,x,1.303,-5.606,.042,2.62)
-  box(0x596366,x,2.782,-6.07,2.336,.047,1.194,.005,.39)
-  box(0x3d464a,x,2.812,-6.048,.029,.046,1.194,.004,.39)
+  box(0x131b23,x,1.31,-5.79,2.33,2.58,.053)
+  for(let i=-6;i<=6;i++)
+   box(0x68747a,x+i*2.33/13,1.31,-5.674,.018,2.54,.019)
+  for(let i=1;i<16;i++)
+   box(0x717c83,x,i*.161,-5.668,2.33,.019,.021)
+  for(let k=-1;k<=1;k++){
+   const u=x+k*.7766
+   solid(new T.BoxGeometry(.774,.057,1.44),0x788593,u,2.964,-6.102,.56)
+   solid(new T.BoxGeometry(.028,.087,1.44),0x424e55,u+.378,2.972,-6.102,.56)
+  }
+  box(0x939da1,x,2.58,-5.487,2.33,.096,.058)
+  box(0x26343c,x,2.504,-5.519,2.33,.064,.065)
  }
  for(const y of [.11,1.27,2.56])rod(trim,0,y,-5.59,.041,30,0,Math.PI/2)
  for(const s of [-1,1]){
@@ -161,10 +168,10 @@ export function loadingBay({room,box,rod,solid}){
   rod(0x52595b,s*3.36,.617,-4.47,.089,1.2)
   rod(0xbf943f,s*3.36,.914,-4.47,.093,.38)
  }
- rod(trim,-2.94,1.36,-1.33,.036,2.72)
- solid(new T.BoxGeometry(.61,.61,.047),0x777b77,-2.94,2.512,-1.33,0,.23,Math.PI/4)
- box(trim,-2.94,2.502,-1.251,.05,.718,.063)
- for(let i=0;i<10;i++)rod(0x353a3b,-2.94,2.211+.063*i,-1.212,.009,.016,Math.PI/2)
- const sky=new T.PointLight(0xbfdcff,8,10)
- sky.position.set(-3.71,4.46,-2.7);room.add(sky)
+ rod(trim,-3.18,1.36, .54,.036,2.72)
+ solid(new T.BoxGeometry(.61,.61,.047),0x93856f,-3.18,2.512, .54,0,.23,Math.PI/4)
+ box(trim,-3.18,2.502,.619,.05,.718,.063)
+ for(let i=0;i<10;i++)rod(0x353a3b,-3.18,2.211+.063*i,.658,.009,.016,Math.PI/2)
+ const sky=new T.PointLight(0xbfdcff,26,10)
+ sky.position.set(-4.57,3.76,-2.76);room.add(sky)
 }
