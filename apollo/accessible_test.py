@@ -6,7 +6,7 @@ with sync_playwright() as pw:
  p=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,reduced_motion='reduce')
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
- p.goto('http://localhost:8158/')
+ p.goto('http://localhost:8158/Apollo11.html')
  p.wait_for_selector('body[data-ready=yes]',timeout=60000)
  for _ in range(9):choose(p,'#forward')
  p.tap('#inspect')

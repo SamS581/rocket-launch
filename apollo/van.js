@@ -15,7 +15,8 @@ export function departure(pad=false,ride=false){
  room.background=new T.Color(0x11233a)
  const ivory=0xede4ce,chrome=0x89949c,glass=0x172637,walnut=0x503528,red=0x98342c,black=0x171c21
  function solid(g,c,x,y,z,rx=0,ry=0,rz=0){
-  if(g.index)g=g.toNonIndexed()
+  // Preserve shared vertices on curved upholstery and courtyard figures.
+  if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i))
   g.rotateX(rx);g.rotateY(ry);g.rotateZ(rz);g.translate(x,y,z)
   if(!parts.has(c))parts.set(c,[])
   parts.get(c).push(g)
@@ -136,7 +137,21 @@ export function departure(pad=false,ride=false){
  }
  // Stitched vinyl and brushed trim with object-space grain.
  const upholstery=new Set([0xb8ae96,0x76513c,walnut,0x534338,0xbab4a4,0xe6dfcc,0xe5dfcc,0xd7d6ce,0x999993,0x93938d])
- for(const [color,list] of parts){
+ // Keep high-density furniture in separate bounds so that Three can
+ // skip rows behind the visitor while retaining the complete silhouettes.
+ function groups(list){
+  if(pad||ride||list.reduce((n,g)=>n+g.index.count,0)<18000)return [list]
+  const tiles=new Map()
+  for(const g of list){
+   g.computeBoundingSphere()
+   const {x,z}=g.boundingSphere.center
+   const id=z<4?0:z<8?1:z<11.4?(x<0?2:3):(x<0?4:5)
+   if(!tiles.has(id))tiles.set(id,[])
+   tiles.get(id).push(g)
+  }
+  return tiles.values()
+ }
+ for(const [color,batch] of parts)for(const list of groups(batch)){
   const o=new T.Mesh(mergeGeometries(list),new T.MeshStandardMaterial({color,roughness:color===chrome?.35:.74,metalness:color===chrome?.37:0}))
   if(color===0xb8ae96||color===0x76513c){
    o.material.vertexColors=true

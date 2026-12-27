@@ -1,3 +1,4 @@
+import {morning} from './morning.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {cape} from './cape.js'
@@ -76,20 +77,12 @@ export function tower(scene){
  cape(bank,()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),slab)
  for(const [parent,colors] of batches)for(const [color,list] of colors){
   const obj=new T.Mesh(mergeGeometries(list),new T.MeshStandardMaterial({color,roughness:.61}))
+  if(parent===scene)obj.castShadow=obj.receiveShadow=true
   parent.add(obj)
  }
  scene.background=new T.Color(0xffc18f)
- scene.fog=new T.FogExp2(0xeebfa0,.0086)
- const sky=new T.Mesh(new T.SphereGeometry(310,32,20),new T.ShaderMaterial({
-  side:T.BackSide,depthWrite:false,
-  vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec3 v;void main(){
-   vec3 ray=normalize(v);float a=distance(ray,normalize(vec3(1.,.08,-.26)));
-   gl_FragColor=vec4(mix(vec3(.95,.49,.25),vec3(.06,.18,.37),smoothstep(-.09,.48,ray.y))+vec3(1.,.6,.28)*.025/(a*a+.004),1.);
-   #include <colorspace_fragment>
-  }`
- }))
- scene.add(sky)
+ scene.fog=new T.FogExp2(0xb4c8d6,.0074)
+ scene.add(morning())
  const floor=new T.Mesh(new T.PlaneGeometry(550,550),new T.ShaderMaterial({
   vertexShader:`varying vec3 p;void main(){
    p=(modelMatrix*vec4(position,1.)).xyz;
@@ -99,14 +92,21 @@ export function tower(scene){
    vec3 d=normalize(p-cameraPosition);
    float r=fract(sin(dot(floor(p.xz*vec2(6.,1.7)),vec2(12.9898,78.233)))*43758.5453);
    float sun=max(0.,d.x)*exp(-20.*abs(d.z+.25+.19*(r-.5)));
-   vec3 lake=mix(vec3(.025,.065,.093),vec3(.32,.22,.175),smoothstep(.5,.99,1.+d.y));
+   vec3 lake=mix(vec3(.015,.052,.077),vec3(.065,.15,.21),smoothstep(.5,.99,1.+d.y));
    lake=lake*(.83+.3*r)+vec3(1.,.61,.28)*sun*(.1+2.*pow(r,4.));
-   gl_FragColor=vec4(mix(vec3(.855,.521,.352),lake,exp(-.000074*dot(p-cameraPosition,p-cameraPosition))),1.);
+   gl_FragColor=vec4(mix(vec3(.53,.61,.67),lake,exp(-.000074*dot(p-cameraPosition,p-cameraPosition))),1.);
    #include <colorspace_fragment>
   }`
  }))
  floor.rotation.x=-Math.PI/2;floor.position.y=-30.28;scene.add(floor)
- const sun=new T.DirectionalLight(0xffce98,1.08);sun.position.set(8,3,-4);scene.add(sun)
+ const sun=new T.DirectionalLight(0xffdfae,2.25)
+ sun.position.set(13,2.47,3.62);sun.target.position.set(0,0,7)
+ sun.castShadow=true
+ Object.assign(sun.shadow.camera,{left:-6,right:6,bottom:-3,top:4,near:.1,far:25})
+ sun.shadow.camera.updateProjectionMatrix()
+ sun.shadow.normalBias=.009;sun.shadow.bias=-.00025
+ sun.shadow.mapSize.set(1024,1024)
+ scene.add(sun,sun.target)
  const smooth=T.MathUtils.smoothstep
  return u=>{
   car.position.y=-30*(1-smooth(u,.025,.70))
