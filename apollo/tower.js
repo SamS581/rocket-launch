@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {coast} from './coast.js'
+import {cape} from './cape.js'
 
 // Original compressed theatre set. The top landing shares the room's world space.
 export function tower(scene){
@@ -71,16 +71,15 @@ export function tower(scene){
  const lamp=new T.Mesh(new T.BoxGeometry(1.45,.044,.22),new T.MeshBasicMaterial({color:0xffefca}))
  lamp.position.set(0,2.81,12);car.add(lamp)
  const glow=new T.PointLight(0xffdeb6,4,3.5);glow.position.set(0,2.61,12);car.add(glow)
+ const bank=new T.Group();bank.position.set(0,-30,0);scene.add(bank)
+ let seed=1969
+ cape(bank,()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),slab)
  for(const [parent,colors] of batches)for(const [color,list] of colors){
   const obj=new T.Mesh(mergeGeometries(list),new T.MeshStandardMaterial({color,roughness:.61}))
   parent.add(obj)
  }
- const bank=new T.Group();bank.position.set(0,-30,0);scene.add(bank)
- let seed=1969
- const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
- coast(bank,rnd)
  scene.background=new T.Color(0xffc18f)
- scene.fog=new T.FogExp2(0xe2b899,.0085)
+ scene.fog=new T.FogExp2(0xeebfa0,.0086)
  const sky=new T.Mesh(new T.SphereGeometry(310,32,20),new T.ShaderMaterial({
   side:T.BackSide,depthWrite:false,
   vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -91,7 +90,21 @@ export function tower(scene){
   }`
  }))
  scene.add(sky)
- const floor=new T.Mesh(new T.PlaneGeometry(550,550),new T.MeshLambertMaterial({color:0x525744}))
+ const floor=new T.Mesh(new T.PlaneGeometry(550,550),new T.ShaderMaterial({
+  vertexShader:`varying vec3 p;void main(){
+   p=(modelMatrix*vec4(position,1.)).xyz;
+   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+  }`,
+  fragmentShader:`varying vec3 p;void main(){
+   vec3 d=normalize(p-cameraPosition);
+   float r=fract(sin(dot(floor(p.xz*vec2(6.,1.7)),vec2(12.9898,78.233)))*43758.5453);
+   float sun=max(0.,d.x)*exp(-20.*abs(d.z+.25+.19*(r-.5)));
+   vec3 lake=mix(vec3(.025,.065,.093),vec3(.32,.22,.175),smoothstep(.5,.99,1.+d.y));
+   lake=lake*(.83+.3*r)+vec3(1.,.61,.28)*sun*(.1+2.*pow(r,4.));
+   gl_FragColor=vec4(mix(vec3(.855,.521,.352),lake,exp(-.000074*dot(p-cameraPosition,p-cameraPosition))),1.);
+   #include <colorspace_fragment>
+  }`
+ }))
  floor.rotation.x=-Math.PI/2;floor.position.y=-30.28;scene.add(floor)
  const sun=new T.DirectionalLight(0xffce98,1.08);sun.position.set(8,3,-4);scene.add(sun)
  const smooth=T.MathUtils.smoothstep
