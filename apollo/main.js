@@ -13,7 +13,7 @@ import {tower} from './tower.js'
 import {regolith} from './regolith.js'
 import {departure} from './van.js'
 import {journey} from './journey.js'
-import {crinkles} from './foil.js'
+import {drape} from './foil.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -93,6 +93,8 @@ function reliefAt(x,z){
  return T.MathUtils.lerp(T.MathUtils.lerp(h(i,j),h(i+1,j),u),T.MathUtils.lerp(h(i,j+1),h(i+1,j+1),u),v)
 }
 const terrain=plain()
+// Contact marks under the four low spots of the static museum mesh.
+const groundMarks=[[-5.54,.56],[-10.86,-.38],[-9.98,-5.8],[-4.51,-4.82]]
 function height(x,z){
  const dist=Math.hypot(x,z)
  const fan=Math.min(1,dist*.057)
@@ -104,7 +106,12 @@ function height(x,z){
   const d=Math.hypot(x-u,z-v)/r*(1+.15*broken)
   h+=r*(.048*Math.exp(-((d-1)**2)*19)-.18*Math.max(0,1-d*d))
  }
- return h+terrain.relief(x,z,broken)-Math.max(0,dist-65)*.017
+ h+=terrain.relief(x,z,broken)-Math.max(0,dist-65)*.017
+ for(const [u,v] of groundMarks){
+  const d=(x-u)**2+(z-v)**2
+  if(d<1.44)return T.MathUtils.lerp(-.035+.009*broken,h,T.MathUtils.smoothstep(d,.34,1.44))
+ }
+ return h
 }
 const ground=new T.PlaneGeometry(2,2,256,256).rotateX(-Math.PI/2)
 const {position,uv}=ground.attributes,colors=[]
@@ -152,7 +159,7 @@ function batch(parent=scene){
 }
 const surfaceY=groundSampler(position,cells)
 const stone=[0x444349,0x666365,0x817d78,0x39383c].map(c=>mat(c))
-const grain=texture(11,false),contacts=[]
+const grain=texture(11,false),contacts=groundMarks.map(([x,z])=>[x,z,.51])
 for(const rock of stone){rock.bumpMap=grain;rock.bumpScale=.0009;rock.roughness=.97}
 for(let i=0;i<2150;i++){
  const d=1+rand()**1.75*34,a=rand()*Math.PI*2
@@ -354,7 +361,7 @@ cylinder(foil,fx,1.13,fz,.017,2.28)
 cylinder(foil,fx-.55,2.115,fz,.009,1.115,0,Math.PI/2+.162)
 batch()
 foldedFlag(mesh,fx,fz)
-field({scene,add,box,cylinder,batch,mat,height,photo:window.assets?.['AS11-40-5953']||'archive/AS11-40-5953.jpg',
+const foldMap=field({scene,add,box,cylinder,batch,mat,height,photo:window.assets?.['AS11-40-5953']||'archive/AS11-40-5953.jpg',
  ready(){dirty=true;document.body.dataset.blanket='ready'}})
 const eagle=new T.Group();scene.add(eagle)
 for(const obj of scene.children)if(!landscape.has(obj))obj.userData.exhibit=true
@@ -362,15 +369,11 @@ new GLTFLoader().load(asset('eagle.glb'),gltf=>{
  const model=gltf.scene,bounds=new T.Box3().setFromObject(model),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3())
  console.log('Display model bounds',size.toArray(),center.toArray())
  model.position.set(-center.x,-bounds.min.y,-center.z)
- const wrinkles=crinkles()
  model.traverse(obj=>{if(obj.isMesh){obj.castShadow=obj.receiveShadow=true;const m=obj.material
- m.metalness=.11
- if(m.color.r>m.color.b*2){
-  m.bumpMap=wrinkles;m.bumpScale=.008;m.roughness=.46;m.metalness=.22
-  m.color.setHex(0xcf9245)
- }}})
+ drape(m,foldMap)
+ }})
  eagle.add(model);eagle.scale.setScalar(6.8/size.y)
- eagle.position.set(-7.72,-.15,-2.65);eagle.rotation.y=.61;dirty=true
+ eagle.position.set(-7.72,-.065,-2.65);eagle.rotation.y=.61;dirty=true
  renderer.shadowMap.needsUpdate=true
 
  document.body.dataset.ready='yes'

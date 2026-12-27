@@ -79,6 +79,7 @@ export function field({scene,add,box,cylinder,batch,mat,height,photo,ready}){
   add(sheet,foil,.308*Math.sin(a),.285,.308*Math.cos(a),-.43,a,0)
  }
  finish(1,.21)
+ return foil.map
 }
 
 // Local contrast of the copper folds only. Retain the original NASA scan
