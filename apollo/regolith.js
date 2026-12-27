@@ -1,7 +1,9 @@
+import {powder} from './powder.js'
 import * as T from 'three'
 
 // Horizontal projection keeps impressions attached across changes in elevation.
 export function regolith(material,random,contacts,renderer,lunarFilm){
+ const dust=powder()
  const sheet=document.createElement('canvas')
  sheet.width=sheet.height=2048
  const ctx=sheet.getContext('2d')
@@ -15,36 +17,34 @@ export function regolith(material,random,contacts,renderer,lunarFilm){
   falloff.addColorStop(1,'rgba(0,0,0,0)')
   ctx.fillStyle=falloff;ctx.fillRect(x-2.4*r,z-2.4*r,r*4.8,r*4.8)
  }
- // Pack the signed one-texel differences alongside the tread. Linear
- // interpolation commutes with subtraction, so one fetch serves all three.
+ // Red stores contact tone, green and blue store slopes, alpha holds local shadow.
  function packed(size){
   const t=new T.DataTexture(new Uint8Array(size*size*4),size,size)
   t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter
   t.generateMipmaps=true
   return t
  }
- const map=packed(2048),stampMap=packed(48)
+ const map=packed(2048),stampMap=packed(64)
  function update(texture,left,top){
   const {width:n,data:dst}=texture.image
   const src=ctx.getImageData(left-1,top-1,n+2,n+2).data,stride=(n+2)*4
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
    const i=(y+1)*stride+(x+1)*4,j=((n-1-y)*n+x)*4
    dst[j]=src[i]
-   dst[j+1]=(256+src[i+4]-src[i-4])>>1
-   dst[j+2]=(256+src[i-stride]-src[i+stride])>>1
-   dst[j+3]=255
+   dust.pack(dst,j,x+left,y+top)
   }
   texture.needsUpdate=true
  }
  function stamp(x,z,a,dynamic=false){
+  dust.press(x,z,a)
   ctx.save();ctx.translate(x,z);ctx.rotate(-a)
   ctx.fillStyle='rgba(44,44,44,.34)'
   ctx.beginPath();ctx.ellipse(0,0,.119,.206,0,0,Math.PI*2);ctx.fill()
   ctx.beginPath();ctx.roundRect(-.078,-.16,.156,.32,.056)
-  ctx.fillStyle='#414141';ctx.fill()
+  ctx.fillStyle='#575757';ctx.fill()
   ctx.strokeStyle='#a9a9a9';ctx.lineWidth=.012;ctx.stroke();ctx.clip()
   for(let i=-4;i<=4;i++){
-   ctx.fillStyle='#929292';ctx.fillRect(-.07,i*.032,.14,.013)
+   ctx.fillStyle='#c6c6c6';ctx.fillRect(-.07,i*.032,.14,.013)
    ctx.fillStyle='#232323';ctx.fillRect(-.07,i*.032+.013,.14,.009)
   }
   ctx.restore()
@@ -57,9 +57,9 @@ export function regolith(material,random,contacts,renderer,lunarFilm){
   }
   if(dynamic){
    // Upload only the disturbed area. Source canvas is top-down, GPU UVs bottom-up.
-   const left=Math.round(1024+84*x)-24,top=Math.round(1024-84*z)-24
+   const left=Math.round(1024+84*x)-32,top=Math.round(1024-84*z)-32
    update(stampMap,left,top)
-   renderer.copyTextureToTexture(stampMap,map,null,new T.Vector2(left,2048-top-48))
+   renderer.copyTextureToTexture(stampMap,map,null,new T.Vector2(left,2048-top-64))
   }
  }
  // Hand-staged forks converge near the work area. Scuffs extend beyond
@@ -108,14 +108,14 @@ export function regolith(material,random,contacts,renderer,lunarFilm){
    float wideFilm=texture2D(lunarFilm,p*.162).r-.502;
    float relief=closeFilm+.56*wideFilm;
    diffuseColor.rgb*=clamp(1.+1.55*relief,.37,1.56);
-   vec3 printData=texture2D(tracks,p*(84./2048.)+.5).rgb;
+   vec4 printData=texture2D(tracks,p*(84./2048.)+.5);
    float tread=printData.r;
-   diffuseColor.rgb*=clamp(.55+1.9*streak,.6,1.65)*mix(1.,1.992*tread,walked);
+   diffuseColor.rgb*=clamp(.55+1.9*streak,.6,1.65)*mix(1.,1.992*tread*printData.a,walked);
   `).replace('#include <normal_fragment_maps>',`
     #include <normal_fragment_maps>
     vec2 slope=(printData.gb-vec2(128./255.))*2.;
     vec2 grains=vec2(dFdx(closeFilm),dFdy(closeFilm));
-    normal=normalize(normal-mat3(viewMatrix)*vec3(slope.x,0.,slope.y)*.43*walked-vec3(grains*.49,0.));
+    normal=normalize(normal-mat3(viewMatrix)*vec3(slope.x,0.,slope.y)*.86*walked-vec3(grains*.49,0.));
   `).replace('#include <opaque_fragment>',`
    // Stylized mixture of diffuse and single scattering on dusty ground.
    // Three supplies both light direction and surface normals in eye space.

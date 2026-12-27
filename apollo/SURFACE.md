@@ -4,7 +4,7 @@
 | --- | --- |
 | ![Clear patch](evidence/clean.jpg) | ![New print](evidence/walked.jpg) |
 
-NASA Johnson Space Center identifies [AS11-40-5878](https://images-api.nasa.gov/search?nasa_id=AS11-40-5878) as a bootprint photographed during the Apollo 11 surface visit. Compare [the NASA frame](https://images-assets.nasa.gov/image/as11-40-5878/as11-40-5878~small.jpg) with the images above. The transverse ridges and dark impression are visible in both. The photograph shows displaced soil and a much stronger lip shadow. Our original canvas drawing changes the soil color and apparent surface normals while following terrain slope. It does not displace grains. The full JSC scan is available in the surface menu at the tracks viewpoint. See [credits](ARCHIVE.md).
+NASA Johnson Space Center identifies [AS11-40-5878](https://images-api.nasa.gov/search?nasa_id=AS11-40-5878) as a bootprint photographed during the Apollo 11 surface visit. Compare [the NASA frame](https://images-assets.nasa.gov/image/as11-40-5878/as11-40-5878~small.jpg) with the images above. The transverse ridges and dark impression are visible in both. The photograph shows displaced soil and a much stronger lip shadow. The [revised material](POWDER.md) shades tread relief and local rim shadows while following terrain slope. It does not displace grains. The full JSC scan is available in the surface menu at the tracks viewpoint. See [credits](ARCHIVE.md).
 
 The scene keeps new tracks within about 12 metres of the flag along each axis until reload. Reset restores the camera. The existing trails and visitor's stride are invented. No tracks or exhibits are shown during the cinematic approach.
 
@@ -68,7 +68,7 @@ Run `python verify.py Apollo11.html#moon` in apollo to collect the comparison an
 
 ## Rendering cost
 
-The surface uses the same 256 × 256 grid divided into 64 independently culled tiles with shared attributes. Boot impressions update a 48 × 48 region of a 2,048 × 2,048 texture. The GPU still regenerates its mipmaps. Compared with [54048f5](https://github.com/SamS581/rocket-launch/commit/54048f5c9cc2a55452a5e66a756ab2b2b3f1a179), the saved flag JPEG had zero pixel difference and the new-track view had normalized mean absolute error 0.000063. The latter includes timing variation during real keyboard input.
+The surface uses the same 256 × 256 grid divided into 64 independently culled tiles with shared attributes. At this earlier checkpoint boot impressions updated a 48 × 48 region of a 2,048 × 2,048 texture. The GPU still regenerates its mipmaps. Compared with [54048f5](https://github.com/SamS581/rocket-launch/commit/54048f5c9cc2a55452a5e66a756ab2b2b3f1a179), the saved flag JPEG had zero pixel difference and the new-track view had normalized mean absolute error 0.000063. The latter includes timing variation during real keyboard input.
 
 To compare a render against the preceding build, from apollo run
 
