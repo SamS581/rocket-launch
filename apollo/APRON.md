@@ -13,7 +13,7 @@ At the top of the steps the earlier view lost most of the screened enclosure beh
 * NASA Kennedy Space Center [KSC-69P-558](https://images.nasa.gov/details/KSC-69P-558) · [Rehearsal photograph](https://images-assets.nasa.gov/image/KSC-69P-558/KSC-69P-558~medium.jpg). The screened strip, inclined canopy, rows of windows, wall divisions and painted pavement lines are visible here.
 * NASA [S69-39956](archive/0-4.jpg) · [July 16 walkout](https://www.nasa.gov/history/50-years-ago-the-journey-to-the-moon-begins/). The light rails, broad yellow stripe, back of the diamond sign and dark blue surroundings informed the color and contrast. See [credits](ARCHIVE.md) and [reference permissions](PREPARATION.md).
 
-The new scenery is original. The two photographs show different occasions and angles. The exhibit compresses the walk and estimates colors, spacing, sign position, paving texture and lighting. Ambient shadows under the parked van and steps are painted mathematically into the ground material. The grid can shimmer at a distance and the walkway omits the crowd visible in the photographs. The van interior is unchanged.
+The new scenery is original. The two photographs show different occasions and angles. The exhibit compresses the walk and estimates colors, spacing, sign position, paving texture and lighting. Ambient shadows under the parked van and steps are painted mathematically into the ground material. The grid can shimmer at a distance and the walkway in these captures omits the crowd visible in the photographs. See the [later stand-in study](WITNESSES.md). The van interior is unchanged.
 
 ## Playback check
 

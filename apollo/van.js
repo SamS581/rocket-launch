@@ -1,3 +1,4 @@
+import {witnesses} from './witnesses.js'
 import {coach} from './coach.js'
 import {loadingBay} from './preparation.js'
 import {trim,glazing} from './trim.js'
@@ -42,6 +43,7 @@ export function departure(pad=false,ride=false){
  box(0xe4aa36,0,.04,1.44,18,.012,.25)
  for(let j=-5;j<=5;j++)box(0x676665,j*1.8,.041,4.72,.012,.01,7)
  loadingBay({room,box,rod,solid})
+ witnesses(solid)
  for(const s of [-1,1]){
   box(ivory,3.54*s,2.24,4.91,.65,4.48,3.16)
   box(0xaba8a3,4.64*s,2.3,7.5,6.12,4.6,.51)
