@@ -1,3 +1,4 @@
+import {foldedFlag} from './banner.js'
 import {garment,shoulderPatch} from './garment.js'
 import {field,sites} from './field.js'
 import {eagleCabin} from './eagle_cabin.js'
@@ -340,33 +341,12 @@ function pose(dt){
  canvas.dataset.pose=u.toFixed(3)
 }
 
-// Static folded cloth held by the horizontal bar.
+// Static folded cloth follows the sloping upper edge in AS11-40-5875.
 const fx=-.51,fz=0
 cylinder(foil,fx,1.13,fz,.017,2.28)
-cylinder(foil,fx-.516,2.205,fz,.012,1.055,0,Math.PI/2)
+cylinder(foil,fx-.55,2.115,fz,.009,1.115,0,Math.PI/2+.162)
 batch()
-const banner=document.createElement('canvas');banner.width=950;banner.height=500
-const ctx=banner.getContext('2d')
-for(let i=0;i<13;i++){ctx.fillStyle=i%2?'#f9f5eb':'#c93330';ctx.fillRect(0,i*500/13,950,40)}
-ctx.fillStyle='#172751';ctx.fillRect(570,0,380,270)
-ctx.fillStyle='white'
-for(let row=0;row<9;row++)for(let j=0;j<6-row%2;j++){
- const cx=601+j*63+(row%2)*31.5,cy=26+row*27
- ctx.beginPath()
- for(let k=0;k<10;k++){
-  const a=k*Math.PI/5-Math.PI/2,r=k%2?5:13
-  ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)
- }
- ctx.closePath();ctx.fill()
-}
-const flag=new T.PlaneGeometry(1.14,.8,65,48),fp=flag.attributes.position
-for(let i=0;i<fp.count;i++){
- const u=flag.attributes.uv.getX(i),v=flag.attributes.uv.getY(i)
- fp.setXYZ(i,fx-1.1+u*1.09+.05*(1-v)*Math.sin(11*u),1.396+.809*v-.109*(1-u)*v+.043*Math.sin(7*u)*(1-v),fz+.056*Math.sin(19*u+v)+.027*Math.sin(37*v+u*9)+.031*Math.sin(29*u+4*v))
-}
-flag.computeVertexNormals()
-const flagMap=new T.CanvasTexture(banner);flagMap.colorSpace=T.SRGBColorSpace
-mesh(flag,new T.MeshStandardMaterial({map:flagMap,side:T.DoubleSide,roughness:1}))
+foldedFlag(mesh,fx,fz)
 field({scene,add,box,cylinder,batch,mat,height,photo:window.assets?.['AS11-40-5953']||'archive/AS11-40-5953.jpg',
  ready(){dirty=true;document.body.dataset.blanket='ready'}})
 const eagle=new T.Group();scene.add(eagle)
