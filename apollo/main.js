@@ -408,7 +408,10 @@ canvas.onpointermove=e=>{
 const bay=departure(),padRoom=departure(true),ride=departure(false,true)
 const lift=tower(padRoom)
 const museum=new T.Scene()
-museum.add(new T.HemisphereLight(0xfffcf6,0xdadfff,3.24))
+museum.add(new T.HemisphereLight(0xfffaf1,0xc9d8f0,2.75))
+const bounce=new T.PointLight(0xe2efff,.48,3,1.5)
+bounce.position.set(.63,2.16,.32)
+museum.add(bounce)
 const seats=[[0,1.72,.0,3.14,.39],[-.3,1.83,.42,1.83,.33],[.26,1.87,.46,-1.86,.34],[.34,1.75,.53,.3,-.16]]
 // A museum view inset, not a registration of the actual hatch geometry.
 const cabinImage=new T.WebGLRenderTarget(1536,1536)
@@ -426,8 +429,10 @@ function seat(index){
  dirty=true
 }
 new GLTFLoader().load(asset('columbia.glb'),data=>{
+ for(const part of data.scenes.slice(1))data.scene.add(part)
+ data.scene.scale.setScalar(.01)
  data.scene.traverse(obj=>{
-  if(obj.isMesh){obj.material.side=T.DoubleSide;obj.material.metalness=0}
+  if(obj.isMesh){obj.material.side=T.DoubleSide;obj.material.metalness=0;obj.material.roughness=.84;obj.material.map.anisotropy=4}
  })
  museum.add(data.scene);dirty=true
  cabinLens.position.set(...seats[0].slice(0,3))
