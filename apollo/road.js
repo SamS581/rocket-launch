@@ -1,3 +1,4 @@
+import {wetlands} from './wetlands.js'
 import {coast} from './coast.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -11,11 +12,21 @@ export function shore(scene){
   side:T.BackSide,depthWrite:false,
   vertexShader:'varying vec3 ray; void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec3 ray;
+  float noise(vec2 a){
+   vec2 f=fract(a),i=floor(a);
+   f=f*f*(3.-2.*f);
+   vec4 g=fract(sin(dot(i,vec2(41.,73.))+vec4(0.,41.,73.,114.))*4375.51);
+   return mix(mix(g.x,g.y,f.x),mix(g.z,g.w,f.x),f.y);
+  }
   void main(){
    vec3 d=normalize(ray);
    float r=distance(d,normalize(vec3(1.,.079,-.29)));
    vec3 c=mix(vec3(1.,.51,.27),vec3(.055,.14,.31),smoothstep(-.06,.48,d.y));
-   c+=vec3(1.,.58,.22)*(.035/(.018+r*r*4.)+1.-smoothstep(.017,.021,r));
+   vec2 q=vec2(d.z*6.+d.x*1.3,d.y*24.);
+   float cloud=noise(q)+.5*noise(2.4*q)+.25*noise(6.*q);
+   c=mix(c,vec3(.28,.23,.26)+vec3(.35,.16,.05)*smoothstep(.9,1.3,cloud),
+    .78*smoothstep(.61,1.21,cloud)*smoothstep(.015,.103,d.y));
+   c+=vec3(1.,.58,.22)*(.019/(.015+r*r*4.)+1.-smoothstep(.017,.021,r));
    gl_FragColor=vec4(c,1.);
    #include <colorspace_fragment>
   }`
@@ -48,11 +59,6 @@ export function shore(scene){
    box(steel,s*5.4,6.78,z,1.3,.08,.11)
    box(lamp,s*4.9,6.7,z,.48,.1,.19)
   }
-  for(let i=0;i<6;i++){
-   const z=-147-i*14
-   box(0x81858a,s*24,2,z,19,4,13)
-   for(let j=0;j<5;j++)box(j%3?lamp:steel,s*14.46,2.52,z-5+2*j,.12,.89,1.34)
-  }
  }
  // Distant industrial skyline and floodlights.
  for(let i=0;i<4;i++){
@@ -60,11 +66,12 @@ export function shore(scene){
   box(steel,31,14,z,.34,28,.35)
   for(let j=0;j<6;j++)box(lamp,30.8,27-j%2,z+Math.floor(j/2)-1,.7,.57,.61)
  }
+ coast(road,rnd)
+ wetlands(road,box,rnd)
  for(const [c,geos] of pieces){
-  const mat=c===lamp?new T.MeshBasicMaterial({color:c}):new T.MeshLambertMaterial({color:c})
+  const mat=c===lamp?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:c===0x425768?.26:.87,metalness:c===steel?.47:.06})
   road.add(new T.Mesh(mergeGeometries(geos),mat))
  }
- coast(road,rnd)
  const sun=new T.DirectionalLight(0xffba7a,2.6)
  sun.position.set(9,1,-3);scene.add(sun)
  return u=>{

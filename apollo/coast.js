@@ -42,14 +42,22 @@ export function coast(road,random){
    bank.rotation.y=-s*Math.PI/2;bank.position.set(s*(44+i*14),4.9+i,-90+i*28);road.add(bank)
   }
   const water=new T.Mesh(new T.PlaneGeometry(31,510),new T.ShaderMaterial({
+   uniforms:{treeline:{value:tree}},
    vertexShader:`varying vec3 p; varying vec2 q;void main(){q=position.xy;p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-   fragmentShader:`varying vec3 p;varying vec2 q;
+   fragmentShader:`uniform sampler2D treeline;varying vec3 p;varying vec2 q;
     float hash(vec2 a){return fract(sin(dot(a,vec2(12.9898,78.233)))*43758.5453);}
     void main(){
      vec3 d=normalize(p-cameraPosition);
      float g=hash(floor(q*vec2(7.,1.4)));
      float glint=exp(-abs(d.z+.28+(g-.5)*.22)*12.)*max(0.,d.x);
      vec3 water=mix(vec3(.07,.095,.13),vec3(.47,.29,.21),(1.-smoothstep(.03,.13,-d.y)));
+     // Reflect the near grove along the sightline, with broken ripples.
+     float along=(44.-abs(p.x))/max(.02,abs(d.x));
+     vec2 uv=vec2((sign(p.x)*(6.-q.y+d.z*along)/438.+.5)*5.,
+       (-d.y*along+.05)/10.);
+     uv+=vec2(.012,.051)*(g-.5);
+     vec4 trees=texture2D(treeline,uv);
+     water=mix(water,trees.rgb+vec3(.065,.046,.042),.73*trees.a);
      gl_FragColor=vec4(water*(.78+.36*g)+vec3(1.,.57,.21)*glint*(.25+1.9*g*g),1.);
      #include <colorspace_fragment>
     }`
