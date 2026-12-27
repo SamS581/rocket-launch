@@ -53,3 +53,9 @@ The real-time soil material samples a region to the left of the print in AS11-40
 ## Seated departure
 
 The moving window scene is original cinematic scenery inside the Smithsonian scan listed above. It incorporates a reframed, rotated portion of NASA AS11-36-5298 (0-12), an actual later Earth-orbit weather image. The scene compresses time and invents the alignment and view through the windows. The tower photographs immediately afterward show the launch from outside. [NASA's July 16 history](https://www.nasa.gov/history/50-years-ago-the-journey-to-the-moon-begins/) documents the 9:32 a.m. EDT departure and the orbital photography.
+
+## Disturbed ground and suit study
+
+The stationary helmeted exhibit figure uses original geometry with raised seams, folds and decorative fittings. Compare the gathered waist, sleeve creases and dusty lower legs in the NASA AS11-40-5903 film inspection above. The figure has no likeness or working equipment. The chest and pack remain simplified.
+
+[Orbital context M175124932R](https://www.lroc.asu.edu/data/support/featured_sites/Apollo/11/M175124932R.jpg) courtesy NASA/GSFC/Intuitive Machines, consulted under the [LROC educational terms](https://www.lroc.asu.edu/about/terms). No LROC pixels are included. Dark disturbance around the lander informed the overlapping, widening scuffs. Individual impressions draw on NASA AS11-40-5878. The footpaths are artist placements, not an archaeological map or a measured traverse.

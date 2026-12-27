@@ -39,7 +39,7 @@ light.position.set(-32,9.2,3.6);light.target.position.set(-1,0,0)
 light.castShadow=true;light.shadow.mapSize.setScalar(2048)
 Object.assign(light.shadow.camera,{left:-14,right:14,bottom:-9,top:9,near:1,far:62})
 light.shadow.camera.updateProjectionMatrix()
-light.shadow.normalBias=.009;light.shadow.bias=-.00013
+light.shadow.normalBias=.004;light.shadow.bias=-.00013
 scene.add(light,light.target,new T.HemisphereLight(0x9395a1,0xfff8ef,.31))
 const load=new T.TextureLoader()
 const asset=name=>window.assets?.[name]||'assets/'+name
@@ -129,7 +129,7 @@ const lunarFilm=grains(window.assets?.['AS11-40-5878']||'archive/AS11-40-5878.jp
  dirty=true;document.body.dataset.grains='ready'
 })
 const prints=regolith(soil,rand,contacts,renderer,lunarFilm)
-const foil=mat(0xb3aba0,.35,.36),white=mat(0xbdbdb8),trim=mat(0xaaa8a2),black=mat(0x26272a),blue=mat(0x4a5364)
+const foil=mat(0xb3aba0,.35,.36),white=mat(0xb4b3ae),trim=mat(0x989792),black=mat(0x26272a),blue=mat(0x4a5364)
 function box(m,x,y,z,w,h,d,r=.015,rx=0,ry=0,rz=0){
  add(new RoundedBoxGeometry(w,h,d,1,r),m,x,y,z,rx,ry,rz)
 }
@@ -142,7 +142,7 @@ function cylinder(m,x,y,z,r,h,rx=0,rz=0){
 // Anonymous model with articulated sleeves and no face or portrait likeness.
 const fabric=texture(1969,true)
 white.bumpMap=trim.bumpMap=fabric
-white.bumpScale=trim.bumpScale=.00046
+white.bumpScale=trim.bumpScale=.00077
 white.roughness=.96
 const suit=new T.Group()
 scene.add(suit);suit.position.set(1.27,height(1.27,.54),.54);suit.rotation.y=-1.24
@@ -156,7 +156,39 @@ function sleeve(m,x,y,z,r,h,rx,rz){
  }
  geo.computeVertexNormals();add(geo,m,x,y,z,rx,0,rz)
 }
-box(white,0,1.09,0,.46,.642,.401,.16)
+// Broad quilted folds between compression bands. The same displacement
+// drives the joined side seams and the body silhouette.
+function jacket(a,v){
+ const y=.77+.64*v
+ const ridge=Math.sin(48*v+2.3*Math.cos(3*a+v*5)+.65*Math.sin(8*a))
+ const pinch=Math.exp(-(((v-.39)*10)**2))
+ const radius=.91+.09*Math.sin(Math.PI*v)-.06*pinch+.046*ridge+.018*Math.sin(106*v+7*a)
+ const rounded=t=>Math.sign(t)*Math.pow(Math.abs(t),.76)
+ return new T.Vector3(.238*rounded(Math.sin(a))*radius,y,.203*rounded(Math.cos(a))*radius)
+}
+{
+ const g=new T.CylinderGeometry(1,1,1,72,74,true)
+ const p=g.attributes.position
+ for(let i=0;i<p.count;i++){
+  const q=jacket(Math.atan2(p.getX(i),p.getZ(i)),p.getY(i)+.5)
+  p.setXYZ(i,q.x,q.y,q.z)
+ }
+ g.computeVertexNormals()
+ add(g,white,0,0,0)
+ oval(trim,0,.813,0,.214,.078,.182)
+ for(const sign of [-1,1]){
+  for(const angle of [.81,.86,1.68]){
+   const seam=Array.from({length:75},(_,j)=>jacket(angle*sign,j/74))
+   add(new T.TubeGeometry(new T.CatmullRomCurve3(seam),88,.004,5,false),trim,0,0,0)
+  }
+  // Gathered canvas surrounds a pair of recessed decorative fittings.
+  for(let j=0;j<2;j++){
+   const x=sign*(.072+.051*j),y=.97+.09*j,z=.199-.026*j
+   for(const [r,d,m] of [[.043,0,trim],[.033,.012,foil],[.026,.018,black],[.017,.022,j?blue:trim]])
+    cylinder(m,x,y,z+d,r,.019,Math.PI/2)
+  }
+ }
+}
 box(trim,0,1.211,-.29,.486,.785,.314,.066,.056)
 box(white,0,1.224,-.321,.469,.746,.29,.063,.056)
 box(white,0,1.696,-.323,.46,.216,.281,.044,.04)

@@ -45,10 +45,33 @@ export function regolith(material,random,contacts,renderer,lunarFilm){
    renderer.copyTextureToTexture(stampMap,map,null,new T.Vector2(left,2048-top-48))
   }
  }
- for(let row=0;row<3;row++)for(let j=0;j<28;j++){
-  const x=-6+j*.39+random()*.09,z=.54+row*1.56+Math.sin(j*.31+row)*.82+(j%2?.116:-.116)+.049*random()
-  stamp(x,z,-1.57+.56*Math.cos(j*.31+row)+.52*(random()-.5))
+ // Hand-staged forks converge near the work area. Scuffs extend beyond
+ // the tread edges and overlap more strongly where the paths cross.
+ const routes=[
+  [[-6,.2],[-3,.6],[-1,1.8],[1.1,1.1],[2.7,.65],[5,-2]],
+  [[-5,-1],[-3,.4],[-2,2.4],[-.6,3.3],[1.6,3.9],[4,3.6],[7,2]],
+  [[-3,.35],[-1.8,.3],[-.3,-.4],[1.2,-.5],[1.6,1],[1.2,2.7],[1.65,4.2]]
+ ]
+ const steps=[]
+ for(const row of routes){
+  const route=new T.CatmullRomCurve3(row.map(([x,z])=>new T.Vector3(x,0,z)))
+  const length=route.getLength()
+  let side=1
+  for(let d=0;d<length;d+=.27+random()*.24){
+   const {x,z}=route.getPointAt(d/length),t=route.getTangentAt(d/length)
+   const shift=side*(.07+.115*random())
+   side*=-1
+   steps.push([x+t.z*shift,z-t.x*shift,Math.atan2(t.x,t.z)+.55*(random()-.5)])
+   for(let j=0;j<10;j++){
+    const u=x+.64*(random()-.5),v=z+.64*(random()-.5),r=.05+.32*random()
+    const fade=ctx.createRadialGradient(u,v,0,u,v,r)
+    fade.addColorStop(0,'rgba(0,0,0,.16)')
+    fade.addColorStop(1,'rgba(0,0,0,0)')
+    ctx.fillStyle=fade;ctx.fillRect(u-r,v-r,2*r,2*r)
+   }
+  }
  }
+ for(const step of steps)stamp(...step)
  const visible={value:1}
  material.onBeforeCompile=s=>{
   s.uniforms.lunarFilm={value:lunarFilm}
