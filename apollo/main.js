@@ -1,3 +1,4 @@
+import {eagleCabin} from './eagle_cabin.js'
 import {passenger} from './passenger.js'
 import {grains} from './grains.js'
 import {ambience} from "./ambience.js"
@@ -75,13 +76,27 @@ for(let i=0;i<155;i++){
  const a=rand()*Math.PI*2,r=4+rand()**1.7*66
  craters.push([r*Math.cos(a),r*Math.sin(a),Math.min(r*.12,.24+rand()**2*5)])
 }
+// Continuous, non-periodic relief sampled once per vertex. Use the same
+// field for foot height and fragment placement without changing the seed.
+function reliefAt(x,z){
+ const i=Math.floor(x),j=Math.floor(z)
+ const u=T.MathUtils.smoothstep(x-i,0,1),v=T.MathUtils.smoothstep(z-j,0,1)
+ const h=(a,b)=>{
+  let k=Math.imul(a,18739)^Math.imul(b,287117)
+  k=Math.imul(k^(k>>>16),0x45d9f3b)
+  return ((k^(k>>>16))>>>0)/4294967296-.5
+ }
+ return T.MathUtils.lerp(T.MathUtils.lerp(h(i,j),h(i+1,j),u),T.MathUtils.lerp(h(i,j+1),h(i+1,j+1),u),v)
+}
 function height(x,z){
  const dist=Math.hypot(x,z)
- let h=(.28*Math.sin(.21*x+.16*z)+.16*Math.sin(.33*x-.17*z)+.18*Math.cos(z*.58))*Math.min(1,dist*.05)
- h+=.025*Math.sin(2*x+z)*Math.cos(z*1.9)+.012*Math.sin(4.8*z-2*x)
+ const fan=Math.min(1,dist*.057)
+ let h=fan*(1.06*reliefAt(.081*x,.081*z)+.44*reliefAt(.265*x,.265*z))
+ const broken=reliefAt(1.17*x,1.17*z)
+ h+=(.053+.092*fan)*broken+.032*reliefAt(2.76*x,2.76*z)
  for(const [u,v,r] of craters){
   if(Math.abs(x-u)>r*1.45||Math.abs(z-v)>r*1.45)continue
-  const d=Math.hypot(x-u,z-v)/r
+  const d=Math.hypot(x-u,z-v)/r*(1+.15*broken)
   h+=r*(.048*Math.exp(-((d-1)**2)*19)-.18*Math.max(0,1-d*d))
  }
  return h-Math.max(0,dist-65)*.017
@@ -93,7 +108,7 @@ for(let i=0;i<position.count;i++){
  const x=expand(position.getX(i)),z=expand(position.getZ(i))
  const h=height(x,z),fine=(rand()-.5)*.017
  position.setXYZ(i,x,h+fine,z);uv.setXY(i,x*.48,z*.48)
- const gray=.69+.11*Math.sin(2*x+.4*z)*Math.sin(3*z)+.18*rand()+.06*Math.sin(7*x)
+ const gray=.72+.215*reliefAt(.46*x,.46*z)+.18*rand()+.18*reliefAt(2.1*x,2.1*z)
  colors.push(.94*gray,gray,gray*1.09)
 }
 ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));ground.computeVertexNormals()
@@ -499,6 +514,7 @@ $('surfaceFilm').onclick=()=>{
  $('inspect').click()
 }
 let chapter=0,mode='',timer,started=0
+let windowView,lean=0
 const moon=journey.findIndex(j=>j[0]==='surface')
 function openChapter(i){
  clearInterval(timer)
@@ -543,13 +559,14 @@ function openChapter(i){
  else if(id==='board'){
   lift(1);started=performance.now();board.start(0,previous==='room');yaw=0;pitch=0
  }
+ else if(fly){windowView??=eagleCabin();yaw=0;pitch=0;lean=0;started=performance.now()}
  else if(id==='lift'){started=performance.now();yaw=0;pitch=0}
  else if(id==='room'){lift(1);x=0;z=11.93;yaw=0;pitch=-.075}
  else if(isVan){x=0;z=13.93;yaw=0;pitch=-.1}
  else {started=performance.now();if(id==='road'){yaw=-1.21;pitch=.085}}
  $('advance').textContent=i===journey.length-1?'Start again':i===0?'Begin →':'Continue →'
  $('help').textContent=archive?'Space to continue · Escape for options':(walkable()?'WASD or hold to walk. ':'')+'Drag to look around. '+(scan||isMoon?'V changes view. ':'')+'Space to continue. Tap or Escape for options.'
- cue(archive?'':id==='board'?'Reconstruction to museum scan':id==='lift'?'Imagined ascent · time compressed':id==='road'?'Imagined ride · time compressed':fly?'Reconstructed descent · time compressed':scan?'Drag to look · V changes view · Esc for options':(matchMedia('(pointer:coarse)').matches?'Hold to walk · drag to look · tap for options':'WASD to walk · drag to look · Esc for options'))
+ cue(archive?'':id==='board'?'Reconstruction to museum scan':id==='lift'?'Imagined ascent · time compressed':id==='road'?'Imagined ride · time compressed':fly?'Reconstruction · Drag to look · A / D to lean':scan?'Drag to look · V changes view · Esc for options':(matchMedia('(pointer:coarse)').matches?'Hold to walk · drag to look · tap for options':'WASD to walk · drag to look · Esc for options'))
  prints.chapter(fly)
  for(const obj of scene.children)if(obj.userData.exhibit)obj.visible=!fly
 }
@@ -564,7 +581,7 @@ function loop(time){
  requestAnimationFrame(loop)
  const dt=Math.min(.18,(time-last)/1000);last=time
  if(options.open||!$('compare').hidden||!$('album').hidden){pose.last=time;return}
- const fov=mode==='museum'?83:(mode==='van'||mode==='room'||mode==='lift'||mode==='road')?62:cam.aspect<1?60:41
+ const fov=mode==='descent'?(cam.aspect<1?80:65):mode==='museum'?83:(mode==='van'||mode==='room'||mode==='lift'||mode==='road')?62:cam.aspect<1?60:41
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
  if(mode==='museum'){
   if(!dirty)return
@@ -611,12 +628,20 @@ function loop(time){
   return
  }
  if(mode==='descent'){
-  const u=T.MathUtils.clamp((time-started)/11000,0,1)
+  const t=T.MathUtils.clamp((time-started)/23000,0,1)
+  const u=T.MathUtils.smoothstep(t,.05,.87)
+  lean=T.MathUtils.clamp(lean+dt*.26*(Number(keys.has('KeyD'))-Number(keys.has('KeyA'))),-.136,.136)
+  yaw=T.MathUtils.clamp(yaw+dt*(Number(keys.has('ArrowLeft'))-Number(keys.has('ArrowRight'))),-1.04,.77)
+  pitch=T.MathUtils.clamp(pitch,-.61,.56)
+  const pan=yaw-.205*(1-T.MathUtils.smoothstep(u,.05,.35))
   const ease=1-(1-u)**2
-  cam.position.set(2.4+6*(1-ease),2.4+17*(1-ease),-14+46*(1-ease))
-  cam.rotation.set(-.14-.21*Math.sin(u*Math.PI)+.06*ease,.21-.17*ease,.036*Math.sin(2*Math.PI*u),'YXZ')
+  cam.position.set(2.4+6*(1-ease)+lean+.059*Math.sin(6*u),2.4+17*(1-ease)-.039*u,-14+46*(1-ease))
+  cam.rotation.set(-.16+pitch-.096*Math.sin(u*Math.PI),pan+.21-.17*ease,0,'YXZ')
   renderer.render(scene,cam)
-  if(u>=1)openChapter(chapter+1)
+  windowView(renderer,cam,u,yaw,pitch,lean)
+  canvas.dataset.windowTime=t.toFixed(4)
+  canvas.dataset.lean=lean.toFixed(3)
+  if(t>=1)openChapter(chapter+1)
   return
  }
  if(mode==='surface')pose(Math.min(.4,(time-(pose.last||time))/1000))

@@ -15,7 +15,7 @@ export const journey=[
  ['0-17','17 JUL','A world in one frame','A day into the journey, the crew can fit the whole sunlit curve of Earth into a single photograph.','AS11-36-5355'],
  ['0-15','18 JUL','Inside Eagle','Aldrin visits the lunar module during the crossing. Eagle will carry just two people to the surface.','AS11-36-5390'],
  ['0-20','19 JUL','The far side','Apollo 11 enters lunar orbit. On the far side of the Moon, the crew loses radio contact with Earth on every pass.','AS11-36-5405'],
- ['descent','20 JUL','Sea of Tranquility','An imagined view over the plain, compressed in time. Collins remains in lunar orbit aboard Columbia.'],
+ ['descent','20 JUL','Sea of Tranquility','An imagined view from Eagle, compressed in time. Use A and D to lean. Collins remains in lunar orbit aboard Columbia.'],
  ['2-22','20 JUL','Tranquility Base','Eagle has landed. The cabin casts a long shadow over the rough ground visible outside.','AS11-37-5475'],
  ['2-4','20 JUL EDT','Down the ladder','Armstrong steps onto the Moon at 10:56 p.m. in Florida, already July 21 in UTC. He photographs Aldrin following him down the ladder.','Ladder photograph · Neil Armstrong'],
  ['surface','20 JUL EDT','Flag and bootprints','Explore the reconstructed site after the flag was planted.'],
