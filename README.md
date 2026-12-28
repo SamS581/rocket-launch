@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[White Room Blender study and browser comparisons](apollo/STUDIO.md)
+
 For the latest walk, extract the repository, run `python3 -m http.server 8158` in its root and open [the journey](http://localhost:8158/) in a WebGL 2 browser. To build the same version as one portable file, run `cd apollo && python3 pack.py` from the repository root. The generated Apollo11.html requires a current browser with DecompressionStream support.
 
 [Download the previous single-file edition](https://raw.githubusercontent.com/SamS581/rocket-launch/main/Apollo11.html) using Save Link As. It contains the preparation room update through 14660d1 and predates the morning crossing.

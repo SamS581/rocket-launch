@@ -1,9 +1,55 @@
 import {gallery} from './gallery.js'
 import * as T from 'three'
+import {count,packed,light} from './textile.js'
+
+// Planar UVs match the orthographic Cycles pass. Keep the perspective
+// camera live so every ridge moves with the visitor's changing viewpoint.
+function fabric(room){
+ const bytes=Uint8Array.from(atob(packed),c=>c.charCodeAt(0))
+ const xyz=Float32Array.from(new Int16Array(bytes.buffer,0,count*3),v=>v/10000)
+ const shade=new Float32Array(count*3)
+ const uv=new Float32Array(count*2)
+ for(let i=0;i<count;i++){
+  // Warm wall bounce with less fill below the steps and at each return.
+  const x=Math.abs(xyz[i*3]),y=xyz[i*3+1]
+  const gain=(.38+.48*T.MathUtils.smoothstep(y,.28,2.4))*
+   (1-.29*T.MathUtils.smoothstep(x,.96,1.22))*
+   (1-.62*(1-T.MathUtils.smoothstep(y,.52,.76))*(1-T.MathUtils.smoothstep(x,.66,.86)))
+  shade.set([gain,.934*gain,.824*gain],3*i)
+  uv[i*2]=.5+xyz[i*3]/2.5
+  uv[i*2+1]=.5+(xyz[i*3+1]-1.46)/2.5
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.BufferAttribute(xyz,3))
+ g.setAttribute('color',new T.BufferAttribute(shade,3))
+ g.setAttribute('uv',new T.BufferAttribute(uv,2))
+ g.setIndex(new T.BufferAttribute(new Uint16Array(bytes.buffer,count*6),1))
+ const map=new T.TextureLoader().load(light)
+ map.colorSpace=T.SRGBColorSpace
+ map.anisotropy=4
+ room.add(new T.Mesh(g,new T.MeshBasicMaterial({map,vertexColors:true,side:T.DoubleSide,toneMapped:false})))
+}
+
+// One continuous folded sleeve per drop. Keep the collars concentric,
+// letting the canvas bow slightly between them like the rehearsal photo.
+function sleeve(solid,z,cloth){
+ const g=new T.CylinderGeometry(1,1,2.78,24,54*6,true)
+ const p=g.attributes.position
+ for(let i=0;i<p.count;i++){
+  const y=p.getY(i)+1.4,a=Math.atan2(p.getZ(i),p.getX(i))
+  const sag=Math.sin((y-.23)*Math.PI/2.16)
+  const fold=Math.cos(Math.floor(i/25)*Math.PI/3+.48*Math.sin(a*3+y*7)+.3*Math.cos(y*9))
+  const radius=.137+.014*((1+fold)/2)**2+.003*Math.sin(a*4+y*8)
+  p.setXYZ(i,radius*Math.cos(a)-.031*sag,y-1.4,radius*Math.sin(a)+.017*sag*Math.sin(y*3+z))
+ }
+ g.computeVertexNormals()
+ solid(g,cloth,1.225,1.4,z)
+}
 
 // Scenic interpretation of NASA 69HC704. The fixtures are inert and the
 // circular museum view is independently framed by the boarding transition.
 export function whiteRoom({room,box,rod,solid}){
+ const classic=new URLSearchParams(location.search).has("classicRoom")
  gallery({room,box,rod,solid})
  const alloy=0x89949c,graphite=0x363937,cloth=0xede4ce,cream=0xded8c9,
   red=0xa33220,slate=0x767d7e,dark=0x282c31
@@ -53,8 +99,10 @@ export function whiteRoom({room,box,rod,solid}){
  for(const z of [-.81,-.19])box(red,-1.102,.63,z,.159,.058,.046,.01)
  // Corrugated fabric ducts, canvas binding and a folded service stand.
  for(const z of [-1.93,-1.58]){
-  rod(cloth,1.225,1.4,z,.143,2.78)
-  for(let i=0;i<50;i++)rod(cream,1.225,.15+i*.051,z,.15,.017)
+  if(classic){
+   rod(cloth,1.225,1.4,z,.143,2.78)
+   for(let i=0;i<50;i++)rod(cream,1.225,.15+i*.051,z,.15,.017)
+  }else sleeve(solid,z,cloth)
   for(const y of [.23,2.39,2.63])rod(alloy,1.225,y,z,.154,.035)
   line(cloth,.143,[[1.225,2.64,z],[1.215,2.818,z],[1.099,2.841,z+.13],[1.085,2.841,z+.33]])
  }
@@ -105,17 +153,20 @@ export function whiteRoom({room,box,rod,solid}){
  box(0xb1afa5,0,1.5,-3,3,3,.16)
  box(slate,0,1.45,-2.898,2.435,2.467,.044,.019)
  box(cream,0,1.45,-2.867,2.37,2.404,.04,.018)
- const skirt=new T.RingGeometry(.855,1.156,304,28)
- const p=skirt.attributes.position
- for(let i=0;i<p.count;i++){
-  const x=p.getX(i),y=p.getY(i),a=Math.atan2(y,x)
-  const t=(Math.hypot(x,y)-.855)/.301
-  const f=1+.148*t*t*Math.sin(2*a)**2
-  const crease=.026*Math.sin(a*39+4*t+3*Math.cos(9*a)+Math.sin(19*a))+.013*Math.sin(83*a-7*t+2*Math.cos(17*a))+.016*Math.cos(13*a+t*4)
-  p.setXYZ(i,x*f,y*f,.066*Math.sin(t*Math.PI)+crease*Math.sin(t*Math.PI))
+ if(!classic) fabric(room)
+ else {
+  const skirt=new T.RingGeometry(.855,1.156,304,28)
+  const p=skirt.attributes.position
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i),y=p.getY(i),a=Math.atan2(y,x)
+   const t=(Math.hypot(x,y)-.855)/.301
+   const f=1+.148*t*t*Math.sin(2*a)**2
+   const crease=.026*Math.sin(a*39+4*t+3*Math.cos(9*a)+Math.sin(19*a))+.013*Math.sin(83*a-7*t+2*Math.cos(17*a))+.016*Math.cos(13*a+t*4)
+   p.setXYZ(i,x*f,y*f,.066*Math.sin(t*Math.PI)+crease*Math.sin(t*Math.PI))
+  }
+  skirt.computeVertexNormals()
+  solid(skirt,cloth,0,1.46,-2.82)
  }
- skirt.computeVertexNormals()
- solid(skirt,cloth,0,1.46,-2.82)
  for(const [r,w,c,z] of [[.823,.047,graphite,-2.807],[.845,.017,alloy,-2.753],[.884,.023,cream,-2.76],[.793,.012,dark,-2.76]])
   loop(c,r,w,0,1.46,z)
  for(let j=0;j<24;j++){
