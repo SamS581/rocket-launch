@@ -1,3 +1,4 @@
+import lunarLight from "./lunar_light.js"
 import {dressed,finishDisplay} from './sheen.js'
 import {renewed,mantle,fans} from './mare.js'
 import {plain,groundSampler} from './plain.js'
@@ -224,11 +225,19 @@ white.roughness=.96
 const suit=new T.Group()
 scene.add(suit);suit.position.set(1.27,height(1.27,.54),.54);suit.rotation.y=-1.24
 function sleeve(m,x,y,z,r,h,rx,rz){
- const geo=new T.CylinderGeometry(r*.97,r,h,34,46)
+ const geo=new T.CylinderGeometry(r*.97,r,h,34,48)
  const p=geo.attributes.position
  for(let i=0;i<p.count;i++){
   const a=Math.atan2(p.getX(i),p.getZ(i)),v=p.getY(i)/h
-  const f=1+.009*Math.sin(96*v+6*Math.cos(a*3))+.042*Math.sin(32*v+4*Math.cos(a))+.024*Math.sin(61*v+5*a)+.08*Math.cos(6*v)+.028*Math.cos(9*a+v*8)
+  // Oblique compression darts with short, tapering valleys.
+  const phase=x*17+y*12, twist=a+phase
+  let f=1+.078*Math.cos(5*v)+.022*Math.sin(5*twist+6*v)
+  for(let k=0;k<7;k++){
+   const t=twist+k*2.39
+   const d=(v+.42-.137*k+.069*Math.sin(t)+.023*Math.sin(3*t+phase))*(19+6*Math.cos(k))
+   f+=(.65+.35*Math.cos(2*t+v*6))*(.056*Math.exp(-d*d)-.088*Math.exp(-((d-.96)**2)*2))
+  }
+  f+=.014*Math.sin(81*v+3*Math.sin(5*a)+phase)+.009*Math.sin(11*a+17*v)
   p.setX(i,p.getX(i)*f);p.setZ(i,p.getZ(i)*f)
  }
  geo.computeVertexNormals();add(geo,m,x,y,z,rx,0,rz)
@@ -353,7 +362,15 @@ function joint(parent,x,y,z){
 }
 for(const s of [-1,1]){
  const shoulder=joint(suit,.238*s,1.35,.005)
- oval(white,.24*s,1.323,.01,.106,.115,.108)
+ const cap=new T.SphereGeometry(1,28,20), cp=cap.attributes.position
+ for(let i=0;i<cp.count;i++){
+  const x=cp.getX(i),y=cp.getY(i),z=cp.getZ(i)
+  const d=11*z+7*y+s*3*x
+  const r=1+.021*Math.sin(d+2*Math.sin(4*x))+.009*Math.sin(2*d+6*x)+.012*Math.sin(17*y+4*z)
+  cp.setXYZ(i,.108*r*x,.116*r*y,.11*r*z)
+ }
+ cap.computeVertexNormals()
+ add(cap,white,.24*s,1.323,.01)
  sleeve(white,.266*s,1.209,.016,.102,.345,-.08,s*.21)
  oval(white,.29*s,1.055,.035,.102,.097,.102)
  batch(shoulder.geometry)
@@ -365,8 +382,8 @@ for(const s of [-1,1]){
  batch(elbow.geometry)
  const wrist=joint(elbow.geometry,.294*s,.797,.156)
  // Curved fingers with reinforced pads and stitched knuckles.
- box(trim,s*.294,.737,.194,.108,.131,.14,.047,-.43)
- box(white,s*.344,.741,.19,.019,.084,.096,.009,-.43)
+ oval(trim,s*.294,.736,.194,.06,.083,.076,-.43)
+ oval(white,s*.339,.741,.19,.016,.059,.058,-.43)
  for(let k=0;k<4;k++){
   const z=.163+.032*k
   const y=.665+.009*Math.abs(2-k)-.007*k
@@ -374,7 +391,7 @@ for(const s of [-1,1]){
    [.302*s,.717,z-.017],[.304*s,y+.01,z],
    [.283*s,y-.024,z+.014],[.251*s,y-.033,z+.02]
   ].map(v=>new T.Vector3(...v)))
-  add(new T.TubeGeometry(finger,14,.017,9,false),trim,0,0,0)
+  add(new T.TubeGeometry(finger,14,.0185,9,false),trim,0,0,0)
   oval(blue,.25*s,y-.033,z+.02,.025,.018,.016)
   oval(white,.316*s,y+.008,z,.009,.023,.014,-.31)
  }
@@ -385,6 +402,39 @@ for(const s of [-1,1]){
  arms.push({side:s,shoulder:shoulder.pivot,elbow:elbow.pivot,wrist:wrist.pivot})
 }
 let poseTime=0,previousPose=-1
+// Offline fabric visibility, fixed in the cloth's rest frame. Avoid shading
+// the live reflection or darkening the printed shoulder patch.
+function shadeFigure(){
+ const light=atob(lunarLight),parts=[]
+ let count=0
+ suit.traverse(o=>{
+  if(o.isMesh){parts.push(o);count+=o.geometry.attributes.position.count}
+ })
+ if(count!==light.length){console.warn('Rebuild lunar_light.js for this mesh');return}
+ let offset=0
+ for(const {geometry:g,material:m} of parts){
+  const p=g.attributes.position
+  if(m!==visor&&!m.map){
+   const color=new Uint8Array(3*p.count)
+   for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+    const grain=Math.sin(49*x+36*y)*Math.cos(43*z-21*y)+.45*Math.sin(153*z+91*y)
+    const dust=1-T.MathUtils.smoothstep(y+.05*grain,.13,.69)
+    const cloth=m===white||m===trim||m.userData.exposedCloth
+    const fade=cloth?.84+.045*grain-dust*.43:.94
+    // Broad flat front panels have only edge samples. Limit spill from the piping.
+    const visibility=light.charCodeAt(offset+i)
+    const panel=y>1.12&&y<1.33&&z>.28&&Math.abs(x)<.14
+    const value=(panel?145+.4*visibility:visibility)*fade
+    color.set([value*(1-.045*dust),value*(1-.017*dust),value],i*3)
+   }
+   g.setAttribute('color',new T.BufferAttribute(color,3,true))
+   m.vertexColors=true
+  }
+  offset+=p.count
+ }
+}
+shadeFigure()
 function pose(dt){
  const smooth=T.MathUtils.smoothstep
  if(view===4&&!hold&&!keys.size)poseTime+=Math.min(.35,dt)

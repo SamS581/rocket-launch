@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Lunar suit at walking height](apollo/TAILOR.md)
+
 [Lunar exterior lighting and approach comparisons](apollo/SHEEN.md)
 
 [Lunar exterior materials and approach comparisons](apollo/SHEEN.md)
