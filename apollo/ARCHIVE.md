@@ -72,3 +72,12 @@ NASA Kennedy Space Center, [69PC-365](https://images.nasa.gov/details/69pc-365),
 ## Tranquility panorama reference
 
 NASA Johnson Space Center [JSC2008E040725](https://images.nasa.gov/details/jsc2008e040725) · [NASA panorama](https://images-assets.nasa.gov/image/jsc2008e040725/jsc2008e040725~medium.jpg) · [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). The NASA catalog lists Harnett in the photographer field and identifies Neil Armstrong as the maker of the original Apollo 11 frames AS11-40-5954 through 5961. NASA imagery specialists stitched the frames, removed interfering flare and darkened the sky. Used for visual comparison only. The new relief and light map are original. No panorama pixels or external elevation data are redistributed.
+
+## Foil and light references
+
+Image courtesy of the Earth Science and Remote Sensing Unit, NASA Johnson Space Center. Source https://eol.jsc.nasa.gov/ · [usage terms](https://eol.jsc.nasa.gov/FAQ/#terms). The two Apollo frames below were checked against NASA's high resolution files and consulted for visual appearance only. Neither is bundled as a new asset.
+
+* [AS11-40-5920](https://eol.jsc.nasa.gov/DatabaseImages/ISD/highres/AS11/AS11-40-5920.JPG) · contact with the soil, gold highlights and shadow direction. SHA-256 fedee87357e2b00e09b6139c88e28082302ae15e558be025456277923befb2df
+* [AS11-40-5928](https://eol.jsc.nasa.gov/DatabaseImages/ISD/highres/AS11/AS11-40-5928.JPG) · the wide contrast range between sunlit metal, dark coverings and reflected light. SHA-256 17340e56fc5d9300b862c5bd071b025ce9d0bd28114022edfa070cf01d27618a
+
+The [NASA 3D Resources display asset](README.md) remains the source of the exterior shape. The new visibility values and overhead shadow texture are derived from that decorative model. The small-scale folded surface is original. The shader continues to use the previously credited tonal sample from AS11-40-5953. No endorsement is implied.

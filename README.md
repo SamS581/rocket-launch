@@ -1,5 +1,9 @@
 # Apollo 11 • Earth to Tranquility
 
+[Lunar exterior lighting and approach comparisons](apollo/SHEEN.md)
+
+[Lunar exterior materials and approach comparisons](apollo/SHEEN.md)
+
 [Lunar terrain and walking comparisons](apollo/MARE.md)
 
 [Shared room lighting and walking comparisons](apollo/FURNITURE.md)

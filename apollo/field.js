@@ -1,15 +1,17 @@
+import {finish as finishFoil} from './sheen.js'
 import * as T from 'three'
 import {crinkles} from './foil.js'
 
 // Original, static gallery silhouettes after JSC photographs 5952 and 5953.
 // These visitor-scale props compress the distances around the landing site.
 export const sites=[[-3.3,6.6,.58],[-6,5.7,1.23]]
-export function field({scene,add,box,cylinder,batch,mat,height,photo,ready}){
+export function field({crease,scene,add,box,cylinder,batch,mat,height,photo,ready}){
  const silver=mat(0xb6b4ac,.51,.25),dark=mat(0x2e3030),rim=mat(0x7d7976,.68,.16)
  const foil=mat(0xc37952,.49,.28),white=mat(0xc8c5b8),glass=mat(0x263032,.23,.14)
  foil.side=T.DoubleSide;foil.map=blanket(photo,ready)
  const wrinkles=crinkles()
  foil.bumpMap=wrinkles;foil.bumpScale=.004
+ if(crease)finishFoil(foil,crease,foil.map,true)
  function finish(i,angle){
   const [x,z]=sites[i],group=new T.Group()
   batch(group)

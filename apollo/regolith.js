@@ -2,7 +2,7 @@ import {powder} from './powder.js'
 import * as T from 'three'
 
 // Horizontal projection keeps impressions attached across changes in elevation.
-export function regolith(material,random,contacts,renderer,lunarFilm,mare){
+export function regolith(material,random,contacts,renderer,lunarFilm,mare,contactMap){
  const dust=powder()
  const sheet=document.createElement('canvas')
  sheet.width=sheet.height=2048
@@ -93,10 +93,11 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare){
  update(map,0,0)
  const visible={value:1}
  material.onBeforeCompile=s=>{
+  if(contactMap)s.uniforms.groundOcclusion={value:contactMap}
   if(mare)s.uniforms.mare={value:mare}
   s.uniforms.lunarFilm={value:lunarFilm}
   s.uniforms.tracks={value:map};s.uniforms.walked=visible
-  s.fragmentShader=(mare?'uniform sampler2D mare;':'')+'uniform sampler2D lunarFilm; uniform sampler2D tracks; uniform float walked;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+  s.fragmentShader=(contactMap?'uniform sampler2D groundOcclusion;':'')+(mare?'uniform sampler2D mare;':'')+'uniform sampler2D lunarFilm; uniform sampler2D tracks; uniform float walked;\n'+s.fragmentShader.replace('#include <map_fragment>',`
    #include <map_fragment>
    vec2 p=vMapUv/.48;
    float streak=texture2D(map,mat2(.061,.049,-.049,.061)*p).g;
@@ -144,6 +145,11 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare){
     float fade=1.-smoothstep(19.,23.,max(abs(p.x),abs(p.y)));
     float detail=mix(1.,2.45*baked*baked,.93*fade);
     outgoingLight*=detail*mix(1.,.86,fade);
+   `:''}
+${contactMap?`
+    vec2 local=(p+vec2(7.72,2.65))/12.;
+    float ao=texture2D(groundOcclusion,local+.5).r;
+    outgoingLight*=mix(ao*ao,1.,smoothstep(.41,.5,max(abs(local.x),abs(local.y))));
    `:''}
    #include <opaque_fragment>
   `)

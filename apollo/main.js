@@ -1,3 +1,4 @@
+import {dressed,finishDisplay} from './sheen.js'
 import {renewed,mantle,fans} from './mare.js'
 import {plain,groundSampler} from './plain.js'
 import {foldedFlag} from './banner.js'
@@ -109,6 +110,10 @@ function height(x,z){
   h+=r*(.048*Math.exp(-((d-1)**2)*19)-.18*Math.max(0,1-d*d))
  }
  h+=mantle(x,z)+terrain.relief(x,z,broken)-Math.max(0,dist-65)*.017
+ if(dressed&&dist>32){
+  const bearing=Math.atan2(z,x)
+  h+=T.MathUtils.smoothstep(dist,32,72)*(.42*Math.cos(bearing*9)+.31*Math.sin(bearing*13)+.84*reliefAt(x*.044,z*.044))
+ }
  for(const [u,v] of groundMarks){
   const d=(x-u)**2+(z-v)**2
   if(d<1.44)return T.MathUtils.lerp(-.035+.009*broken,h,T.MathUtils.smoothstep(d,.34,1.44))
@@ -200,7 +205,7 @@ const landscape=new Set(scene.children)
 const lunarFilm=grains(window.assets?.['AS11-40-5878']||'archive/AS11-40-5878.jpg',()=>{
  dirty=true;document.body.dataset.grains='ready'
 })
-const prints=regolith(soil,rand,contacts,renderer,lunarFilm,renewed?map("mare.jpg"):null)
+const prints=regolith(soil,rand,contacts,renderer,lunarFilm,renewed?map("mare.jpg"):null,dressed?map("underfoot.jpg"):null)
 const foil=mat(0xb3aba0,.35,.36),white=mat(0xb4b3ae),trim=mat(0x989792),black=mat(0x26272a),blue=mat(0x4a5364)
 function box(m,x,y,z,w,h,d,r=.015,rx=0,ry=0,rz=0){
  add(new RoundedBoxGeometry(w,h,d,1,r),m,x,y,z,rx,ry,rz)
@@ -403,7 +408,8 @@ cylinder(foil,fx,1.13,fz,.017,2.28)
 cylinder(foil,fx-.55,2.115,fz,.009,1.115,0,Math.PI/2+.162)
 batch()
 foldedFlag(mesh,fx,fz)
-const foldMap=field({scene,add,box,cylinder,batch,mat,height,photo:window.assets?.['AS11-40-5953']||'archive/AS11-40-5953.jpg',
+const crease=dressed?map("creases.jpg"):null
+const foldMap=field({crease,scene,add,box,cylinder,batch,mat,height,photo:window.assets?.['AS11-40-5953']||'archive/AS11-40-5953.jpg',
  ready(){dirty=true;document.body.dataset.blanket='ready'}})
 const eagle=new T.Group();scene.add(eagle)
 for(const obj of scene.children)if(!landscape.has(obj))obj.userData.exhibit=true
@@ -412,7 +418,8 @@ new GLTFLoader().load(asset('eagle.glb'),gltf=>{
  console.log('Display model bounds',size.toArray(),center.toArray())
  model.position.set(-center.x,-bounds.min.y,-center.z)
  model.traverse(obj=>{if(obj.isMesh){obj.castShadow=obj.receiveShadow=true;const m=obj.material
- drape(m,foldMap)
+ if(dressed)finishDisplay(gltf,obj,crease,foldMap)
+ else drape(m,foldMap)
  }})
  eagle.add(model);eagle.scale.setScalar(6.8/size.y)
  eagle.position.set(-7.72,-.065,-2.65);eagle.rotation.y=.61;dirty=true
