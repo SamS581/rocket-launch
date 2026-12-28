@@ -1,3 +1,4 @@
+import {baked,lining} from './atelier.js'
 import {whiteRoom} from './white_room.js'
 import {preparation} from './preparation.js'
 import * as T from 'three'
@@ -9,11 +10,12 @@ export function interior({room,box,rod,solid,sign},pad){
  const half=pad?1.47:3
  box(0x676c6c,0,floor-.06,mid,half*2,.12,7.1)
  box(paint,0,floor+3.1,mid,half*2,.18,7.1)
+ if(!pad&&baked)lining(room)
  if(!pad)box(paint,0,floor+1.5,end+7,half*2,3,.13)
  for(let j=0;j<12;j++){
   const z=end+.3+j*.58
   box(steel,0,floor+2.995,z,half*2,.016,.022)
-  for(let k=-Math.floor(half/.58);k<half/.58;k++)
+  if(pad||!baked)for(let k=-Math.floor(half/.58);k<half/.58;k++)
    box((k+j)%2?0x999993:0x93938d,k*.58+.29,floor+.002,z,.576,.01,.576)
  }
  for(const s of [-1,1]){
@@ -21,6 +23,7 @@ export function interior({room,box,rod,solid,sign},pad){
   box(seal,s*(half-.057),floor+.09,mid,.04,.18,7)
   for(let i=0;i<7;i++){
    const z=end+.5+i
+   if(!pad&&baked)continue
    box(steel,s*(half-.06),floor+1.52,z,.02,3,.018)
    if(!pad){
     box(0xd7d6ce,s*2.68,1.87,z,.55,2.5,.97,.02)
@@ -44,7 +47,7 @@ export function interior({room,box,rod,solid,sign},pad){
    const tube=new T.Mesh(new T.BoxGeometry(.135,.035,1.72),new T.MeshBasicMaterial({color:0xfff9df}))
    tube.position.set(.222*i,floor+2.89,z);room.add(tube)
   }
-  const bulb=new T.PointLight(pad?0xffd1a4:0xf5f8ff,pad?4.6:11.2,5)
+  const bulb=new T.PointLight(pad?0xffd1a4:baked?0xffecd2:0xf5f8ff,pad?4.6:11.2,5)
   bulb.position.set(0,floor+2.71,z);room.add(bulb)
  }
  if(!pad){

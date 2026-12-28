@@ -6,7 +6,7 @@ NASA Kennedy Space Center dates both reference views below to **July 3, 1969**, 
 * [KSC-69P-558](https://images.nasa.gov/details/KSC-69P-558) · [NASA monochrome photograph](https://images-assets.nasa.gov/image/KSC-69P-558/KSC-69P-558~medium.jpg) of the crew walking out. The white cases, window bays, screened enclosure, sign and pavement markings informed the exterior.
 * [S69-39956](archive/0-4.jpg) · The launch-day NASA color photograph in the existing exhibit remains the reference for the van door and walkout. See the [archive register](ARCHIVE.md).
 
-The KSC catalog identifies NASA imagery with no outside rights holder listed. [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) cover educational exhibits. The two rehearsal photographs were consulted as references only. All new scenery is original. NASA has not endorsed the project.
+The KSC catalog identifies NASA imagery with no outside rights holder listed. [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/) cover educational exhibits. The initial pass used these as visual references. The later [room lighting study](ATELIER.md) also uses a small region of 69PC-365 as panel material. NASA has not endorsed the project.
 
 The chair count, orientation, light levels and placement of the trolleys and cases are estimates. To keep a continuous visitor path, the reconstructed room opens directly onto the outside steps. The architectural distances are compressed. The set remains unoccupied.
 

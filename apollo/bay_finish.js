@@ -1,3 +1,4 @@
+import {baked} from './atelier.js'
 // Static architectural dressing. The recessed opening and bright metal
 // edges are suggested by S69-39956. The interior finish is interpretive.
 export function bayFinish({box}){
@@ -18,7 +19,7 @@ export function bayFinish({box}){
   wall(shadow,2.388,1.83,11.35,.036,2.59,6.9)
   for(let i=0;i<7;i++){
    const z=8.39+i*.985
-   wall(enamel,2.329,1.913,z,.068,2.328,.972)
+   if(!baked)wall(enamel,2.329,1.913,z,.068,2.328,.972)
    wall(steel,2.295,1.913,z+.486,.024,2.337,.014)
    wall(steel,2.275,1.38,z,.065,.076,.981)
    if(i%2===0){
@@ -26,6 +27,14 @@ export function bayFinish({box}){
     wall(shadow,2.253,1.938,z-.232,.021,.135,.071)
     for(const y of [1.91,1.966])wall(0x121315,2.24,y,z-.232,.009,.032,.033)
    }
+  }
+  if(baked){
+   // Rolled lips and a narrow shadow line at the ceiling return.
+   box(shadow,side*2.276,3.136,11.36,.06,.046,6.88,.009)
+   box(enamel,side*2.264,3.312,11.36,.086,.328,6.88,.016)
+   box(steel,side*2.238,3.483,11.36,.062,.023,6.88,.009)
+   box(shadow,side*2.268,.739,11.36,.072,.017,6.86,.006)
+   box(shadow,side*2.257,.578,11.36,.086,.046,6.86,.016)
   }
   wall(steel,2.305,.65,11.36,.115,.18,6.86)
   wall(enamel,2.5,3.31,11.36,.47,.41,6.88)
