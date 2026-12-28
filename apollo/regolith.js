@@ -2,7 +2,7 @@ import {powder} from './powder.js'
 import * as T from 'three'
 
 // Horizontal projection keeps impressions attached across changes in elevation.
-export function regolith(material,random,contacts,renderer,lunarFilm,mare,contactMap){
+export function regolith(material,random,contacts,renderer,lunarFilm,mare,contactMap,clods){
  const dust=powder()
  const sheet=document.createElement('canvas')
  sheet.width=sheet.height=2048
@@ -95,15 +95,13 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare,contac
  material.onBeforeCompile=s=>{
   if(contactMap)s.uniforms.groundOcclusion={value:contactMap}
   if(mare)s.uniforms.mare={value:mare}
+  s.uniforms.clods={value:clods}
   s.uniforms.lunarFilm={value:lunarFilm}
   s.uniforms.tracks={value:map};s.uniforms.walked=visible
-  s.fragmentShader=(contactMap?'uniform sampler2D groundOcclusion;':'')+(mare?'uniform sampler2D mare;':'')+'uniform sampler2D lunarFilm; uniform sampler2D tracks; uniform float walked;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+  s.fragmentShader=(contactMap?'uniform sampler2D groundOcclusion;':'')+(mare?'uniform sampler2D mare;':'')+'uniform sampler2D clods; uniform sampler2D lunarFilm; uniform sampler2D tracks; uniform float walked;\n'+s.fragmentShader.replace('#include <map_fragment>',`
    #include <map_fragment>
    vec2 p=vMapUv/.48;
    float streak=texture2D(map,mat2(.061,.049,-.049,.061)*p).g;
-   vec2 micro=mat2(1.61,.8,-.8,1.61)*p;
-   float flecks=texture2D(map,micro).r;
-   diffuseColor.rgb*=clamp(.65+flecks*1.65,.65,1.45);
    // Two ground-space scales keep soil detail stable under translations.
    vec2 grainUv=mat2(.441,.31,-.31,.441)*p+vec2(.2,.13);
    float closeFilm=texture2D(lunarFilm,grainUv).r-.502;
@@ -116,14 +114,20 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare,contac
    // Reduce the inherited warm tint of the source dust texture.
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.24,.68,.08))),.62);
    diffuseColor.rgb*=clamp(1.+2.05*relief,.29,1.85);
+   // Keep both relief layers aligned with the same sun. Blend at
+   // unrelated scales, breaking up repeated pits with the film density.
+   vec3 grainsA=texture2D(clods,p/4.86).rgb;
+   vec3 grainsB=texture2D(clods,p/2.17+vec2(.31,.52)).rgb;
+   vec3 reliefDust=mix(grainsA,grainsB,clamp(.37+bank*2.+wideFilm,.1,.87));
    vec4 printData=texture2D(tracks,p*(84./2048.)+.5);
    float tread=printData.r;
    diffuseColor.rgb*=clamp(.55+1.9*streak,.6,1.65)*mix(1.,1.992*tread*printData.a,walked);
   `).replace('#include <normal_fragment_maps>',`
     #include <normal_fragment_maps>
     vec2 slope=(printData.gb-vec2(128./255.))*2.;
-    vec2 grains=vec2(dFdx(closeFilm),dFdy(closeFilm));
-    normal=normalize(normal-mat3(viewMatrix)*vec3(slope.x,0.,slope.y)*.86*walked-vec3(grains*.49,0.));
+    // Ground-space slopes stay fixed when the viewer turns or resizes.
+    vec2 face=(reliefDust.gb-.5)*.59;
+    normal=normalize(normal-mat3(viewMatrix)*vec3(slope.x*.86*walked+face.x,0.,slope.y*.86*walked+face.y));
   `).replace('#include <opaque_fragment>',`
    // Stylized mixture of diffuse and single scattering on dusty ground.
    // Three supplies both light direction and surface normals in eye space.
@@ -137,7 +141,9 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare,contac
    // reflected light on obscured slopes without washing out contacts.
    float facing=clamp(dot(normal,mat3(viewMatrix)*vec3(0.,1.,0.)),0.,1.);
    vec3 bounce=diffuseColor.rgb*vec3(.045,.049,.054)*(1.45-.55*facing);
-   outgoingLight=outgoingLight*clamp(response,.75,1.68)*(1.27+.48*opposition)+bounce;
+   outgoingLight=outgoingLight*clamp(response,.75,1.68)*(1.12+.29*opposition)+bounce;
+   float visibleSun=smoothstep(.01,.14,outgoingLight.g);
+   outgoingLight*=mix(1.,clamp(.11+1.95*reliefDust.r,.18,1.85),.32+.6*visibleSun);
    ${mare?`
     // Ground-fixed low-angle visibility. The broad surface normals and
     // object shadows stay live, with a gentle fade outside the relief map.
@@ -151,6 +157,10 @@ ${contactMap?`
     float ao=texture2D(groundOcclusion,local+.5).r;
     outgoingLight*=mix(ao*ao,1.,smoothstep(.41,.5,max(abs(local.x),abs(local.y))));
    `:''}
+   // Roll off sun-facing rims without flattening the shadowed interiors.
+   float peak=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));
+   float excess=max(0.,peak-.22);
+   outgoingLight*=1.-(excess*excess)/((excess+.52)*max(peak,.001));
    #include <opaque_fragment>
   `)
  }

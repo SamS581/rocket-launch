@@ -145,7 +145,7 @@ for(let i=0;i<position.count;i++){
  const h=height(x,z),fine=(rand()-.5)*.017
  position.setXYZ(i,x,h+fine,z);uv.setXY(i,x*.48,z*.48)
  const gray=.70+.28*reliefAt(.46*x,.46*z)+.18*rand()+.18*reliefAt(2.1*x,2.1*z)
- colors.push(.92*gray,gray,gray*1.115)
+ colors.push(.975*gray,gray,gray*1.04)
 }
 ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));ground.computeVertexNormals()
 const soil=new T.MeshStandardMaterial({map:map('dust.jpg',true),normalMap:map('grain.jpg'),normalScale:new T.Vector2(1.12,1.12),roughness:1,vertexColors:true})
@@ -222,7 +222,7 @@ const landscape=new Set(scene.children)
 const lunarFilm=grains(window.assets?.['AS11-40-5878']||'archive/AS11-40-5878.jpg',()=>{
  dirty=true;document.body.dataset.grains='ready'
 })
-const prints=regolith(soil,rand,contacts,renderer,lunarFilm,renewed?map("mare.jpg"):null,dressed?map("underfoot.jpg"):null)
+const prints=regolith(soil,rand,contacts,renderer,lunarFilm,renewed?map("mare.jpg"):null,dressed?map("underfoot.jpg"):null,map("clods.jpg"))
 const foil=mat(0xb3aba0,.35,.36),white=mat(0xb4b3ae),trim=mat(0x989792),black=mat(0x26272a),blue=mat(0x4a5364)
 function box(m,x,y,z,w,h,d,r=.015,rx=0,ry=0,rz=0){
  add(new RoundedBoxGeometry(w,h,d,1,r),m,x,y,z,rx,ry,rz)
