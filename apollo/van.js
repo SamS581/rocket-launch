@@ -1,3 +1,4 @@
+import {useStudio} from './studio.js'
 import {roomLight} from './room_light.js'
 import {bayFinish,floorFinish} from './bay_finish.js'
 import {witnesses} from './witnesses.js'
@@ -42,7 +43,7 @@ export function departure(pad=false,ride=false){
  if(!ride)interior({room,box,rod,solid,sign},pad)
  if(!pad){
  coach({room,solid,box,rod,ride})
- trim({room,solid,box,rod},ride)
+ trim({room,solid,box,rod},ride,false,useStudio)
  if(!ride){
  outside=true
  box(0x545660,0,-.13,0,33,.25,32)

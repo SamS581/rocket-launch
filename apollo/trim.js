@@ -4,7 +4,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 // Original scenic props. The crew photograph establishes the visual vocabulary,
 // not the placement of personal effects or the arrangement of the room.
-export function trim({room,solid,box,rod},ride){
+export function trim({room,solid,box,rod},ride,furnitureOnly=false,skipRows=false){
  const nickel=0x89949c,rubber=0x252729,linen=0xe5dfcc,web=0xaca691,edge=0x997554
  const pipe=(c,r,points)=>solid(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))),30,r,7),c,0,0,0)
  const shade=document.createElement('canvas')
@@ -45,6 +45,7 @@ export function trim({room,solid,box,rod},ride){
   for(let j=0;j<3;j++)box(0x777469,x-.028,y+.207-j*.017,z+.267,.11,.004,.005)
  }
  if(!ride){
+  if(!skipRows){
   for(const s of [-1,1]){
    for(const z of [10,12.7]){
     const x=s*1.56
@@ -90,9 +91,29 @@ export function trim({room,solid,box,rod},ride){
     solid(new T.SphereGeometry(1,28,20).scale(.173,.18,.081),linen,x,1.719,z-.112)
     const dome=new T.Mesh(new T.SphereGeometry(.213,40,30,0,Math.PI*2,0,2.37),
      new T.MeshPhongMaterial({color:0x91a6b6,transparent:true,opacity:.28,shininess:28,specular:0xffffff}))
+    if(furnitureOnly){
+     // Two broken banks of fluorescent reflections and the bright open door.
+     dome.material.onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+       vec3 V=normalize(vViewPosition);
+       vec3 R=inverseTransformDirection(reflect(-V,normal),viewMatrix);
+       float rim=pow(1.-abs(dot(V,normal)),2.5);
+       vec2 hit=vec2(-1.61,11.57)+R.xz*1.68/max(.01,R.y);
+       float bank=min(abs(hit.y-9.2),abs(hit.y-12.75));
+       float lamps=(1.-smoothstep(.55,.68,abs(hit.x)))*(1.-smoothstep(.82,.95,bank))*step(.0,R.y);
+       lamps*=.55+.45*smoothstep(-.6,.05,cos(hit.x*28.3));
+       float door=(1.-smoothstep(.26,.39,abs(R.x-.41)))*(1.-smoothstep(.21,.35,abs(R.y)))*step(R.z,-.3);
+       outgoingLight+=vec3(1.,.93,.8)*lamps*1.5+vec3(.52,.72,.95)*door*.6+vec3(.4)*rim;
+       diffuseColor.a=clamp(.105+.54*rim+.68*lamps+.31*door,.1,.94);
+       #include <opaque_fragment>
+      `)
+     }
+    }
     dome.position.set(x,1.72,z);room.add(dome)
     for(const t of [-1,1])rod(nickel,x+t*.197,1.711,z,.042,.026,0,Math.PI/2)
    }
+  }
+  if(furnitureOnly)return
   }
   contact(0,.006,.22,4.9,4.14)
   for(const s of [-1,1]){

@@ -1,0 +1,49 @@
+import * as T from 'three'
+import {studioSet} from './studio_set.js'
+import light from './studio_light.js'
+
+export const useStudio=!['plainFurniture','plainSuit','plainPrep'].some(k=>new URLSearchParams(location.search).has(k))
+export function placeStudio(room){
+ const values=atob(light)
+ const material=new T.MeshBasicMaterial({vertexColors:true})
+ material.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec3 seatPoint,seatNormal;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   seatPoint=position;seatNormal=normal;
+  `)
+  shader.fragmentShader='varying vec3 seatPoint,seatNormal;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+   vec3 N=normalize(seatNormal);
+   vec3 V=normalize(cameraPosition-seatPoint);
+   vec3 ray=reflect(-V,N);
+   vec2 light=seatPoint.xz+ray.xz*(3.4-seatPoint.y)/max(.01,ray.y);
+   float strip=min(abs(light.y-9.2),abs(light.y-12.75));
+   float gloss=(1.-smoothstep(.18,1.31,abs(light.x)))*(1.-smoothstep(.38,1.6,strip))*step(0.,ray.y);
+   float grazing=pow(1.-clamp(dot(N,V),0.,1.),3.);
+   vec3 cell=floor(seatPoint*480.);
+   float grain=fract(dot(fract(cell*.1031),fract(cell.yzx*.271))*87.);
+   float metal=smoothstep(.005,.048,outgoingLight.b-outgoingLight.r);
+   float window=(1.-smoothstep(.13,.55,abs(ray.x-.33)))*step(ray.z,-.54)*(1.-smoothstep(.19,.44,abs(ray.y)));
+   outgoingLight+=metal*(.33*gloss+.09*grazing+.013)+vec3(.043,.059,.08)*window;
+   outgoingLight*=.943+.114*grain;
+   float side=abs(abs(seatPoint.x)-1.56);
+   float seat=abs(seatPoint.y-1.136);
+   float seam=abs(seatPoint.y-1.75);
+   outgoingLight*=1.-.47*exp(-seat*22.)*smoothstep(.20,.41,side)-.24*exp(-seam*38.);
+   outgoingLight+=vec3(1.,.95,.86)*(.07*gloss+.017*grazing);
+   #include <opaque_fragment>
+  `)
+ }
+ let i=0
+ for(const geometry of studioSet(room)){
+  const c=geometry.attributes.color
+  for(let j=0;j<c.count;j++){
+   const l=(values.charCodeAt(i++)/255)**2.55
+   c.setXYZ(j,c.getX(j)*l,c.getY(j)*l*(1.02-.063*l),c.getZ(j)*l*(1.105-.21*l))
+  }
+  const mesh=new T.Mesh(geometry,material)
+  mesh.castShadow=true
+  mesh.renderOrder=-2
+  room.add(mesh)
+ }
+ if(i!==values.length)throw Error('Regenerate the preparation room lighting')
+}

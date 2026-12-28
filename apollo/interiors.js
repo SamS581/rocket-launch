@@ -1,3 +1,4 @@
+import {useStudio,placeStudio} from './studio.js'
 import {baked,lining} from './atelier.js'
 import {whiteRoom} from './white_room.js'
 import {preparation} from './preparation.js'
@@ -39,7 +40,10 @@ export function interior({room,box,rod,solid,sign},pad){
    box(steel,s*1.29,2.04,end,.09,3,.23)
   }
  }
- if(!pad)preparation({room,box,rod,solid})
+ if(!pad){
+  if(useStudio)placeStudio(room)
+  else preparation({room,box,rod,solid})
+ }
  for(const dz of [1.4,4.95]){
   const z=end+dz
   box(steel,0,floor+2.95,z,1.24,.09,1.84)

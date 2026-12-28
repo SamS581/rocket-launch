@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Shared room lighting and walking comparisons](apollo/FURNITURE.md)
+
 [Seated figure and walking comparisons](apollo/SITTER.md)
 
 [Preparation room light and material comparisons](apollo/ATELIER.md)
