@@ -659,6 +659,7 @@ function loop(time){
  if(mode==="surface")prints.step(x,z,yaw)
  cam.position.set(x,mode==="room"?1.59:mode==="van"?1.59+.51*T.MathUtils.smoothstep(z,4.92,7.08)+.61*T.MathUtils.smoothstep(1.48-z,0,1.06):1.57+height(x,z),z)
  cam.rotation.set(pitch,yaw,0,'YXZ')
+ if(mode==="van")bay.userData.frameCabin(cam)
  renderer.render(mode==="room"?padRoom:mode==="van"?bay:scene,cam)
  canvas.dataset.eye=[x,cam.position.y,z].map(n=>n.toFixed(3)).join(',')
  canvas.dataset.triangles=String(renderer.info.render.triangles)

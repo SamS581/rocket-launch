@@ -96,3 +96,42 @@ Run `python coach_test.py companyNew index.html` from apollo with the repository
 For the same 3.877 scene units from door to aisle, the [empty van](evidence/companyOld.json) took 7.44 seconds and the [occupied van](evidence/companyNew.json) took 8.86 seconds. Both recorded 19 draws including the restored frame, with 640 × 442 moving and 880 × 608 stopped. That is 2.55 versus 2.14 draws/s in a short Chromium software run. Motion is choppy and this sample cannot predict hardware performance.
 
 A temporary portable build from pack.py on localhost port 8337 passed journey_test.py --offline through splashdown, restart and the phone-width lunar revisit after initial loading. immersion_test.py and accessible_test.py passed too. Direct file access and physical mobile hardware were not tested.
+
+## Through the clear helmets
+
+The [NASA walkout photograph S69-39956](archive/0-4.jpg) shows the crew's faces through clear helmet bubbles. The dark cap at the temples is especially visible in the [KSC-69PC-365 rehearsal photograph](https://images.nasa.gov/details/69pc-365). See the [archive register](ARCHIVE.md) and [rehearsal source notes](PREPARATION.md). These are visual references for clothing and light. Both faces are original anonymous sculptures. No portraits, audio or new external media were used.
+
+Earlier eyes and lips were small separate pieces above an oval. The new continuous mesh shapes the jaw, socket, cheek, nose and upper lip. Skin colors follow those contours into shadow under the brow and cap. Softer reflections keep more of the face visible during the head turns. The figures still look stylized. The eyes and hands remain fixed, and the visor uses approximate highlights.
+
+The parked scene now batches the courtyard separately. Opaque seats and figures draw before covered wall layers, and the renderer omits the courtyard when all four camera corner rays point forward into the closed cabin. Turning toward the open doors restores the exterior. The mesh detail, moving and stopped resolution caps and shadow settings are unchanged outside the face revision.
+
+### Matched browser views
+
+Run `python coach_test.py trial index.html` from apollo with the repository root served on port 8158. The camera walks through the doors, turns to the bench, steps farther inside and looks across the aisle. It then turns back toward the entrance before the ride. The cue has faded in these captures. The road view depends on playback time.
+
+View | b253ef2 | Revised
+---|---|---
+Across | ![Earlier Across](evidence/portraitOldAcross.jpg) | ![Revised Across](evidence/portraitNewAcross.jpg)
+Aisle | ![Earlier Aisle](evidence/portraitOldAisle.jpg) | ![Revised Aisle](evidence/portraitNewAisle.jpg)
+Entry | ![Earlier Entry](evidence/portraitOldEntry.jpg) | ![Revised Entry](evidence/portraitNewEntry.jpg)
+Bench | ![Earlier Bench](evidence/portraitOldBench.jpg) | ![Revised Bench](evidence/portraitNewBench.jpg)
+Behind | ![Earlier Behind](evidence/portraitOldBehind.jpg) | ![Revised Behind](evidence/portraitNewBehind.jpg)
+Ride | ![Earlier Ride](evidence/portraitOldRide.jpg) | ![Revised Ride](evidence/portraitNewRide.jpg)
+Glance | ![Earlier Glance](evidence/portraitOldGlance.jpg) | ![Revised Glance](evidence/portraitNewGlance.jpg)
+Steps | ![Earlier Steps](evidence/portraitOldSteps.jpg) | ![Revised Steps](evidence/portraitNewSteps.jpg)
+Pavement | ![Earlier Pavement](evidence/portraitOldPavement.jpg) | ![Revised Pavement](evidence/portraitNewPavement.jpg)
+
+The first pair supplies the walking views at matching stops. The reverse view comes from a second pair at the same z of −2.051. In that repeat the first aisle stops differed by 0.227 scene units, so compare the identical moving sample instead of the final stop.
+
+### Software measurements
+
+Chromium, 1100 × 760 viewport, 640 × 442 moving buffer and 880 × 608 after release in both builds. Application draw counts include the restored frame for a complete walk.
+
+Segment | b253ef2 | Revised
+---|---|---
+Door to aisle, z 2.754 to −1.123 | [19 draws in 9.51 s](evidence/portraitOld.json) | [19 draws in 7.40 s](evidence/portraitNew.json)
+Repeat to moving sample, z 2.754 to −0.442 | [15 draws in 6.03 s](evidence/profileOld.json) | [15 draws in 5.15 s](evidence/profileNew.json)
+
+Separating and ordering geometry alone took 9.36 s in a preliminary trial. The retained build also skips the hidden courtyard. These are short runs subject to CPU load and input timing. The second pair on port 8348 records submitted triangle counts after the buffer dimensions. The revised moving sample still submits slightly more triangles (277,182 versus 275,078) with the denser faces. The timing does not isolate the cause of the improvement. Walking remains choppy.
+
+A temporary build generated with pack.py on localhost port 8348 passed journey_test.py --offline after initial loading, including all chapters, restart and a phone-width Moon revisit. immersion_test.py and accessible_test.py passed too. Direct file access, physical mobile devices and hardware GPU performance remain untested.

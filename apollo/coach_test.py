@@ -20,7 +20,7 @@ with sync_playwright() as pw:
   print(name,p.locator('canvas').get_attribute('data-eye'),flush=True)
   p.screenshot(path='evidence/'+label+name+'.jpg',quality=95)
   assert not errors,errors
- def read():return p.locator("canvas").evaluate("c=>[performance.now(),Number(c.dataset.frames),c.dataset.eye,c.width,c.height]")
+ def read():return p.locator("canvas").evaluate("c=>[performance.now(),Number(c.dataset.frames),c.dataset.eye,c.width,c.height,Number(c.dataset.triangles)]")
  for threshold,name in [(7.5,'Steps'),(4.85,'Pavement'),(2.85,'Entry'),(-.8,'Aisle')]:
   start=read()
   p.keyboard.down('w')
@@ -44,6 +44,9 @@ with sync_playwright() as pw:
  p.keyboard.up('w')
  p.mouse.move(360,280);p.mouse.down();p.mouse.move(526,407);p.mouse.up()
  shot('Across')
+ # Look back through the open doors to verify courtyard visibility.
+ p.mouse.move(80,407);p.mouse.down();p.mouse.move(960,280);p.mouse.up()
+ shot('Behind')
  choose(p,'#forward')
  p.wait_for_function("document.querySelector('canvas').dataset.ride>0",timeout=30000)
  shot('Ride')

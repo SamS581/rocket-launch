@@ -1,3 +1,4 @@
+import {portrait} from './portrait.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {recliner} from './recliner.js'
@@ -17,7 +18,7 @@ export function companions(room,contact){
  }
  const fabric=new T.MeshStandardMaterial({vertexColors:true,roughness:.79})
  const glass=new T.MeshPhongMaterial({color:0x8da6b9,specular:0xf9efdc,
-  shininess:74,transparent:true,opacity:.18,depthWrite:false})
+  shininess:74,transparent:true,opacity:.115,depthWrite:false})
  glass.onBeforeCompile=shader=>{
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
    vec3 eye=normalize(vViewPosition);
@@ -25,8 +26,8 @@ export function companions(room,contact){
    vec3 ray=inverseTransformDirection(reflect(-eye,normal),viewMatrix);
    float strip=(1.-smoothstep(.02,.12,abs(ray.x)))*smoothstep(.34,.68,ray.y);
    float band=(1.-smoothstep(.055,.26,abs(ray.y)))*smoothstep(.5,.94,abs(ray.x));
-   outgoingLight+=vec3(1.,.92,.74)*strip+.43*band;
-   diffuseColor.a+=.49*rim+.22*strip+.19*band;
+   outgoingLight+=vec3(1.,.92,.74)*strip+.23*band;
+   diffuseColor.a+=.49*rim+.15*strip+.08*band;
    #include <opaque_fragment>
   `)
  }
@@ -53,8 +54,8 @@ export function companions(room,contact){
     v=v*.89-.16*low+.19*(h-1.15)
     h=h*.957+.139-lap*(.085+.011*side)
     p.setXYZ(i,u,h,v)
-    const gain=(shade?shade.getX(i):1)*(.68+.29*T.MathUtils.smoothstep(h,1.24,1.75))
-    tones.push(c.r*gain,c.g*gain,c.b*gain)
+    const gain=(.68+.29*T.MathUtils.smoothstep(h,1.24,1.75))
+    tones.push(c.r*gain*(shade?.getX(i)??1),c.g*gain*(shade?.getY(i)??1),c.b*gain*(shade?.getZ(i)??1))
    }
    g.setAttribute('color',new T.Float32BufferAttribute(tones,3))
    g.computeVertexNormals()
@@ -68,28 +69,8 @@ export function companions(room,contact){
   function detail(color,u,h,v,w,r,d,tilt=0){
    solid(new T.SphereGeometry(1,12,8).scale(w,r,d).rotateZ(tilt),color,u,h,v)
   }
-  const skin=side>0?0xb57759:0x945d43
-  const face=new T.SphereGeometry(1,42,36)
-  const pos=face.attributes.position
-  for(let i=0;i<pos.count;i++){
-   const a=pos.getX(i),b=pos.getY(i),c=pos.getZ(i)
-   const cheek=Math.abs(a)-.42
-   const eye=Math.exp(-18*cheek*cheek-65*(b-.069)**2)
-   const jaw=1-.21*(1-T.MathUtils.smoothstep(b,-.93,-.18))
-   const nose=.037*Math.exp(-60*a*a-9*(b+.132)**2)
-   const chin=.026*Math.exp(-5*a*a-14*(b+.68)**2)
-   pos.setXYZ(i,.102*jaw*a,.137*b,.128*c+Math.max(c,0)*(nose+chin-.013*eye))
-  }
-  solid(face,skin,0,1.992,-.104)
-  for(const s of [-1,1]){
-   detail(0x3e2922,s*.038,2.025,.011,.028,.005,.008,s*-.14)
-   detail(0x775141,s*.037,2.001,.004,.021,.007,.009,s*.06)
-   detail(0x302522,s*.035,2.001,.013,.006,.005,.003)
-   detail(0x79422f,s*.012,1.963,.034,.005,.003,.004)
-   detail(0x211e20,s*.125,2.006,-.13,.021,.073,.081)
-  }
-  detail(0x693a31,0,1.934,.021,.029,.003,.007)
-  detail(0xa05a48,0,1.928,.021,.026,.004,.006)
+  solid(portrait(side),0xffffff,0,1.992,-.104)
+  for(const s of [-1,1])detail(0x211e20,s*.125,2.006,-.13,.021,.073,.081)
   const body=new T.Mesh(mergeGeometries(parts),fabric)
   body.castShadow=body.receiveShadow=true
   model.add(body)

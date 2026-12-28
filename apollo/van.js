@@ -15,11 +15,14 @@ export function departure(pad=false,ride=false){
  const room=new T.Scene(),parts=new Map()
  room.background=new T.Color(0x11233a)
  const ivory=0xede4ce,chrome=0x89949c,glass=0x172637,walnut=0x503528,red=0x98342c,black=0x171c21
+ const courtyard=[]
+ let outside=false
  function solid(g,c,x,y,z,rx=0,ry=0,rz=0){
   // Preserve shared vertices on curved upholstery and courtyard figures.
   if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i))
   g.rotateX(rx);g.rotateY(ry);g.rotateZ(rz);g.translate(x,y,z)
   if(!parts.has(c))parts.set(c,[])
+  g.userData.outside=outside
   parts.get(c).push(g)
  }
  function box(c,x,y,z,w,h,d,r=0,ry=0){
@@ -41,6 +44,7 @@ export function departure(pad=false,ride=false){
  coach({room,solid,box,rod,ride})
  trim({room,solid,box,rod},ride)
  if(!ride){
+ outside=true
  box(0x545660,0,-.13,0,33,.25,32)
  box(0xb4b2aa,0,.011,4.72,19,.05,7)
  box(0xe4aa36,0,.04,1.44,18,.012,.25)
@@ -66,6 +70,7 @@ export function departure(pad=false,ride=false){
   box(chrome,0,.145+i*.099,4.97+i*.42,2.56,.02,.045)
  }
  }
+ outside=false
  // White body and open double doors, with a walk-in aisle and facing benches.
  box(black,0,.429,-2.16,2.51,.32,5.15,.125)
  box(0x626464,0,.609,-2.16,2.36,.065,5.04)
@@ -141,6 +146,11 @@ export function departure(pad=false,ride=false){
  // Keep high-density furniture in separate bounds so that Three can
  // skip rows behind the visitor while retaining the complete silhouettes.
  function groups(list){
+  // Separate the loading court so opaque furnishings can reject hidden
+  // exterior fragments before the expensive material shaders run.
+  if(list.some(g=>g.userData.outside)&&list.some(g=>!g.userData.outside)){
+   return [true,false].flatMap(out=>Array.from(groups(list.filter(g=>g.userData.outside===out))))
+  }
   if(pad||ride||list.reduce((n,g)=>n+g.index.count,0)<18000)return [list]
   const tiles=new Map()
   for(const g of list){
@@ -314,6 +324,11 @@ export function departure(pad=false,ride=false){
     `)
    }
   }
+  if(!pad&&!ride){
+   if(list[0].userData.outside){courtyard.push(o);o.renderOrder=4}
+   else if([ivory,0x626464,black].includes(color))o.renderOrder=3
+   else if([walnut,glass,chrome].includes(color))o.renderOrder=2
+  }
   o.castShadow=o.receiveShadow=true;room.add(o)
  }
  room.add(new T.HemisphereLight(0xd6e7ff,0xb09884,1.04))
@@ -329,6 +344,23 @@ export function departure(pad=false,ride=false){
   for(const side of [-1,1]){
    const pane=new T.Mesh(new T.PlaneGeometry(4.17,.76),new T.MeshBasicMaterial({color:0xa4c4df,transparent:true,opacity:.073,depthWrite:false}))
    pane.rotation.y=-side*Math.PI/2;pane.position.set(1.074*side,2,-1.92);room.add(pane)
+  }
+ }
+ // Only omit the courtyard when every corner ray goes forward through
+ // the opaque cabin. Use a conservative opening inside the doorway.
+ if(courtyard.length){
+  const dir=new T.Vector3()
+  room.userData.frameCabin=cam=>{
+   const p=cam.position
+   let enclosed=p.z<1.35
+   if(enclosed)for(const x of [-1,1])for(const y of [-1,1]){
+    dir.set(x,y,0).applyMatrix4(cam.projectionMatrixInverse).applyQuaternion(cam.quaternion)
+    if(dir.z>=0){enclosed=false;continue}
+    const t=Math.min(0,.33-p.z)/dir.z
+    const h=p.y+t*dir.y
+    if(Math.abs(p.x+t*dir.x)>.98||h>2.53||h<.68)enclosed=false
+   }
+   for(const mesh of courtyard)mesh.visible=!enclosed
   }
  }
  return room
