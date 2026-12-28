@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Transfer van • boarding and passenger views](apollo/LINING.md)
+
 [Dust and grazing sunlight • walking comparisons](apollo/DUST.md)
 
 [Folded exterior • actual approach views](apollo/MANTLE.md)

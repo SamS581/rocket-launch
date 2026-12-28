@@ -227,7 +227,7 @@ export function departure(pad=false,ride=false){
    const cushion=color===0xe6dfcc
    const finish=!pad&&!ride&&(color===0xd7d6ce||color===0xbab4a4)
    if(cushion)o.material.roughness=.89
-   o.material.customProgramCacheKey=()=>carriage?'carriage':finish?'room-finish':linoleum?'waxed':cushion?'seat-canvas':color===walnut?'van-walnut':'van-grain'
+   o.material.customProgramCacheKey=()=>carriage?'carriage'+color:finish?'room-finish':linoleum?'waxed':cushion?'seat-canvas':color===walnut?'van-walnut':'van-grain'
    o.material.onBeforeCompile=shader=>{
     shader.vertexShader='varying vec3 samplePoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nsamplePoint=position;')
     shader.fragmentShader='varying vec3 samplePoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
@@ -278,6 +278,29 @@ export function departure(pad=false,ride=false){
      `:''}
      diffuseColor.rgb*=.74+.26*smoothstep(.65,1.62,samplePoint.y);
     `)
+    if(color===0x76513c||color===0xb8ae96){
+     shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+      vec3 loc=samplePoint;
+      vec3 n=inverseTransformDirection(normal,viewMatrix);
+      float dist=abs(mod(loc.z+1.205,1.43)-.715);
+      float aperture=1.-smoothstep(.27,.58,dist);
+      float sky=aperture*smoothstep(1.07,1.8,loc.y);
+      ${color===0x76513c?`
+       // Blurred strip reflections in the rolled vinyl.
+       vec3 ray=reflect(normalize(loc-cameraPosition),n);
+       vec2 hit=loc.xz+ray.xz*(2.49-loc.y)/max(.05,ray.y);
+       float along=abs(mod(hit.y+1.16,1.5)-.75);
+       float gloss=exp(-2.2*hit.x*hit.x-3.7*along*along)*smoothstep(.13,.65,ray.y);
+       float joint=1.-smoothstep(.59,.71,dist);
+       outgoingLight*=.56+.29*joint;
+       outgoingLight+=diffuseColor.rgb*(vec3(.37,.44,.57)*sky+vec3(.85,.75,.64)*gloss);
+      `:`
+       float edge=1.-smoothstep(.23,.34,abs(loc.y-2.04));
+       outgoingLight+=diffuseColor.rgb*edge*(.24+sky*.4)*vec3(.87,.94,1.);
+      `}
+      #include <opaque_fragment>
+     `)
+    }
     if(linoleum)floorFinish(shader)
    }
   }
@@ -330,7 +353,11 @@ export function departure(pad=false,ride=false){
    else if([ivory,0x626464,black].includes(color))o.renderOrder=3
    else if([walnut,glass,chrome].includes(color))o.renderOrder=2
   }
-  o.castShadow=o.receiveShadow=true;room.add(o)
+  o.castShadow=true
+  // The hard roof spotlight cuts diagonally through the upholstered seats.
+  // Use their baked cushion contacts and diffuse cabin light instead.
+  o.receiveShadow=color!==0x76513c
+  room.add(o)
  }
  room.add(new T.HemisphereLight(0xd6e7ff,0xb09884,1.04))
  const key=new T.SpotLight(0xffefd8,108,20,1.06,.48)

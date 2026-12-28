@@ -4,18 +4,47 @@ import * as T from 'three'
 // fabrics, upholstery and fittings are original interpretive scenery.
 export function coach({room,solid,rod,box,ride}){
  const satin=0xb8ae96,steel=0x89949c,leather=0x76513c,welt=0xa67b54
+ // A shallow upholstered crown, lit from three frosted strips. Bake the
+ // diffuse gradient on the grid so walking does not need extra lights.
+ const roof=new T.PlaneGeometry(1,1,26,64)
+ const rp=roof.attributes.position,tones=[]
+ function crown(x,z){
+  const gather=Math.sin((z+.25)*Math.PI/.375)
+  return 2.551-.118*Math.pow(Math.abs(x),3)+.008*Math.exp(-24*gather*gather)
+ }
+ for(let i=0;i<rp.count;i++){
+  const x=rp.getX(i)*2.02,z=rp.getY(i)*4.72-2.11
+  rp.setXYZ(i,x,crown(x,z),z)
+  const along=Math.max(0,Math.abs(z+1.91-1.5*Math.round((z+1.91)/1.5))-.39)
+  const fall=Math.exp(-4.7*Math.hypot(x,along))
+  const shade=.40+.76*fall-.29*x*x
+  tones.push(shade,shade*.81,shade*.59)
+ }
+ roof.computeVertexNormals()
+ roof.setAttribute('color',new T.Float32BufferAttribute(tones,3))
+ const lining=new T.Mesh(roof,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}))
+ room.add(lining)
+ for(let j=-5;j<=6;j++){
+  const z=-2.125+j*.375
+  const line=Array.from({length:19},(_,i)=>{
+   const x=(i-9)*.105
+   return new T.Vector3(x,crown(x,z)-.012,z)
+  })
+  solid(new T.TubeGeometry(new T.CatmullRomCurve3(line),22,.003,5),0x997554,0,0,0)
+ }
  if(!ride)doorPainting(room)
  function curtain(x,y,z,w,h,angle,folds,phase){
-  const g=new T.PlaneGeometry(1,1,folds*10,20)
+  const g=new T.PlaneGeometry(1,1,folds*9,16)
   const p=g.attributes.position,colors=[]
   for(let i=0;i<p.count;i++){
    const u=g.attributes.uv.getX(i),v=g.attributes.uv.getY(i)
    const a=u*folds*6.283+.43*Math.sin(13*u+phase)+.36*Math.cos(6*v+phase+u*7)
    const crease=Math.cos(a)+.19*Math.sin(a*2+v)
-   const tuck=.91+.09*Math.cos(6.28*v)+.035*Math.sin(3*v+phase)
+   const tied=w<.27?Math.exp(-((v-.42)**2)*24):0
+   const tuck=.91-.39*tied+.09*Math.cos(6.28*v)+.035*Math.sin(3*v+phase)
    const hem=v<.051||v>.949
    p.setXYZ(i,(u-.5)*w*tuck+.012*Math.sin(4*v+phase)*Math.sin(v*Math.PI),
-    (v-.5)*h+.008*Math.sin(17*u+phase)*(1-v),.022*crease+.008*Math.cos(8*u+v*4)+(hem?.004:0))
+    (v-.5)*h+.008*Math.sin(17*u+phase)*(1-v),.022*crease*(1-.49*tied)+.008*Math.cos(8*u+v*4)+(hem?.004:0))
    const shade=(.76+.29*crease)*(hem?.78:1)*(1-.38*v**6-.21*(1-v)**5)
    colors.push(shade,shade,shade)
   }
@@ -24,21 +53,24 @@ export function coach({room,solid,rod,box,ride}){
  }
  function bolster(s,z,back){
   const w=back?.155:.58,h=back?.56:.152,d=1.37
-  const g=new T.BoxGeometry(w,h,d,back?5:12,back?12:5,88)
+  const g=new T.BoxGeometry(w,h,d,back?4:12,back?12:4,78)
   const p=g.attributes.position,limit=new T.Vector3(w/2-.051,h/2-.051,d/2-.051)
   const min=limit.clone().negate(),v=new T.Vector3(),q=v.clone(),colors=[]
   for(let i=0;i<p.count;i++){
    v.fromBufferAttribute(p,i);q.copy(v).clamp(min,limit)
    v.sub(q).setLength(.051).add(q)
    const t=back?v.y/h:v.x/w,face=back?-s*v.x/w:v.y/h
-   const u=v.z/.18,groove=Math.exp(-10*Math.sin(Math.PI*u)**2)
+   const u=v.z/.18,groove=Math.exp(-6*Math.cos(Math.PI*u)**2)
    const tuck=Math.exp(-48*t*t-14*Math.sin(Math.PI*u)**2)
-   const depth=(.022-.021*groove-.009*tuck+.002*Math.cos(u*16+7*t))*
+   const depth=(.028-.023*groove-.018*tuck+.003*Math.cos(u*16+7*t)+.004*Math.cos(t*7))*
     T.MathUtils.smoothstep(face,.18,.5)*(1-4*t*t)
    if(back)v.x-=s*(depth-.071*v.y)
    else v.y+=depth
    p.setXYZ(i,v.x,v.y,v.z)
-   const shade=(.99-.33*groove-.36*tuck)*(back?.71+.28*(t+.5):.93-.34*s*t)
+   const occupied=Math.exp(-(((v.z+z+(s>0?3.52:2.79))/.51)**2))
+   const bag=Math.exp(-(((v.z+z+(s>0?.58:3.66))/.34)**2))
+   const occlusion=1-(.72*occupied+.49*bag)*(back?.7-t:.86)
+   const shade=occlusion*(.99-.32*groove-.38*tuck)*(back?.71+.28*(t+.5):.93-.34*s*t)
    colors.push(shade,shade,shade)
   }
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals()
@@ -67,13 +99,24 @@ export function coach({room,solid,rod,box,ride}){
   }else curtain(s*.625,1.96,.184,1.11,.78,Math.PI,12,s)
   for(let j=0;j<3;j++){
    const z=-.49-1.43*j
-   for(const k of [-1,1])curtain(s*.971,2.04,z+k*.53,.228,.646,-s*Math.PI/2,4,k+j)
+   for(const k of [-1,1]){
+    curtain(s*.971,2.04,z+k*.53,.261,.646,-s*Math.PI/2,4,k+j)
+    const band=new T.CylinderGeometry(1,1,.048,16,1,true).scale(.049,1,.083)
+    solid(band,0x997554,s*.971,1.988,z+k*.53)
+    for(const y of [1.967,2.009]){
+     const rim=new T.TorusGeometry(1,.035,5,16).scale(.049,.083,.075)
+     solid(rim,welt,s*.971,y,z+k*.53,Math.PI/2)
+    }
+   }
    for(const y of [1.709,2.375]){
     box(0x292827,s*1.031,y,z,.074,.045,1.394,.009)
     box(steel,s*.994,y+.009,z,.023,.014,1.376,.004)
    }
    bolster(s,z,true);bolster(s,z,false)
-   rod(welt,s*.557,1.158,z,.008,1.284,Math.PI/2)
+   // Continuous welt around the front and both rolled corners.
+   const lip=[[-.68,.91],[-.67,.63],[-.648,.57],[-.58,.556],[.58,.556],[.648,.57],[.67,.63],[.68,.91]]
+   const path=new T.CatmullRomCurve3(lip.map(([u,x])=>new T.Vector3(s*x,1.157,z+u)))
+   solid(new T.TubeGeometry(path,32,.007,6),welt,0,0,0)
    rod(welt,s*1.018,1.702,z,.008,1.28,Math.PI/2)
   }
  }
