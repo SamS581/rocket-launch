@@ -146,7 +146,7 @@ export function departure(pad=false,ride=false){
   for(const g of list){
    g.computeBoundingSphere()
    const {x,z}=g.boundingSphere.center
-   const id=z<4?0:z<8?1:z<11.4?(x<0?2:3):(x<0?4:5)
+   const id=z<.5?(x<0?6:7):z<4?0:z<8?1:z<11.4?(x<0?2:3):(x<0?4:5)
    if(!tiles.has(id))tiles.set(id,[])
    tiles.get(id).push(g)
   }
@@ -212,10 +212,11 @@ export function departure(pad=false,ride=false){
   }
   if(color===glass)glazing(o.material)
   if(color===0xe9e6dd||upholstery.has(color)||color===chrome||color===ivory){
+   const carriage=color===0x76513c||color===0xb8ae96||color===ivory&&!pad
    const cushion=color===0xe6dfcc
    const finish=!pad&&!ride&&(color===0xd7d6ce||color===0xbab4a4)
    if(cushion)o.material.roughness=.89
-   o.material.customProgramCacheKey=()=>finish?'room-finish':linoleum?'waxed':cushion?'seat-canvas':color===walnut?'van-walnut':'van-grain'
+   o.material.customProgramCacheKey=()=>carriage?'carriage':finish?'room-finish':linoleum?'waxed':cushion?'seat-canvas':color===walnut?'van-walnut':'van-grain'
    o.material.onBeforeCompile=shader=>{
     shader.vertexShader='varying vec3 samplePoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nsamplePoint=position;')
     shader.fragmentShader='varying vec3 samplePoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
@@ -225,6 +226,18 @@ export function departure(pad=false,ride=false){
      noise+=dot(noise,noise.yzx+33.33);
      float fleck=fract((noise.x+noise.y)*noise.z);
      diffuseColor.rgb*=.93+.14*fleck;
+     ${carriage?`
+      vec3 p=samplePoint;
+      float side=abs(p.x);
+      float inside=(1.-smoothstep(.15,.56,p.z))*smoothstep(-4.7,-4.35,p.z);
+      float rim=smoothstep(.58,1.16,side);
+      float seam=1.-smoothstep(.0,.128,abs(p.y-1.196));
+      float valance=smoothstep(2.28,2.56,p.y);
+      float endFade=1.-smoothstep(-4.51,-3.92,p.z);
+      float ambient=1.-rim*(.49*seam+.45*valance+.18)-.25*endFade;
+      float daylight=exp(-abs(p.y-1.77)*3.)*rim;
+      diffuseColor.rgb*=mix(vec3(1.),vec3(ambient)+daylight*vec3(.04,.13,.24),inside);
+     `:''}
      ${finish?`
       // Bounce fades under padded arms and behind the two rows of chairs.
       vec3 q=samplePoint;

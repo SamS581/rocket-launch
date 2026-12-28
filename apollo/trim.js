@@ -139,13 +139,34 @@ export function trim({room,solid,box,rod},ride){
 // view-dependent bands on the glass rather than an environment photograph.
 export function glazing(material){
  material.onBeforeCompile=shader=>{
-  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+  shader.vertexShader='varying vec3 panePoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npanePoint=position;')
+  shader.fragmentShader='varying vec3 panePoint;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
    vec3 ray=reflect(-normalize(vViewPosition),normal);
    ray=inverseTransformDirection(ray,viewMatrix);
    float strip=abs(ray.y-.42);
    float reflection=.013*max(0.,ray.y)+.047*(1.-smoothstep(.01,.07,strip));
    reflection*=.4+.6*smoothstep(.16,.91,cos(ray.x*11.+ray.z*6.));
    outgoingLight+=vec3(.91,.96,1.)*reflection;
+   // Approximate the opposite padded wall and ceiling in the parked
+   // side windows. Intersect reflected sightlines with the scenic planes.
+   if(panePoint.z<.22 && abs(panePoint.x)>1. && panePoint.z> -4.15){
+    vec3 wall=panePoint+ray*(2.04/max(.04,abs(ray.x)));
+    float bay=abs(mod(wall.z+.49+.715,1.43)-.715);
+    float join=smoothstep(.42,.53,bay);
+    float frame=1.-smoothstep(.025,.065,abs(wall.y-1.7));
+    float width=smoothstep(-4.35,-4.06,wall.z)*(1.-smoothstep(.11,.32,wall.z));
+    float pleat=.66+.34*cos(104.*bay+sin(7.*wall.y));
+    float channels=.8+.2*cos(wall.z*35.);
+    vec3 vinyl=vec3(.082,.035,.018)*channels*smoothstep(.98,1.44,wall.y);
+    vec3 curtains=vec3(.09,.077,.052)*join*pleat+vec3(.008,.011,.018);
+    vec3 reflected=mix(vinyl,curtains,smoothstep(1.65,1.74,wall.y))+.08*frame;
+    reflected=mix(reflected,vec3(.115,.086,.055),smoothstep(2.31,2.53,wall.y));
+    vec3 roof=panePoint+ray*((2.49-panePoint.y)/max(.02,ray.y));
+    float lens=1.-smoothstep(.066,.18,abs(roof.x));
+    lens*=1.-smoothstep(.44,.56,abs(mod(roof.z+1.16,1.5)-.75));
+    lens*=step(-3.96,roof.z)*step(roof.z,.11)*step(.02,ray.y);
+    outgoingLight=outgoingLight*.6+width*reflected+vec3(.38,.31,.21)*lens;
+   }
    #include <opaque_fragment>
   `)
  }

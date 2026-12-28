@@ -20,10 +20,21 @@ with sync_playwright() as pw:
   print(name,p.locator('canvas').get_attribute('data-eye'),flush=True)
   p.screenshot(path='evidence/'+label+name+'.jpg',quality=95)
   assert not errors,errors
+ def read():return p.locator("canvas").evaluate("c=>[performance.now(),Number(c.dataset.frames),c.dataset.eye,c.width,c.height]")
  for threshold,name in [(7.5,'Steps'),(4.85,'Pavement'),(2.85,'Entry'),(-.8,'Aisle')]:
+  start=read()
   p.keyboard.down('w')
+  if name=="Aisle":
+   p.wait_for_function("()=>Number(document.querySelector('canvas').dataset.eye.split(',')[2])<.9")
+   moving=read()
   p.wait_for_function("z=>Number(document.querySelector('canvas').dataset.eye.split(',')[2])<z",arg=threshold,timeout=65000)
   p.keyboard.up('w')
+  p.wait_for_function("w=>document.querySelector('canvas').width===w",arg=start[3])
+  if name=="Aisle":
+   import json
+   end=read()
+   with open("evidence/"+label+".json","w") as out:
+    json.dump(dict(start=start,moving=moving,end=end,drawsPerSecond=1000*(end[1]-start[1])/(end[0]-start[0])),out,indent=2)
   shot(name)
  p.mouse.move(250,230);p.mouse.down();p.mouse.move(589,351);p.mouse.up()
  shot('Bench')
