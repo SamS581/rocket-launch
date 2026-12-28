@@ -2,7 +2,7 @@ import {powder} from './powder.js'
 import * as T from 'three'
 
 // Horizontal projection keeps impressions attached across changes in elevation.
-export function regolith(material,random,contacts,renderer,lunarFilm,mare,contactMap,clods){
+export function regolith(material,random,contacts,renderer,lunarFilm,mare,contactMap,clods,chips){
  const dust=powder()
  const sheet=document.createElement('canvas')
  sheet.width=sheet.height=2048
@@ -95,10 +95,11 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare,contac
  material.onBeforeCompile=s=>{
   if(contactMap)s.uniforms.groundOcclusion={value:contactMap}
   if(mare)s.uniforms.mare={value:mare}
+  s.uniforms.chips={value:chips}
   s.uniforms.clods={value:clods}
   s.uniforms.lunarFilm={value:lunarFilm}
   s.uniforms.tracks={value:map};s.uniforms.walked=visible
-  s.fragmentShader=(contactMap?'uniform sampler2D groundOcclusion;':'')+(mare?'uniform sampler2D mare;':'')+'uniform sampler2D clods; uniform sampler2D lunarFilm; uniform sampler2D tracks; uniform float walked;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+  s.fragmentShader=(contactMap?'uniform sampler2D groundOcclusion;':'')+(mare?'uniform sampler2D mare;':'')+'uniform sampler2D chips; uniform sampler2D clods; uniform sampler2D lunarFilm; uniform sampler2D tracks; uniform float walked;\n'+s.fragmentShader.replace('#include <map_fragment>',`
    #include <map_fragment>
    vec2 p=vMapUv/.48;
    float streak=texture2D(map,mat2(.061,.049,-.049,.061)*p).g;
@@ -142,7 +143,12 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare,contac
    float facing=clamp(dot(normal,mat3(viewMatrix)*vec3(0.,1.,0.)),0.,1.);
    vec3 bounce=diffuseColor.rgb*vec3(.045,.049,.054)*(1.45-.55*facing);
    outgoingLight=outgoingLight*clamp(response,.75,1.68)*(1.12+.29*opposition)+bounce;
+   // One untiled field. Leave compressed footprints and shaded ground legible.
+   float fieldEdge=1.-smoothstep(10.5,11.98,max(abs(p.x),abs(p.y)));
+   float chipsLight=texture2D(chips,p/24.+.5).r-.502;
    float visibleSun=smoothstep(.01,.14,outgoingLight.g);
+   float exposed=fieldEdge*smoothstep(.26,.49,tread)*(.23+.77*visibleSun);
+   outgoingLight*=mix(1.,clamp(1.+2.28*chipsLight,.135,2.2),exposed);
    outgoingLight*=mix(1.,clamp(.11+1.95*reliefDust.r,.18,1.85),.32+.6*visibleSun);
    ${mare?`
     // Ground-fixed low-angle visibility. The broad surface normals and

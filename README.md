@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Lunar soil • Blender fragment study and walking comparisons](apollo/FRAGMENTS.md)
+
 [Walkout • the group by the transfer van](apollo/DAWN.md)
 
 [Eagle window • earlier and revised browser views](apollo/VISTA.md)
