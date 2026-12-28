@@ -492,7 +492,7 @@ new GLTFLoader().load(asset('eagle.glb'),gltf=>{
  const model=gltf.scene,bounds=new T.Box3().setFromObject(model),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3())
  console.log('Display model bounds',size.toArray(),center.toArray())
  model.position.set(-center.x,-bounds.min.y,-center.z)
- model.traverse(obj=>{if(obj.isMesh){obj.castShadow=obj.receiveShadow=true;const m=obj.material
+ model.traverse(obj=>{if(obj.isMesh&&gltf.parser.associations.has(obj)){obj.castShadow=obj.receiveShadow=true;const m=obj.material
  if(dressed)finishDisplay(gltf,obj,crease,foldMap)
  else drape(m,foldMap)
  }})
