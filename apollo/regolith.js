@@ -2,7 +2,7 @@ import {powder} from './powder.js'
 import * as T from 'three'
 
 // Horizontal projection keeps impressions attached across changes in elevation.
-export function regolith(material,random,contacts,renderer,lunarFilm){
+export function regolith(material,random,contacts,renderer,lunarFilm,mare){
  const dust=powder()
  const sheet=document.createElement('canvas')
  sheet.width=sheet.height=2048
@@ -93,9 +93,10 @@ export function regolith(material,random,contacts,renderer,lunarFilm){
  update(map,0,0)
  const visible={value:1}
  material.onBeforeCompile=s=>{
+  if(mare)s.uniforms.mare={value:mare}
   s.uniforms.lunarFilm={value:lunarFilm}
   s.uniforms.tracks={value:map};s.uniforms.walked=visible
-  s.fragmentShader='uniform sampler2D lunarFilm; uniform sampler2D tracks; uniform float walked;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+  s.fragmentShader=(mare?'uniform sampler2D mare;':'')+'uniform sampler2D lunarFilm; uniform sampler2D tracks; uniform float walked;\n'+s.fragmentShader.replace('#include <map_fragment>',`
    #include <map_fragment>
    vec2 p=vMapUv/.48;
    float streak=texture2D(map,mat2(.061,.049,-.049,.061)*p).g;
@@ -136,6 +137,14 @@ export function regolith(material,random,contacts,renderer,lunarFilm){
    float facing=clamp(dot(normal,mat3(viewMatrix)*vec3(0.,1.,0.)),0.,1.);
    vec3 bounce=diffuseColor.rgb*vec3(.045,.049,.054)*(1.45-.55*facing);
    outgoingLight=outgoingLight*clamp(response,.75,1.68)*(1.27+.48*opposition)+bounce;
+   ${mare?`
+    // Ground-fixed low-angle visibility. The broad surface normals and
+    // object shadows stay live, with a gentle fade outside the relief map.
+    float baked=texture2D(mare,p/48.+.5).r;
+    float fade=1.-smoothstep(19.,23.,max(abs(p.x),abs(p.y)));
+    float detail=mix(1.,2.45*baked*baked,.93*fade);
+    outgoingLight*=detail*mix(1.,.86,fade);
+   `:''}
    #include <opaque_fragment>
   `)
  }

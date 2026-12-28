@@ -1,3 +1,4 @@
+import {renewed,mantle,fans} from './mare.js'
 import {plain,groundSampler} from './plain.js'
 import {foldedFlag} from './banner.js'
 import {garment,shoulderPatch} from './garment.js'
@@ -107,7 +108,7 @@ function height(x,z){
   const d=Math.hypot(x-u,z-v)/r*(1+.15*broken)
   h+=r*(.048*Math.exp(-((d-1)**2)*19)-.18*Math.max(0,1-d*d))
  }
- h+=terrain.relief(x,z,broken)-Math.max(0,dist-65)*.017
+ h+=mantle(x,z)+terrain.relief(x,z,broken)-Math.max(0,dist-65)*.017
  for(const [u,v] of groundMarks){
   const d=(x-u)**2+(z-v)**2
   if(d<1.44)return T.MathUtils.lerp(-.035+.009*broken,h,T.MathUtils.smoothstep(d,.34,1.44))
@@ -169,16 +170,37 @@ for(let i=0;i<2150;i++){
  if(d<11.6)contacts.push([x,z,r])
  add(fragment(r,x,z),stone[i%4],x,surfaceY(x,z)-.06*r,z,rand()*.5,rand()*6)
 }
-terrain.scatter((x,z,r,rx,ry)=>{
+function debris(x,z,r,rx,ry){
  if(Math.max(Math.abs(x),Math.abs(z))<11.6)contacts.push([x,z,r])
  add(fragment(r,x,z),stone[Math.floor(ry*4)%4],x,surfaceY(x,z)-.09*r,z,rx,ry)
-})
-batch()
+}
+terrain.scatter(debris)
+fans(debris)
+if(renewed){
+ // Spatially cull full rock groups behind the eye. Keep the original
+ // linear colors, face normals and roughness in one shared material.
+ const blocks=new Map(),center=new T.Vector3()
+ const stoneFinish=stone[0].clone()
+ stoneFinish.color.setHex(0xffffff)
+ stoneFinish.vertexColors=true
+ for(const [m,list] of buckets)for(const g of list){
+  g.computeBoundingBox()
+  g.boundingBox.getCenter(center)
+  const key=Math.floor(center.x/7)+32*Math.floor(center.z/7)
+  if(!blocks.has(key))blocks.set(key,[])
+  const rgb=new Float32Array(3*g.attributes.position.count)
+  for(let i=0;i<rgb.length;i+=3)m.color.toArray(rgb,i)
+  g.setAttribute('color',new T.BufferAttribute(rgb,3))
+  blocks.get(key).push(g)
+ }
+ for(const list of blocks.values())mesh(mergeGeometries(list),stoneFinish)
+ buckets.clear()
+}else batch()
 const landscape=new Set(scene.children)
 const lunarFilm=grains(window.assets?.['AS11-40-5878']||'archive/AS11-40-5878.jpg',()=>{
  dirty=true;document.body.dataset.grains='ready'
 })
-const prints=regolith(soil,rand,contacts,renderer,lunarFilm)
+const prints=regolith(soil,rand,contacts,renderer,lunarFilm,renewed?map("mare.jpg"):null)
 const foil=mat(0xb3aba0,.35,.36),white=mat(0xb4b3ae),trim=mat(0x989792),black=mat(0x26272a),blue=mat(0x4a5364)
 function box(m,x,y,z,w,h,d,r=.015,rx=0,ry=0,rz=0){
  add(new RoundedBoxGeometry(w,h,d,1,r),m,x,y,z,rx,ry,rz)

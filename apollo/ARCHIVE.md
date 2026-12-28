@@ -68,3 +68,7 @@ The seismic display uses a grayscale derivative of the copper blanket in AS11-40
 ## Preparation room wall material
 
 NASA Kennedy Space Center, [69PC-365](https://images.nasa.gov/details/69pc-365), July 3, 1969. [NASA medium JPEG](https://images-assets.nasa.gov/image/69pc-365/69pc-365~medium.jpg) · [NASA educational media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). The source record credits NASA with no separate rights holder listed. The preparation room uses a small region of the pale wall above the fitting, remapped onto rounded panels and relit in Blender. No person or insignia was taken from this source for the material. The floor, light, trim and room arrangement are interpretations. NASA does not endorse this exhibit.
+
+## Tranquility panorama reference
+
+NASA Johnson Space Center [JSC2008E040725](https://images.nasa.gov/details/jsc2008e040725) · [NASA panorama](https://images-assets.nasa.gov/image/jsc2008e040725/jsc2008e040725~medium.jpg) · [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). The NASA catalog lists Harnett in the photographer field and identifies Neil Armstrong as the maker of the original Apollo 11 frames AS11-40-5954 through 5961. NASA imagery specialists stitched the frames, removed interfering flare and darkened the sky. Used for visual comparison only. The new relief and light map are original. No panorama pixels or external elevation data are redistributed.

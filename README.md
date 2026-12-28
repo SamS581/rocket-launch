@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Lunar terrain and walking comparisons](apollo/MARE.md)
+
 [Shared room lighting and walking comparisons](apollo/FURNITURE.md)
 
 [Seated figure and walking comparisons](apollo/SITTER.md)
