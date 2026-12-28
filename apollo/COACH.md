@@ -8,7 +8,7 @@ The near door shows a light gathered curtain, dark brown inset, bright edging an
 
 The folded door fabric now continues as window curtains in the walking and seated scenes. Shallow channels and dimples shape the cushions around the buttons. The benches have a stronger sheen than the curtains. Framed diffusers, a second pool of warm light, ribbed step surfaces and mottled pavement replace flat surfaces in the earlier reconstruction.
 
-The facing benches, curtain layout, light levels, wood finish and placement of carry cases are artistic estimates. The van remains empty. The change to a seated view and the compressed road sequence remain cinematic cuts.
+The facing benches, curtain layout, light levels, wood finish and placement of carry cases are artistic estimates. The van was empty in this early study. The change to a seated view and the compressed road sequence remain cinematic cuts.
 
 ## Portable walking comparison
 
@@ -40,7 +40,7 @@ The portable build completed all 22 chapters, restart and the phone-width lunar 
 
 In [NASA S69-39956](archive/0-4.jpg) the open door frames gathered fabric on a rail, divided dark glazing and a circular picture below the red sign. The revised entrance picks up these shapes with individual curtain rings, a window divider and an original painted Earth and lunar landscape in the circular field. The landscape deliberately differs from the historic insignia. See the [NASA archive credit and terms](ARCHIVE.md). No new third-party media or audio were added.
 
-Inside, shaped curtain edges, darker upholstery channels, a stepped ceiling lining, recessed trim and ribs under the lights continue into the ride. Cool window light falls across warm seating. On the parked van, reflected sightlines intersect simplified opposite wall and ceiling planes to suggest upholstery, curtains and overhead lights. These reflections move with the visitor but omit luggage and people. The bench layout, light colors and cabin details remain artistic estimates. The empty cabin, opaque parked windows and cut to the seated view are visible limitations.
+Inside, shaped curtain edges, darker upholstery channels, a stepped ceiling lining, recessed trim and ribs under the lights continue into the ride. Cool window light falls across warm seating. On the parked van, reflected sightlines intersect simplified opposite wall and ceiling planes to suggest upholstery, curtains and overhead lights. These reflections move with the visitor but omit luggage and people. The bench layout, light colors and cabin details remain artistic estimates. The then-empty cabin, opaque parked windows and cut to the seated view are visible limitations.
 
 ### Walking comparison
 
@@ -67,3 +67,32 @@ Repeat | [9.66 s, 1.86 draws/s](evidence/passageOld.json) | [6.99 s, 2.72 draws/
 The repeat on port 8328 sampled the same z of −0.426 at 880 × 608 before and 640 × 442 after, returning to 880 × 608 on release. These are short application draw counts including the restored frame. The step cap makes elapsed walking time sensitive to draw rate and the software view remains choppy.
 
 In a disposable copy, pack.py generated a portable edition. On localhost port 8327 journey_test.py --offline passed all 22 chapters after initial loading, including restart and a phone-width Moon revisit. immersion_test.py and accessible_test.py passed. Direct file access, physical mobile and hardware GPU performance remain untested.
+
+## Sharing the ride
+
+The passenger study uses [NASA S69-39956](archive/0-4.jpg) for the light clothing, dark head coverings, clear bubbles and ochre shoe covers seen on the walk to the van. [KSC-69PC-365](https://images.nasa.gov/details/69pc-365) informs the way fabric gathers over a bent knee. See the [archive register](ARCHIVE.md) and [rehearsal credits and usage](PREPARATION.md). These photographs do not establish a seating chart. No additional photographs, recordings or external models are included.
+
+Two anonymous exhibit figures share the facing benches. The hand positions, eyes, posture and staggered glances are original staging. They do not portray named crew members. One case moved toward the entrance to leave space on the bench. The head movements use the existing ride clock and stop under the reduced-motion preference. The figures keep the same seats when the view cuts from standing to sitting.
+
+The suits adapt the [preparation display](SEATED_SUIT.md) to the lower ceiling and shorter bench. Each body and each head uses a merged mesh with baked fabric tones. Glass highlights are an approximation. The figures remain mannequin-like close up, with fixed eyes and hands. Cloth can intersect the cushion, and the simple reflections in the parked windows omit the passengers. The aisle has no body collision model.
+
+### Walking and looking across
+
+Chromium screenshots from the root web entry. The test walks with W and turns by mouse. The stops through the aisle match to three decimals, including the eye height change from 1.590 to 2.200 scene units. The later look across the aisle also matches at z −2.051. The road background is time dependent.
+
+View | 588446c | Occupied van
+---|---|---
+Steps | ![Earlier Steps](evidence/companyOldSteps.jpg) | ![Revised Steps](evidence/companyNewSteps.jpg)
+Pavement | ![Earlier Pavement](evidence/companyOldPavement.jpg) | ![Revised Pavement](evidence/companyNewPavement.jpg)
+Entry | ![Earlier Entry](evidence/companyOldEntry.jpg) | ![Revised Entry](evidence/companyNewEntry.jpg)
+Aisle | ![Earlier Aisle](evidence/companyOldAisle.jpg) | ![Revised Aisle](evidence/companyNewAisle.jpg)
+Bench | ![Earlier Bench](evidence/companyOldBench.jpg) | ![Revised Bench](evidence/companyNewBench.jpg)
+Across | ![Earlier Across](evidence/companyOldAcross.jpg) | ![Revised Across](evidence/companyNewAcross.jpg)
+Ride | ![Earlier Ride](evidence/companyOldRide.jpg) | ![Revised Ride](evidence/companyNewRide.jpg)
+Mid-ride | ![Earlier ride](evidence/companyOldGlance.jpg) | ![Revised ride](evidence/companyNewGlance.jpg)
+
+Run `python coach_test.py companyNew index.html` from apollo with the repository root on port 8158. The saved pair used port 8338 with sequential runs of both bundles and the same test script. An earlier overlapping run was excluded.
+
+For the same 3.877 scene units from door to aisle, the [empty van](evidence/companyOld.json) took 7.44 seconds and the [occupied van](evidence/companyNew.json) took 8.86 seconds. Both recorded 19 draws including the restored frame, with 640 × 442 moving and 880 × 608 stopped. That is 2.55 versus 2.14 draws/s in a short Chromium software run. Motion is choppy and this sample cannot predict hardware performance.
+
+A temporary portable build from pack.py on localhost port 8337 passed journey_test.py --offline through splashdown, restart and the phone-width lunar revisit after initial loading. immersion_test.py and accessible_test.py passed too. Direct file access and physical mobile hardware were not tested.

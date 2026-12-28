@@ -1,3 +1,4 @@
+import {companions} from './companions.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 
@@ -116,7 +117,8 @@ export function trim({room,solid,box,rod},ride){
    box(nickel,s*1.102,.358,.552,.492,.129,.193,.033)
   }
  }
- kit(.771,1.204,-2.62)
+ companions(room,contact)
+ kit(.771,1.204,-.58)
  kit(-.77,1.204,-3.66)
  for(const s of [-1,1]){
   for(let j=0;j<3;j++){

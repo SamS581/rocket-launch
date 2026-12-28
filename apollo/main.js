@@ -614,6 +614,7 @@ function loop(time){
  if(mode==='road'){
   const u=T.MathUtils.clamp((time-started)/19000,0,1)
   ride.userData.move(u)
+  ride.userData.glance(u)
   const sway=Math.sin(Math.PI*u)
   cam.position.set(-.56,1.99+.013*sway*Math.sin(51*u),-1.92)
   cam.rotation.set(pitch,yaw+.13*Math.sin(u*5),sway*.009*Math.sin(41*u),'YXZ')

@@ -2,10 +2,10 @@ import * as T from 'three'
 
 // A static, faceless clothing stand after NASA KSC-69PC-365.
 // Local coordinates are relative to the existing chair.
-export function recliner({solid,box,contact},x,z){
+export function recliner({solid,box,contact,compact=false},x,z){
  const canvas=0xe9e6dd,glove=0x191b29,welt=0xbab4a4,boot=0xd4a72f
  function oval(color,u,y,v,w,h,d,tilt=0){
-  solid(new T.SphereGeometry(1,18,12).scale(w,h,d),color,x+u,y,z+v,tilt)
+  solid(new T.SphereGeometry(1,compact?12:18,compact?8:12).scale(w,h,d),color,x+u,y,z+v,tilt)
  }
  function seam(points,r,c){
   const path=new T.CatmullRomCurve3(points.map(a=>new T.Vector3(...a)))
@@ -15,7 +15,7 @@ export function recliner({solid,box,contact},x,z){
  // and knees, with oblique folds and a finer ripple at the inside bend.
  function sleeve(rows,c=canvas,depth=1){
   const curve=new T.CatmullRomCurve3(rows.map(([a,b,d])=>new T.Vector3(a,b,d)))
-  const n=32,m=16*(rows.length-1),vs=[],ids=[],uv=[],tones=[]
+  const n=compact?20:32,m=16*(rows.length-1),vs=[],ids=[],uv=[],tones=[]
   const right=new T.Vector3(1,0,0)
   for(let j=0;j<=m;j++){
    const t=j/m,p=curve.getPoint(t),dir=curve.getTangent(t)
