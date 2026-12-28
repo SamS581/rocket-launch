@@ -21,9 +21,25 @@ export function whiteRoom({room,box,rod,solid}){
  rod(dark,face,1.993,-.57,.324,.04,0,Math.PI/2)
  loop(alloy,.28,.011,face+.043,1.993,-.57,Math.PI/2)
  loop(graphite,.318,.021,face+.027,1.993,-.57,Math.PI/2)
+ // Rolled edges and layered trim suggested by the oblique rehearsal view.
+ // Inert relief, with no readable instruments or replicated panel layout.
+ for(const dz of [-.634,.634]){
+  rod(alloy,face-.012,1.616,-.57+dz,.021,1.59)
+  for(const y of [.88,1.25,1.66,2.08,2.36])
+   rod(graphite,face+.009,y,-.57+dz,.008,.006,0,Math.PI/2)
+ }
+ loop(dark,.297,.022,face+.046,1.993,-.57,Math.PI/2)
+ loop(slate,.323,.007,face+.035,1.993,-.57,Math.PI/2)
+ for(const y of [1.306,.843]){
+  box(graphite,face-.01,y,-.57,.018,.012,1.24)
+  box(cream,face,y+.017,-.57,.027,.026,1.24,.008)
+ }
  for(let j=0;j<8;j++){
   const z=-1.03+j*.132
   box(slate,face,1.56,z,.031,.069,.085,.008)
+  box(graphite,face+.017,1.56,z,.009,.045,.064,.004)
+  box(0xbeb6a1,face+.022,1.56,z,.006,.032,.048)
+  rod(alloy,face+.013,1.438,z,.039,.025,0,Math.PI/2)
   rod(j%3===0?red:graphite,face+.027,1.438,z,.027,.043,0,Math.PI/2)
  }
  for(let j=0;j<4;j++){

@@ -23,11 +23,16 @@ with sync_playwright() as pw:
  for threshold,name in [(3.25,'Gallery'),(.33,'Room'),(-1.625,'Rim')]:
   a=read()
   p.keyboard.down('w')
+  if name=="Room":
+   p.wait_for_timeout(600)
+   moving=read()
+   print("Moving width",moving[3])
   p.wait_for_function("z=>Number(document.querySelector('canvas').dataset.eye.split(',')[2])<z",arg=threshold,timeout=75000)
   p.keyboard.up('w')
+  p.wait_for_function("w=>document.querySelector('canvas').width===w",arg=a[3])
   end=read()
   if name=='Room':
-   result=dict(start=a,end=end,drawsPerSecond=1000*(end[1]-a[1])/(end[0]-a[0]))
+   result=dict(start=a,moving=moving,end=end,drawsPerSecond=1000*(end[1]-a[1])/(end[0]-a[0]))
    print(result,flush=True)
    assert end[1]>a[1] and a[2]!=end[2]
    with open('evidence/'+sys.argv[1]+'.json','w') as out:json.dump(result,out,indent=2)

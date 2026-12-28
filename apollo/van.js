@@ -241,6 +241,7 @@ export function departure(pad=false,ride=false){
    }
   }
   if(pad){
+   if(color===0xded8c9)o.material.roughness=.46
    const metal=color===chrome||color===0x767d7e
    if(metal){o.material.metalness=.31;o.material.roughness=.39}
    const floor=color===0x999993||color===0x93938d
