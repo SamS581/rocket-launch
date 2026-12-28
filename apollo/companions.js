@@ -15,7 +15,7 @@ function shade(body,head,side){
   }
  }
 }
-import {portrait} from './portrait.js'
+import {hood} from './hood.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {recliner} from './recliner.js'
@@ -30,10 +30,18 @@ export function companions(room,contact){
    const beat=side>0?t:.96-t
    const turn=still.matches?0:T.MathUtils.smoothstep(beat,.15,.32)*(1-T.MathUtils.smoothstep(beat,.63,.81))
    head.rotation.y=side*(.09+.42*turn)
-   head.rotation.x=.045+turn*.064
+   head.rotation.x=.129+turn*.064
   }
  }
  const fabric=new T.MeshStandardMaterial({vertexColors:true,roughness:.79})
+ // Compress narrow specular peaks under the overhead strip.
+ const faceMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.87})
+ faceMaterial.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+   outgoingLight=outgoingLight/(1.+.52*outgoingLight)+diffuseColor.rgb*vec3(.12,.083,.06);
+   #include <opaque_fragment>
+  `)
+ }
  const glass=new T.MeshPhongMaterial({color:0x8da6b9,specular:0xf9efdc,
   shininess:74,transparent:true,opacity:.115,depthWrite:false})
  glass.onBeforeCompile=shader=>{
@@ -95,19 +103,13 @@ export function companions(room,contact){
    else parts.push(g)
   }
   function box(c,x,y,z,w,h,d,r,ry){solid(new T.BoxGeometry(w,h,d),c,x,y,z,0,ry)}
-  recliner({solid,box,contact:()=>{},compact:true},0,0)
-  // Fictional faces, sculpted without portrait textures. The cap shades
-  // the temples and a low brow shades the eyes behind the clear bubble.
-  function detail(color,u,h,v,w,r,d,tilt=0){
-   solid(new T.SphereGeometry(1,12,8).scale(w,r,d).rotateZ(tilt),color,u,h,v)
-  }
-  solid(portrait(side),0xffffff,0,1.992,-.104)
-  for(const s of [-1,1])detail(0x211e20,s*.125,2.006,-.13,.021,.073,.081)
+  recliner({solid,box,contact:()=>{},compact:true,customHead:true},0,0)
+  hood(side,profile)
   const partsMesh=mergeGeometries(parts)
   const body=new T.Mesh(partsMesh,fabric)
   body.castShadow=body.receiveShadow=true
   model.add(body)
-  const head=new T.Mesh(mergeGeometries(profile),fabric)
+  const head=new T.Mesh(mergeGeometries(profile),faceMaterial)
   shade(partsMesh,head.geometry,side)
   head.position.set(0,2.04,.066)
   head.castShadow=head.receiveShadow=true

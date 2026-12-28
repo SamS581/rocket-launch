@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Passengers behind the glass • walking views](apollo/CAPS.md)
+
 [Seated crew • aisle and passenger comparisons](apollo/PASSENGERS.md)
 
 [Transfer van • boarding and passenger views](apollo/LINING.md)

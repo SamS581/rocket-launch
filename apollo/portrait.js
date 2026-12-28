@@ -2,9 +2,9 @@ import * as T from 'three'
 
 // Anonymous exhibit faces. A single continuous surface carries the eyelids,
 // lip line and skin tones, so features follow the contour in profile.
-export function portrait(side){
+export function portrait(side,passenger=false){
  const vs=[],rgb=[],indices=[],uv=[]
- const n=80,m=68
+ const n=passenger?94:80,m=passenger?78:68
  const base=new T.Color(side>0?0xb57a62:0x985e48)
  const sq=x=>x*x,gauss=(x,y)=>Math.exp(-sq(x)-sq(y))
  for(let j=0;j<=m;j++){
@@ -32,17 +32,48 @@ export function portrait(side){
    const depth=.014*bridge+.015*tip+.009*gauss((X-.135)/.082,(b+.149)/.067)
     +.006*cheek+.003*brow-.006*socket+.005*gauss(eye,(b-lid)/.074)
     +.009*lips-.002*line+.024*chin+.015*gauss(x/.44,(b+.332)/.18)
-   vs.push(x*jaw*(.103+side*.003),.137*b,.125*z+front*depth)
+   if(passenger){
+    // A broader mandibular angle and fuller lower face under the cap.
+    const lower=1-T.MathUtils.smoothstep(b,-.85,.08)
+    const ridge=gauss(eye*.86,(b-lid-.06)/.031)
+    const lipFold=gauss((X-.255+.34*(b+.36))/.051,(b+.32)/.139)
+    const muzzle=.022*lower+.007*chin-.004*tip-.003*lips+.002*ridge-.002*lipFold
+    vs.push(x*(.089+side*.004)*(1-.14*lower),.125*b-.004,.107*z+front*(depth+muzzle)+.012)
+   }else vs.push(x*jaw*(.103+side*.003),.137*b,.125*z+front*depth)
    const tone=1-.49*socket-.48*nostril-.33*gauss(x/.23,(b+.211)/.044)
     -.28*T.MathUtils.smoothstep(b,.23,.65)-.32*X**3-.16*chin
    const c=base.clone().multiplyScalar(tone)
    c.g*=1-.22*cheek-.43*lips;c.b*=1-.16*cheek
    c.lerp(new T.Color(0x502d26),Math.min(1,.94*line+.94*brow+.41*nostril))
-   const opening=(1-eye*eye)*.034
-   if(opening>0&&Math.abs(b-lid)<opening){
-    c.setHex(sq(eye+.072*side)+sq((b-lid)/.143)<.172?0x30211d:0x896654)
+   if(passenger){
+    const opening=.036*(1-eye*eye)
+    const dy=b-lid-.005*Math.sin(4*x)
+    const arch=gauss(eye*.8,(b-.194+.026*eye*eye)/.029)
+    const temple=T.MathUtils.smoothstep(X,.61,.9)
+    const beard=(1-T.MathUtils.smoothstep(b,-.54,-.21))*(1-.91*lips)
+    c.multiplyScalar((1-.51*temple)*(1-.27*beard)*(1-.26*gauss(eye,dy/.104)))
+    c.b+=.013*beard
+    c.lerp(new T.Color(0x362420),.78*arch)
+    c.lerp(new T.Color(0x441f18),Math.min(1,.85*line+.89*nostril))
+    if(opening>0){
+     const iris=Math.hypot((eye+.08*side*Math.sign(x))*.019,dy*.125)
+     if(Math.abs(dy)<opening){
+      c.setHex(iris<.003?0x160f10:iris<.006?0x473124:0x81675a)
+      c.multiplyScalar(.87-.27*dy/opening)
+      if(iris<.006&&dy>.009&&dy<.029&&eye>-.21&&eye<-.055)c.setHex(0x957967)
+     }
+     c.multiplyScalar(1-.73*gauss(eye*.79,(dy-opening)/.02))
+    }
+    const warm=gauss((X-.49)/.28,(b+.15)/.21)
+    c.r*=.88+.07*warm+.027*Math.sin(62*b)*Math.cos(48*x)
+    c.g*=.97-.068*warm
+   }else{
+    const opening=(1-eye*eye)*.034
+    if(opening>0&&Math.abs(b-lid)<opening){
+     c.setHex(sq(eye+.072*side)+sq((b-lid)/.143)<.172?0x30211d:0x896654)
+    }
+    c.multiplyScalar(1-.78*gauss(eye*.84,(b-lid-opening)/.022))
    }
-   c.multiplyScalar(1-.78*gauss(eye*.84,(b-lid-opening)/.022))
    rgb.push(c.r,c.g,c.b);uv.push(u,t)
    const k=j*n+i,l=j*n+(i+1)%n
    if(j)indices.push(k-n,l-n,k,k,l-n,l)
