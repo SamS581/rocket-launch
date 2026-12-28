@@ -1,3 +1,20 @@
+import baked from './passenger_light.js'
+const occlusion=atob(baked)
+function shade(body,head,side){
+ const n=body.attributes.position.count+head.attributes.position.count
+ if(occlusion.length!==2*n)throw Error('Rebake seated costume visibility')
+ let offset=side>0?n:0
+ for(const g of [body,head]){
+  const c=g.attributes.color,p=g.attributes.position
+  for(let i=0;i<c.count;i++){
+   const light=occlusion.charCodeAt(offset++)/255
+   const cloth=c.getZ(i)>.29&&g===body
+   const grain=cloth?.037*Math.sin(165*p.getY(i)+73*p.getX(i))*Math.sin(114*p.getZ(i)):0
+   const value=(.15+.85*light)*(cloth?.84+grain:1)
+   c.setXYZ(i,c.getX(i)*value,c.getY(i)*value,c.getZ(i)*(value+.052*(1-light)))
+  }
+ }
+}
 import {portrait} from './portrait.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -42,17 +59,32 @@ export function companions(room,contact){
    g.rotateX(rx).rotateY(ry).translate(x,y,z)
    g.computeBoundingBox()
    const above=g.boundingBox.min.y>1.85
+   const arm=g.boundingBox.min.y>1.34&&g.boundingBox.max.z>.18
    const p=g.attributes.position,c=new T.Color(color)
    const tones=[],shade=g.attributes.color
    for(let i=0;i<p.count;i++){
     let u=p.getX(i),h=p.getY(i),v=p.getZ(i)
     // Sit upright against the bench, draw the forearms over the lap
     // and tuck the feet back from the walking lane.
-    const lap=T.MathUtils.smoothstep(v,.11,.42)*T.MathUtils.smoothstep(h,1.29,1.43)
+    const lap=arm?T.MathUtils.smoothstep(v,.07,.38):0
+    const hand=arm?T.MathUtils.smoothstep(v,.23,.355):0
+    const spread=Math.sign(u)
+    const rest=side*spread
     const low=1-T.MathUtils.smoothstep(h,.74,1.28)
-    u*=.92-lap*(side>0?.49:.4)
+    // Translate the glove with its wrist without squeezing the fingers.
+    // Offset the two resting hands and open the elbows slightly.
+    const grip=T.MathUtils.lerp(u,spread*.383,hand)
+    u=.92*u-lap*grip*(.395+.045*rest+.021*side)
+    v+=lap*(.052+.034*rest+.016*side)
     v=v*.89-.16*low+.19*(h-1.15)
-    h=h*.957+.139-lap*(.085+.011*side)
+    h=h*.957+.139-lap*(.063+.011*rest)
+    // Flatten the soft boot cover into the floor instead of balancing
+    // on the tip of an ellipsoid.
+    if(h<.86){
+     const toe=T.MathUtils.smoothstep(v,.39,.61)
+     h=Math.max(.65,h-.032*toe)
+     v+=toe*.008*Math.cos(98*u)
+    }
     p.setXYZ(i,u,h,v)
     const gain=(.68+.29*T.MathUtils.smoothstep(h,1.24,1.75))
     tones.push(c.r*gain*(shade?.getX(i)??1),c.g*gain*(shade?.getY(i)??1),c.b*gain*(shade?.getZ(i)??1))
@@ -71,10 +103,12 @@ export function companions(room,contact){
   }
   solid(portrait(side),0xffffff,0,1.992,-.104)
   for(const s of [-1,1])detail(0x211e20,s*.125,2.006,-.13,.021,.073,.081)
-  const body=new T.Mesh(mergeGeometries(parts),fabric)
+  const partsMesh=mergeGeometries(parts)
+  const body=new T.Mesh(partsMesh,fabric)
   body.castShadow=body.receiveShadow=true
   model.add(body)
   const head=new T.Mesh(mergeGeometries(profile),fabric)
+  shade(partsMesh,head.geometry,side)
   head.position.set(0,2.04,.066)
   head.castShadow=head.receiveShadow=true
   model.add(head)

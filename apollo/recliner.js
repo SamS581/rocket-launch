@@ -3,7 +3,7 @@ import * as T from 'three'
 // A static, faceless clothing stand after NASA KSC-69PC-365.
 // Local coordinates are relative to the existing chair.
 export function recliner({solid,box,contact,compact=false,customHead=false},x,z){
- const canvas=0xe9e6dd,glove=0x191b29,welt=0xbab4a4,boot=0xd4a72f
+ const canvas=0xe9e6dd,glove=compact?0x343338:0x191b29,welt=0xbab4a4,boot=compact?0xb08a46:0xd4a72f
  function oval(color,u,y,v,w,h,d,tilt=0){
   solid(new T.SphereGeometry(1,compact||customHead?12:18,compact||customHead?8:12).scale(w,h,d),color,x+u,y,z+v,tilt)
  }
@@ -30,7 +30,10 @@ export function recliner({solid,box,contact,compact=false,customHead=false},x,z)
       +.55*Math.sin(j*.46+u*6)+.37*Math.sin(j*1.87-u*3)
     const grain=.41*Math.sin(phase)+.19*Math.cos(phase*1.72)+.21*Math.sin(7*u+j*.18)
       -.42*Math.pow(.5+.5*Math.cos(phase),6)
-    const radius=T.MathUtils.lerp(r,r2,f)*(1+grain*T.MathUtils.lerp(k,k2,f))
+    // Break the regular rings with asymmetric darts on the passenger costumes.
+    const dart=compact?.94*grain+.21*Math.sin(9*u+3*Math.sin(j*.21)+j*.17)
+     -.42*Math.exp(-((Math.sin(.19*j+1.6*Math.cos(2*u)+.54*Math.sin(5*u))*3)**2)):grain
+    const radius=T.MathUtils.lerp(r,r2,f)*(1+dart*T.MathUtils.lerp(k,k2,f))
     const q=p.clone().addScaledVector(across,radius*Math.cos(u)).addScaledVector(up,depth*radius*Math.sin(u))
     const ambient=(.96+.38*grain)*(.67+.33*T.MathUtils.smoothstep(q.z,-.21,.08))
     // Cool occluded fabric under the sleeves and between the legs.
