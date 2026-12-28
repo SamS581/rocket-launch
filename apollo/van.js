@@ -1,3 +1,4 @@
+import {roomLight} from './room_light.js'
 import {bayFinish,floorFinish} from './bay_finish.js'
 import {witnesses} from './witnesses.js'
 import {coach} from './coach.js'
@@ -151,6 +152,7 @@ export function departure(pad=false,ride=false){
   }
   return tiles.values()
  }
+ const roomShade=pad?roomLight(parts):null
  for(const [color,batch] of parts)for(const list of groups(batch)){
   const o=new T.Mesh(mergeGeometries(list),new T.MeshStandardMaterial({color,roughness:color===chrome?.35:.74,metalness:color===chrome?.37:0}))
   if(color===0xb8ae96||color===0x76513c){
@@ -249,7 +251,8 @@ export function departure(pad=false,ride=false){
    o.material.onBeforeCompile=shader=>{
     base.call(o.material,shader)
     shader.vertexShader='varying vec3 galleryPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ngalleryPoint=position;')
-    shader.fragmentShader='varying vec3 galleryPoint;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+    shader.uniforms.roomShade={value:roomShade}
+    shader.fragmentShader='uniform highp sampler3D roomShade; varying vec3 galleryPoint;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
      vec3 loc=galleryPoint;
      ${floor?`
       // Broad, scuffed reflections of the two banks of ceiling strips.
@@ -268,7 +271,14 @@ export function departure(pad=false,ride=false){
      float top=smoothstep(2.46,3.,loc.y);
      float nearWall=1.-smoothstep(-2.9,-2.14,loc.z);
      float gain=1.-.56*corner-.27*top*(1.-edge)-.29*nearWall*(1.-edge);
-     outgoingLight*=mix(vec3(1.),vec3(gain)*vec3(1.035,.974,.916),1.-smoothstep(3.7,4.,loc.z));
+     vec3 outward=inverseTransformDirection(normal,viewMatrix);
+     vec3 voxel=loc*24.+vec3(48.,12.,84.);
+     vec3 grid=vec3(96.,96.,192.);
+     float contact=texture(roomShade,(voxel+outward*2.05)/grid).r;
+     float broad=texture(roomShade,(voxel+outward*4.1)/grid).g;
+     float shade=clamp(1.06-1.7*contact-1.29*broad,.32,1.);
+     vec3 tone=mix(vec3(.76,.86,1.02),vec3(1.015,.984,.966),shade);
+     outgoingLight*=mix(vec3(1.),tone*gain*shade,1.-smoothstep(3.7,4.,loc.z));
      #include <opaque_fragment>
     `)
    }
