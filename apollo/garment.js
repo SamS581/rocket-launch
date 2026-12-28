@@ -7,12 +7,17 @@ export function garment({add,box,oval,cylinder,white,trim,black,foil,blue,mat}){
  // A gathered hood turns back over the helmet, with the brow projecting
  // beyond the cheek seams. Keep the aperture clear of the reflecting dome.
  function shell(a,t){
-  const top=Math.max(0,Math.cos(a)),side=Math.sin(a)
+  const up=Math.cos(a),side=Math.sin(a),top=Math.max(0,up)
   const fullness=Math.sin(t*Math.PI)
-  const fold=(.14+.51*fullness)*(.0035*Math.sin(14*a+7*t)+.003*Math.sin(49*t+3*Math.cos(a*5))+.0017*Math.cos(38*a-9*t))
-  const width=.184+.046*fullness+.012*t+fold
-  return new T.Vector3(width*side,1.611+(.173+.051*fullness+.026*t+fold)*Math.cos(a),
-   .236+.045*top**3-t*(.33+.045*top**3)+.002*Math.sin(6*a+7*t))
+  // More rectangular at the padded crown than at the lower binding.
+  const square=q=>Math.sign(q)*Math.abs(q)**(.93-.23*fullness-.13*top)
+  const bunch=.65+.35*Math.sin(5*a+8*t)
+  const fold=(.18+.82*fullness)*(1-.7*top)*(.0038*Math.sin(10*a+4*t+Math.sin(a*6))
+    +.002*bunch*Math.sin(24*t+3*Math.cos(a*4))+.0016*Math.cos(19*a-11*t))
+  const width=.171+.054*fullness+.022*t+fold
+  return new T.Vector3(width*square(side),
+   1.611+(.16+.054*fullness+.028*t+fold)*square(up),
+   .253+.034*top**3-t*(.35+.034*top**3)+.003*Math.sin(6*a+7*t))
  }
  const hood=new T.PlaneGeometry(1,1,96,38),p=hood.attributes.position
  for(let i=0;i<p.count;i++){
@@ -21,13 +26,46 @@ export function garment({add,box,oval,cylinder,white,trim,black,foil,blue,mat}){
  }
  hood.computeVertexNormals()
  canvas.side=T.DoubleSide
- add(hood,canvas,0,0,0)
- for(const [t,r,m] of [[0,.009,binding],[.026,.006,white],[.09,.003,trim],[.104,.002,trim],[.73,.004,white]]){
+ // At this grazing angle the large terrain shadow texels produce
+ // alternating dark bands across the crown. Shade the exposed cloth
+ // directly and retain its cast shadow on the rest of the suit.
+ const crown=canvas.clone()
+ crown.userData.exposedCloth=true
+ add(hood,crown,0,0,0)
+ for(const [t,r,m] of [[0,.008,binding],[.022,.009,white],[.045,.007,white],[.094,.003,trim],[.112,.002,trim],[.73,.004,white]]){
   const points=Array.from({length:96},(_,i)=>shell(i*Math.PI/48,t))
   add(new T.TubeGeometry(new T.CatmullRomCurve3(points,true),96,r,7,true),m,0,0,0)
  }
+ // Soft brow overhang. A rippled turnback catches the low light.
+ const flap=new T.PlaneGeometry(1,1,56,14),q=flap.attributes.position
+ for(let i=0;i<q.count;i++){
+  const u=2*(i%57)/56-1,t=Math.floor(i/57)/14
+  const v=shell(u*1.29,.018+.35*t)
+  const hem=(1-u*u)*(1-t)**2
+  q.setXYZ(i,v.x*1.035,v.y+.006+.012*hem+.0012*Math.sin(18*u+9*t),
+    v.z+.006+.031*hem)
+ }
+ flap.computeVertexNormals()
+ const hoodCloth=crown.clone()
+ hoodCloth.color.setHex(0xd5d0c5)
+ add(flap,hoodCloth,0,0,0)
+ // Stitch the underside of the overhang to the binding, including
+ // the short returns at either temple.
+ const lining=new T.PlaneGeometry(1,1,56,1)
+ const liningPos=lining.attributes.position
+ for(let i=0;i<=56;i++){
+  const lip=shell((i/28-1)*1.29,0)
+  liningPos.setXYZ(i,q.getX(i),q.getY(i),q.getZ(i))
+  liningPos.setXYZ(57+i,lip.x,lip.y,lip.z)
+ }
+ lining.computeVertexNormals()
+ add(lining,canvas,0,0,0)
+ for(const j of [0,2]){
+  const points=Array.from({length:57},(_,i)=>new T.Vector3().fromBufferAttribute(q,j*57+i))
+  add(new T.TubeGeometry(new T.CatmullRomCurve3(points),56,j?.002:.005,6),j?trim:white,0,0,0)
+ }
  // A shadowed liner behind the sewn lip.
- add(new T.TorusGeometry(.17,.014,10,72).scale(1.04,.965,1),black,0,1.612,.226)
+ add(new T.TorusGeometry(.17,.01,10,72).scale(1.04,.965,1),black,0,1.612,.226)
  // Canvas top flap, rolled side hems, inset panels and faded stitch marks.
  box(white,0,1.223,.225,.265,.186,.133,.019)
  box(trim,0,1.224,.29,.258,.17,.008,.004)

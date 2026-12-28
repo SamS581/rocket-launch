@@ -73,7 +73,7 @@ function map(name,srgb){
 }
 function mesh(geo,material,parent=scene){
  const obj=new T.Mesh(geo,material)
- obj.castShadow=obj.receiveShadow=true;parent.add(obj);return obj
+ obj.castShadow=true;obj.receiveShadow=!material.userData.exposedCloth;parent.add(obj);return obj
 }
 const mat=(color,r=.8,m=0)=>new T.MeshStandardMaterial({color,roughness:r,metalness:m})
 const craters=[]
@@ -241,23 +241,42 @@ garment({add,box,oval,cylinder,white,trim,black,foil,blue,mat})
 cylinder(trim,0,1.416,.035,.191,.102)
 oval(white,0,1.61,.041,.211,.229,.232)
 oval(black,0,1.615,.105,.203,.181,.139)
-const visor=new T.MeshBasicMaterial({color:0xffdeac})
+const visor=new T.MeshBasicMaterial({color:0xffe2b2})
 // Dark amber glass retains a little ambient light even above the horizon.
 visor.onBeforeCompile=shader=>{
  shader.fragmentShader=shader.fragmentShader.replace('#include <envmap_fragment>',`
   #include <envmap_fragment>
 
-  outgoingLight=outgoingLight*.82+vec3(.019,.017,.014);
+  // Low, cool veil over the sky and warm dust in the lower glass.
+  #ifdef USE_ENVMAP
+   float sky=smoothstep(-.21,.16,normalize(reflectVec).y);
+   outgoingLight=outgoingLight*.95+mix(vec3(.024,.019,.013),vec3(.012,.025,.029),sky);
+  #endif
  `)
 }
 let reflected=false
 function captureVisor(){
- const probe=new T.WebGLCubeRenderTarget(128)
+ const probe=new T.WebGLCubeRenderTarget(256)
  const eye=new T.CubeCamera(.05,100,probe)
  eye.position.copy(suit.position);eye.position.y+=1.61
+ // The camera-side observer is part of the one-time reflection only.
+ // Share existing geometry and keep the ordinary walking scene untouched.
+ const observer=suit.clone()
+ observer.position.set(-2.52,height(-2.52,2.85),2.85)
+ observer.rotation.y=Math.atan2(suit.position.x+2.52,suit.position.z-2.85)
+ // Lift the white silhouette in the small backlit reflection, as in
+ // AS11-40-5903. This tonal adjustment is only for the reflected image.
+ const pale=white.clone()
+ pale.emissive.setHex(0x99968b)
+ observer.traverse(o=>{
+  if(o.material===visor)o.material=black
+  else if(o.material===white||o.material===trim)o.material=pale
+ })
+ scene.add(observer)
  suit.visible=false
- eye.update(renderer,scene)
- suit.visible=true
+ renderer.shadowMap.needsUpdate=true
+ try{eye.update(renderer,scene)}
+ finally{scene.remove(observer);suit.visible=true;pale.dispose()}
  visor.envMap=probe.texture;visor.needsUpdate=true
  renderer.shadowMap.needsUpdate=true
  reflected=true
