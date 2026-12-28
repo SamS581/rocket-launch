@@ -2,10 +2,10 @@ import * as T from 'three'
 
 // A static, faceless clothing stand after NASA KSC-69PC-365.
 // Local coordinates are relative to the existing chair.
-export function recliner({solid,box,contact,compact=false},x,z){
+export function recliner({solid,box,contact,compact=false,customHead=false},x,z){
  const canvas=0xe9e6dd,glove=0x191b29,welt=0xbab4a4,boot=0xd4a72f
  function oval(color,u,y,v,w,h,d,tilt=0){
-  solid(new T.SphereGeometry(1,compact?12:18,compact?8:12).scale(w,h,d),color,x+u,y,z+v,tilt)
+  solid(new T.SphereGeometry(1,compact||customHead?12:18,compact||customHead?8:12).scale(w,h,d),color,x+u,y,z+v,tilt)
  }
  function seam(points,r,c){
   const path=new T.CatmullRomCurve3(points.map(a=>new T.Vector3(...a)))
@@ -15,7 +15,7 @@ export function recliner({solid,box,contact,compact=false},x,z){
  // and knees, with oblique folds and a finer ripple at the inside bend.
  function sleeve(rows,c=canvas,depth=1){
   const curve=new T.CatmullRomCurve3(rows.map(([a,b,d])=>new T.Vector3(a,b,d)))
-  const n=compact?20:32,m=16*(rows.length-1),vs=[],ids=[],uv=[],tones=[]
+  const n=compact?20:customHead?28:32,m=16*(rows.length-1),vs=[],ids=[],uv=[],tones=[]
   const right=new T.Vector3(1,0,0)
   for(let j=0;j<=m;j++){
    const t=j/m,p=curve.getPoint(t),dir=curve.getTangent(t)
@@ -57,9 +57,11 @@ export function recliner({solid,box,contact,compact=false},x,z){
  oval(0x58453c,0,1.826,-.114,.165,.045,.147,-.19)
  oval(0xb8a99c,0,1.845,-.112,.161,.031,.143,-.19)
  // Plain matte display head, no portrait or insignia.
- oval(0x514b47,0,1.889,-.12,.075,.109,.069)
- oval(0x524b46,0,1.999,-.111,.099,.137,.118,.12)
- oval(0xe4e2db,0,2.062,-.146,.119,.103,.135)
+ if(!customHead){
+  oval(0x514b47,0,1.889,-.12,.075,.109,.069)
+  oval(0x524b46,0,1.999,-.111,.099,.137,.118,.12)
+  oval(0xe4e2db,0,2.062,-.146,.119,.103,.135)
+ }
  // Raised quilted bib and contrasting reliefs. Invented display trim,
  // deliberately unmarked and unconnected, inspired by KSC-69PC-365.
  const navy=0x263659,oxide=0x943021,ivory=0xe4e2db
@@ -79,8 +81,10 @@ export function recliner({solid,box,contact,compact=false},x,z){
  piping(1.413,.181,.185,.006,welt)
  for(const s of [-1,1]){
   // Cap binding, shoulder darts, thigh flaps and folded wrist seams.
-  seam([[s*.107,2.045,-.06],[s*.079,1.977,-.023],[s*.061,1.911,-.035],[s*.053,1.84,-.046]],.009,glove)
-  seam([[s*.008,2.161,-.138],[s*.061,2.138,-.113],[s*.096,2.085,-.082]],.003,welt)
+  if(!customHead){
+   seam([[s*.107,2.045,-.06],[s*.079,1.977,-.023],[s*.061,1.911,-.035],[s*.053,1.84,-.046]],.009,glove)
+   seam([[s*.008,2.161,-.138],[s*.061,2.138,-.113],[s*.096,2.085,-.082]],.003,welt)
+  }
   seam([[s*.205,1.797,-.12],[s*.225,1.766,.007],[s*.231,1.664,.043]],.009,ivory)
   oval(navy,s*.374,1.662,-.047,.022,.047,.051)
   const side=x+s*.29
@@ -94,7 +98,7 @@ export function recliner({solid,box,contact,compact=false},x,z){
   }
  }
  for(const s of [-1,1]){
-  oval(glove,s*.099,2.006,-.134,.037,.111,.117,-.15)
+  if(!customHead)oval(glove,s*.099,2.006,-.134,.037,.111,.117,-.15)
   seam([[s*.217,1.703,-.024],[s*.215,1.55,.044],[s*.177,1.42,.1],[s*.129,1.323,.161]],.004,welt)
   const u=.19*s,v=.652+s*.037
   sleeve([[.104*s,1.27,-.025,.113,.035],[.14*s,1.26,.196,.148,.078],

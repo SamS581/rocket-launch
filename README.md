@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Seated figure and walking comparisons](apollo/SITTER.md)
+
 [Preparation room light and material comparisons](apollo/ATELIER.md)
 
 [White Room Blender study and browser comparisons](apollo/STUDIO.md)

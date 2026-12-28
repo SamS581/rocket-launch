@@ -1,3 +1,4 @@
+import {sitter} from './sitter.js'
 import {recliner} from './recliner.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -80,7 +81,10 @@ export function preparation({box,rod,solid,room}){
    contact(x,.559,z,1.76,1.87)
    contact(x,1.143,z-.259,1.06,.43)
    if(s<0&&z>12)gloves(x-.116,z)
-   if(s<0&&z===10)recliner({solid,box,contact},x,z)
+   if(s<0&&z===10){
+    if(new URLSearchParams(location.search).has('plainSuit'))recliner({solid,box,contact},x,z)
+    else sitter(room,x,z,contact)
+   }
    cushion(x,1.464,z-.318,.736,.616,.133,-.25,z*s)
    cushion(x,1.967,z-.44,.782,.439,.146,-.25,z*s+1)
    for(const t of [-1,1]){
