@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Crater rim • stone meshes and walking comparisons](apollo/RIM.md)
+
 [Lunar soil • Blender fragment study and walking comparisons](apollo/FRAGMENTS.md)
 
 [Walkout • the group by the transfer van](apollo/DAWN.md)

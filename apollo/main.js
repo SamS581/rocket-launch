@@ -12,6 +12,7 @@ import {grains} from './grains.js'
 import {ambience} from "./ambience.js"
 import {film} from "./film.js"
 import {boarding} from './boarding.js'
+import {outcrop,rimScatter} from './rim.js'
 import {fragment,texture} from './relief.js'
 import {tower} from './tower.js'
 import {regolith} from './regolith.js'
@@ -184,22 +185,27 @@ function batch(parent=scene){
  buckets.clear()
 }
 const surfaceY=groundSampler(position,cells)
+const stoneShape=renewed?outcrop:fragment
 const stone=[0x444349,0x666365,0x817d78,0x39383c].map(c=>mat(c))
-const grain=texture(11,false),contacts=groundMarks.map(([x,z])=>[x,z,.51])
+const lunarFilm=grains(window.assets?.['AS11-40-5878']||'archive/AS11-40-5878.jpg',()=>{
+ dirty=true;document.body.dataset.grains='ready'
+})
+const grain=renewed?lunarFilm:texture(11,false),contacts=groundMarks.map(([x,z])=>[x,z,.51])
 for(const rock of stone){rock.bumpMap=grain;rock.bumpScale=.0009;rock.roughness=.97}
 for(let i=0;i<2150;i++){
  const d=1+rand()**1.75*34,a=rand()*Math.PI*2
  const x=Math.cos(a)*d,z=Math.sin(a)*d
  const r=.009+.062*rand()**5+Math.max(0,d-5)*.02*rand()**9
  if(d<11.6)contacts.push([x,z,r])
- add(fragment(r,x,z),stone[i%4],x,surfaceY(x,z)-.06*r,z,rand()*.5,rand()*6)
+ add(stoneShape(r,x,z),stone[i%4],x,surfaceY(x,z)-.06*r,z,rand()*.5,rand()*6)
 }
 function debris(x,z,r,rx,ry){
  if(Math.max(Math.abs(x),Math.abs(z))<11.6)contacts.push([x,z,r])
- add(fragment(r,x,z),stone[Math.floor(ry*4)%4],x,surfaceY(x,z)-.09*r,z,rx,ry)
+ add(stoneShape(r,x,z),stone[Math.floor(ry*4)%4],x,surfaceY(x,z)-.09*r,z,rx,ry)
 }
 terrain.scatter(debris)
 fans(debris)
+if(renewed)rimScatter(debris)
 if(renewed){
  // Spatially cull full rock groups behind the eye. Keep the original
  // linear colors, face normals and roughness in one shared material.
@@ -207,13 +213,30 @@ if(renewed){
  const stoneFinish=stone[0].clone()
  stoneFinish.color.setHex(0xffffff)
  stoneFinish.vertexColors=true
+ // Use the same NASA soil contrast on the chipped faces and in the dust.
+ stoneFinish.bumpScale=.005
+ stoneFinish.onBeforeCompile=s=>{
+  s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+   float fleck=texture2D(bumpMap,vBumpMapUv*.41).r-.502;
+   float grit=texture2D(bumpMap,vBumpMapUv*1.7).r-.502;
+   float mineral=clamp(1.+3.1*fleck+1.9*grit,.41,1.82);
+   outgoingLight=(outgoingLight+diffuseColor.rgb*.098)*mineral;
+   #include <opaque_fragment>
+  `)
+ }
  for(const [m,list] of buckets)for(const g of list){
   g.computeBoundingBox()
   g.boundingBox.getCenter(center)
   const key=Math.floor(center.x/7)+32*Math.floor(center.z/7)
   if(!blocks.has(key))blocks.set(key,[])
   const rgb=new Float32Array(3*g.attributes.position.count)
-  for(let i=0;i<rgb.length;i+=3)m.color.toArray(rgb,i)
+  for(let i=0;i<rgb.length;i+=3){
+   m.color.toArray(rgb,i)
+   if(g.userData.tone){
+    const tint=.059*g.userData.tone[i/3]
+    for(let k=i;k<i+3;k++)rgb[k]=rgb[k]*.58*g.userData.tone[i/3]+tint
+   }
+  }
   g.setAttribute('color',new T.BufferAttribute(rgb,3))
   blocks.get(key).push(g)
  }
@@ -221,9 +244,6 @@ if(renewed){
  buckets.clear()
 }else batch()
 const landscape=new Set(scene.children)
-const lunarFilm=grains(window.assets?.['AS11-40-5878']||'archive/AS11-40-5878.jpg',()=>{
- dirty=true;document.body.dataset.grains='ready'
-})
 const clods=map("clods.jpg")
 const prints=regolith(soil,rand,contacts,renderer,lunarFilm,renewed?map("mare.jpg"):null,dressed?map("underfoot.jpg"):null,clods,map("chips.jpg"))
 const foil=mat(0xb3aba0,.35,.36),white=mat(0xb4b3ae),trim=mat(0x989792),black=mat(0x26272a),blue=mat(0x4a5364)
