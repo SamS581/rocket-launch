@@ -54,7 +54,16 @@ export function departure(pad=false,ride=false){
  witnesses(solid)
  bayFinish({box,rod})
  for(const s of [-1,1]){
-  box(ivory,3.54*s,2.24,4.91,.65,4.48,3.16)
+  // Recessed blue-grey return, metal corner guard and raised base.
+  box(0x596469,3.54*s,2.24,4.91,.65,4.48,3.16)
+  for(let i=0;i<5;i++){
+   const z=3.648+i*.631
+   box(0x8595a3,s*3.215,2.31,z,.044,4.25,.622,.009)
+   box(0x374656,s*3.195,.126,z,.058,.177,.628,.006)
+  }
+  box(chrome,s*3.195,2.24,3.345,.072,4.4,.072,.017)
+  box(0x48535e,s*3.185,.238,4.91,.071,.048,3.15,.008)
+  box(0x374656,s*3.16,.069,4.91,.122,.056,3.15,.01)
   box(0xaba8a3,4.64*s,2.3,7.5,6.12,4.6,.51)
   box(0x898a85,1.35*s,.2,6.21,.17,.31,2.5)
   for(let j=0;j<3;j++){
@@ -166,6 +175,7 @@ export function departure(pad=false,ride=false){
  const roomShade=pad?roomLight(parts):null
  for(const [color,batch] of parts)for(const list of groups(batch)){
   const o=new T.Mesh(mergeGeometries(list),new T.MeshStandardMaterial({color,roughness:color===chrome?.35:.74,metalness:color===chrome?.37:0}))
+  if(color===0xfffffe){o.material.vertexColors=true;o.material.roughness=.92}
   if(color===0xb8ae96||color===0x76513c){
    o.material.vertexColors=true
    o.material.roughness=color===0xb8ae96?.95:.48
@@ -204,6 +214,13 @@ export function departure(pad=false,ride=false){
      vec2 group=(pavement-vec2(-3.19,2.08))*vec2(.83,1.22);
      vec2 attendant=(pavement-vec2(-2.05,1.87))*vec2(1.38,2.08);
      diffuseColor.rgb*=.46+.54*smoothstep(.02,1.,min(dot(group,group),dot(attendant,attendant)));
+     // Narrow shoe contacts and diffuse shade from the overhang.
+     vec2 sole=pavement-vec2(-2.024,1.903);
+     vec2 local=mat2(.784,.621,-.621,.784)*sole;
+     local=vec2(abs(local.x)-.152,local.y+.039*sign(local.x));
+     diffuseColor.rgb*=.16+.84*smoothstep(.024,.164,length(local*vec2(1.,.55)));
+     diffuseColor.rgb*=.54+.46*smoothstep(0.,.64,length(max(vec2(3.22-x,3.33-z),0.)));
+     diffuseColor.rgb*=mix(vec3(1.),vec3(.47,.56,.69),smoothstep(2.,5.,z));
      float joint=abs(z-3.32);
      diffuseColor.rgb*=mix(.31,1.,smoothstep(.003,.016,joint));
      diffuseColor.rgb*=.73+.27*smoothstep(0.,.17,abs(z-1.29));
@@ -362,6 +379,7 @@ export function departure(pad=false,ride=false){
  room.add(new T.HemisphereLight(0xd6e7ff,0xb09884,1.04))
  const key=new T.SpotLight(0xffefd8,108,20,1.06,.48)
  key.position.set(...(pad?[0,2.7,1]:[-2.4,4.17,3.27]));key.target.position.set(.78,.69,.64)
+ if(!pad&&!ride){key.intensity=57;key.penumbra=.81;key.color.set(0xfff5ea)}
  if(pad){key.target.position.set(0,1,-3);key.intensity=8}
  key.castShadow=true;key.shadow.mapSize.setScalar(!pad&&!ride?2048:1024);key.shadow.normalBias=.012
  room.add(key,key.target)

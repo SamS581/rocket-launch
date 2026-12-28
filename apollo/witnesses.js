@@ -12,9 +12,23 @@ export function witnesses(solid){
   function put(g,c,u,y,v){
    g.translate(u,y,v)
    if(head)g.translate(-lean,-1.51,0).rotateX(white?-.1:suit?.065:0)
-    .rotateY(white?-.98:suit?-.59:photo?0:-.35).translate(lean,1.51,0)
+    .rotateY(white?-.29:suit?-.59:photo?0:-.35).translate(lean,1.51,0)
+   // Bake local cloth occlusion and bounce before batching all four people.
+   const {position:P,normal:N}=g.attributes,base=new T.Color(c)
+   const colors=new Float32Array(P.count*3)
+   for(let i=0;i<P.count;i++){
+    const h=P.getY(i),u=Math.abs(P.getX(i)-lean),v=P.getZ(i)
+    const pit=Math.exp(-((u-.188)**2/.002+(h-1.262)**2/.023+v*v/.009))
+    const collar=Math.exp(-(u*u/.009+(h-1.475)**2/.002+v*v/.014))
+    const inseam=h<.88?Math.exp(-u*u/.003)*Math.min(1,h*2):0
+    const hem=Math.exp(-(((h-.943)/.023)**2))
+    const dye=(.86+.14*N.getY(i))*(1-.5*pit-.42*collar-.38*inseam-.22*hem)
+       *(1-.54*Math.exp(-h*12))*(white?.85:1.12)
+    colors.set([base.r*dye,base.g*dye,base.b*dye],i*3)
+   }
+   g.setAttribute('color',new T.BufferAttribute(colors,3))
    g.scale(scale,scale,scale).rotateY(angle)
-   solid(g,c,x,.036,z)
+   solid(g,0xfffffe,x,.036,z)
   }
   function oval(c,u,y,v,a,b,d){
    put(new T.SphereGeometry(1,14,10).scale(a,b,d),c,u,y,v)
@@ -62,29 +76,40 @@ export function witnesses(solid){
   }
   cloth(pants,[[.78,.123,.077],[.85,.18,.13],[.94,.168,.115],[1,.145,.102]])
   cloth(white?0xb6b4aa:shoe,[[.931,.173,.122],[.97,.169,.122]],0)
-  cloth(shirt,[[suit?.785:.937,.192,.15],[suit?.899:.944,.189,.141],[.951,.178,.133],[.993,.19,.135],[1.023,.178,.126],[1.055,.186,.133],
-   [1.14,.169,.12,lean*.45],[1.28,.19,.136,lean*.8,.009],[1.38,.212,.12,lean],
+  cloth(shirt,[[suit?.785:.905,.192,.15],[suit?.899:.929,.189,.141],[.951,.178,.133],[.993,.19,.135],[1.023,.178,.126],[1.055,.186,.133],
+   [1.14,.181,.12,lean*.45],[1.28,.19,.136,lean*.8,.009],[1.38,.212,.12,lean],
    [1.425,.195,.099,lean],[1.47,.09,.076,lean],[1.477,0,0,lean]],.033)
   oval(skin,lean,1.492,.006,.064,.098,.064)
   cloth(shirt,[[1.443,.106,.089,lean],[1.496,.081,.076,lean]],0)
   for(const s of [-1,1]){
    const shoulder=[lean+s*.18,1.357,0],elbow=[lean+s*(photo?.278:.237),photo?1.294:1.073,photo?.229:.024]
-   const wrist=suit?[s*.128,1.012,.162]:photo?[lean+s*.103,1.562,.21]:pose==='fold'?[lean-s*.116,1.24+s*.044,.173]:[s*.224,.828+s*.022,.096+s*.045]
-   oval(shirt,...shoulder,.081,.08,.093)
-   const cuff=shoulder.map((v,i)=>v*.34+elbow[i]*.66)
-   span(shirt,shoulder,cuff,.079,.071)
-   span(white||suit?shirt:skin,cuff,elbow,.059,.051)
-   oval(white||suit?shirt:skin,...elbow,.052,.054,.052)
-   span(white||suit?shirt:skin,elbow,wrist,white?.061:.053,white?.045:.031)
-   if(suit){
-    span(shirt,cuff,elbow,.074,.07)
-    oval(shirt,...elbow,.07,.073,.073)
+   const wrist=suit?[s*.128,1.012,.162]:photo?[lean+s*.103,1.562,.21]:pose==='fold'?[lean-s*.116,1.24+s*.044,.173]:[s*.206,.848+s*.044,.133+s*.064]
+   // One continuous sleeve, with diagonal compression folds at the bend.
+   const long=white||suit
+   const V=p=>new T.Vector3(...p)
+   const cuff=V(shoulder).lerp(V(elbow),.67)
+   const path=new T.CatmullRomCurve3([V(shoulder).add(new T.Vector3(-s*.052,.042,0)),V(shoulder),
+    ...(long?[V(elbow),V(wrist)]:[cuff])])
+   const rings=long?24:11,frames=path.computeFrenetFrames(rings,false)
+   const sleeve=new T.TubeGeometry(path,rings,.08,18,false),p=sleeve.attributes.position
+   for(let j=0;j<=rings;j++){
+    const t=j/rings,center=path.getPointAt(t)
+    for(let k=0;k<=18;k++){
+     const a=k*Math.PI/9
+     const radius=(.091-(long?.035:.015)*t)*Math.min(1,.43+t*8)
+     const bend=Math.exp(-(((t-.57)/.14)**2))
+     const r=radius+(.0013+.004*bend)*Math.sin(38*t+4*Math.cos(a+3*t)+s+2*Math.sin(9*t))+.003*Math.sin(5*a+7*t)
+     const point=center.clone().addScaledVector(frames.normals[j],-r*Math.cos(a)).addScaledVector(frames.binormals[j],r*Math.sin(a))
+     p.setXYZ(j*19+k,...point.toArray())
+    }
    }
-   if(white||suit){
-    const end=wrist.map((v,i)=>v*.86+elbow[i]*.14)
-    span(shirt,elbow,end,.07,.058)
-    span(garnish,end,wrist,.057,.05)
-   }
+   sleeve.computeVertexNormals()
+   put(sleeve,shirt,0,0,0)
+   if(!long){
+    span(skin,cuff.toArray(),elbow,.059,.051)
+    oval(skin,...elbow,.052,.054,.052)
+    span(skin,elbow,wrist,.053,.031)
+   }else span(garnish,V(wrist).lerp(V(elbow),.13).toArray(),wrist,.057,.05)
    const [a,b,d]=wrist
    oval(skin,a,b+(photo?.039:white?-.04:0),d,.035,.054,.032)
    if(white){
