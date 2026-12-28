@@ -27,7 +27,7 @@ export function eagleCabin(){
    corners.push(...new T.QuadraticBezierCurve(a,p,b).getPoints(8))
   }
   const hole=new T.Path(corners);hole.closePath();wall.holes.push(hole)
-  for(const [r,z,c] of [[.052,.01,slate],[.039,.046,paint],[.014,.079,metal],[.027,-.04,seal]]){
+  for(const [r,z,c] of [[.055,.008,slate],[.041,.046,paint],[.016,.079,metal],[.045,-.043,seal],[.039,-.091,slate],[.037,-.117,seal]]){
    const path=new T.CurvePath()
    corners.forEach((p,i)=>{
     const q=corners[(i+1)%corners.length]
@@ -158,6 +158,12 @@ export function eagleCabin(){
     grit+=dot(grit,grit.yzx+33.33);
     float chip=fract((grit.x+grit.y)*grit.z);
     diffuseColor.rgb*=.925+.15*chip-.19*step(.984,chip);
+   `).replace('#include <opaque_fragment>',`
+    float lip=smoothstep(-.12,.095,localPos.z);
+    float flank=1.-smoothstep(.9,1.39,abs(localPos.x));
+    float soft=clamp(.22+.48*lip+.14*flank,.22,.86);
+    outgoingLight*=vec3(.84,.92,1.)*soft;
+    #include <opaque_fragment>
    `)
   }
   set.add(new T.Mesh(g,m))
@@ -172,7 +178,7 @@ export function eagleCabin(){
   // Both sets use one projection. Only the cabin origin changes.
   cam.position.set(-.575+lean+.059*Math.sin(6*u),1.563-.039*u,.84-.32*T.MathUtils.smoothstep(u,.1,.84))
   cam.rotation.set(-.16+pitch-.096*Math.sin(u*Math.PI),yaw-.205*(1-T.MathUtils.smoothstep(u,.05,.35)),0,'YXZ')
-  wash.intensity=.43+.38*u
+  wash.intensity=.27+.22*u
   renderer.autoClear=false
   renderer.clearDepth()
   renderer.render(set,cam)

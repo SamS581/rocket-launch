@@ -1,0 +1,12 @@
+Before
+windowWide 0.1927 []
+windowLean 0.4620 []
+windowLow 0.8170 []
+Walk 0.701,1.440,6.350
+windowTurn 0.2164 []
+Revised
+windowWide 0.1954 []
+windowLean 0.4644 []
+windowLow 0.8165 []
+Walk 0.701,1.440,6.350
+windowTurn 0.2114 []

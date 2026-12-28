@@ -1,3 +1,4 @@
+import {vista} from './vista.js'
 import lunarLight from "./lunar_light.js"
 import {dressed,finishDisplay} from './sheen.js'
 import {renewed,mantle,fans} from './mare.js'
@@ -21,6 +22,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+let filmLandscape
 const $=id=>document.getElementById(id),scene=new T.Scene(),cam=new T.PerspectiveCamera(41,1,.026,420)
 const renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'})
 const gpu=renderer.getContext(),dbg=gpu.getExtension('WEBGL_debug_renderer_info')
@@ -222,7 +224,8 @@ const landscape=new Set(scene.children)
 const lunarFilm=grains(window.assets?.['AS11-40-5878']||'archive/AS11-40-5878.jpg',()=>{
  dirty=true;document.body.dataset.grains='ready'
 })
-const prints=regolith(soil,rand,contacts,renderer,lunarFilm,renewed?map("mare.jpg"):null,dressed?map("underfoot.jpg"):null,map("clods.jpg"))
+const clods=map("clods.jpg")
+const prints=regolith(soil,rand,contacts,renderer,lunarFilm,renewed?map("mare.jpg"):null,dressed?map("underfoot.jpg"):null,clods)
 const foil=mat(0xb3aba0,.35,.36),white=mat(0xb4b3ae),trim=mat(0x989792),black=mat(0x26272a),blue=mat(0x4a5364)
 function box(m,x,y,z,w,h,d,r=.015,rx=0,ry=0,rz=0){
  add(new RoundedBoxGeometry(w,h,d,1,r),m,x,y,z,rx,ry,rz)
@@ -673,7 +676,7 @@ function openChapter(i){
  else if(id==='board'){
   lift(1);started=performance.now();board.start(0,previous==='room');yaw=0;pitch=0
  }
- else if(fly){windowView??=eagleCabin();yaw=0;pitch=0;lean=0;started=performance.now()}
+ else if(fly){filmLandscape??=vista(soil,clods,reliefAt);windowView??=eagleCabin();yaw=0;pitch=0;lean=0;started=performance.now()}
  else if(id==='lift'){started=performance.now();yaw=0;pitch=0}
  else if(id==='room'){lift(1);padRoom.userData.reflectGlass?.(renderer);x=0;z=11.93;yaw=0;pitch=-.075}
  else if(isVan){x=0;z=13.93;yaw=0;pitch=-.1}
@@ -761,7 +764,9 @@ function loop(time){
   const ease=1-(1-u)**2
   cam.position.set(2.4+6*(1-ease)+lean+.059*Math.sin(6*u),2.4+17*(1-ease)-.039*u,-14+46*(1-ease))
   cam.rotation.set(-.16+pitch-.096*Math.sin(u*Math.PI),pan+.21-.17*ease,0,'YXZ')
-  renderer.render(scene,cam)
+  // Artistic downward framing through the separately rendered reveal.
+  cam.rotation.x-=.54-.36*T.MathUtils.smoothstep(u,.38,.97)
+  renderer.render(filmLandscape,cam)
   windowView(renderer,cam,u,yaw,pitch,lean)
   canvas.dataset.windowTime=t.toFixed(4)
   canvas.dataset.lean=lean.toFixed(3)
