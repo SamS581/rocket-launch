@@ -1,3 +1,4 @@
+import {dressing} from './dressing.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -7,6 +8,7 @@ import {texture} from './relief.js'
 // fixed decoration. No interactions are attached to the props.
 export function eagleCabin(){
  const set=new T.Scene(),groups=new Map()
+ const lining=dressing(set)
  const paint=0x91988d,seal=0x222728,metal=0xadb4ad,canvas=0xcfc7ad,slate=0x545d5b
  function add(g,c,x,y,z,rx=0,ry=0,rz=0){
   if(g.index)g=g.toNonIndexed()
@@ -82,20 +84,7 @@ export function eagleCabin(){
   cord(metal,.018,[[lamp,1.97,.069],[lamp,1.923,.147],[lamp,1.88,.165]])
   add(new T.CylinderGeometry(.035,.072,.145,28),metal,lamp,1.85,.166,.28,0,-s*.34)
   add(new T.CylinderGeometry(.064,.066,.012,28),canvas,lamp-.027*s,1.782,.148,.28,0,-s*.34)
-  // Worn fabric below the sloping window sill.
-  const liner=new RoundedBoxGeometry(.294,.148,.084,5,.028),w=liner.attributes.position
-  for(let j=0;j<w.count;j++){
-   const x=w.getX(j),y=w.getY(j)
-   w.setZ(j,w.getZ(j)+.006*Math.sin(x*62+2*Math.sin(y*28))+.004*Math.sin(81*y+29*x))
-  }
-  liner.computeVertexNormals()
-  add(liner,canvas,.867*s,1.166,.05)
-  box(0x887f68,.867*s,1.195,.101,.289,.032,.012,.005)
-  for(const x of [.753,.966]){
-   box(metal,x*s,1.196,.111,.044,.043,.009,.003)
-   box(seal,x*s,1.196,.118,.031,.024,.006)
-  }
-  for(let j=0;j<6;j++)box(slate,(.807+.023*j)*s,1.134,.102,.007,.051,.007)
+  lining.side(s,corners)
   // Gathered stowage with webbing disappearing over the upper edge.
   const bag=new RoundedBoxGeometry(.65,.23,.45,7,.065),v=bag.attributes.position
   for(let i=0;i<v.count;i++){
@@ -162,12 +151,13 @@ export function eagleCabin(){
     float lip=smoothstep(-.12,.095,localPos.z);
     float flank=1.-smoothstep(.9,1.39,abs(localPos.x));
     float soft=clamp(.22+.48*lip+.14*flank,.22,.86);
-    outgoingLight*=vec3(.84,.92,1.)*soft;
+    outgoingLight*=vec3(.88,.946,1.)*soft*(.83+.19*flank);
     #include <opaque_fragment>
    `)
   }
   set.add(new T.Mesh(g,m))
  }
+ lining.finish()
  const sky=new T.HemisphereLight(0xb5cdde,0x655e52,.72)
  const bounce=new T.PointLight(0xffe3b7,.47,2.8)
  bounce.position.set(-.82,1.88,.58)
@@ -178,7 +168,7 @@ export function eagleCabin(){
   // Both sets use one projection. Only the cabin origin changes.
   cam.position.set(-.575+lean+.059*Math.sin(6*u),1.563-.039*u,.84-.32*T.MathUtils.smoothstep(u,.1,.84))
   cam.rotation.set(-.16+pitch-.096*Math.sin(u*Math.PI),yaw-.205*(1-T.MathUtils.smoothstep(u,.05,.35)),0,'YXZ')
-  wash.intensity=.27+.22*u
+  wash.intensity=.22+.16*u
   renderer.autoClear=false
   renderer.clearDepth()
   renderer.render(set,cam)
