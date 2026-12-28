@@ -574,7 +574,7 @@ function loop(time){
  if(options.open||!$('compare').hidden||!$('album').hidden){pose.last=time;return}
  // Limit fill cost only during software-rendered walking. Restore on release,
  // including touch cancellation, focus loss and chapter changes.
- const moving=!!(software&&(mode==="room"||mode==="van"&&z>8)&&(hold||keys.has("KeyW")||keys.has("KeyS")||keys.has("KeyA")||keys.has("KeyD")))
+ const moving=!!(software&&(mode==="room"||mode==="van"&&z>1.5)&&(hold||keys.has("KeyW")||keys.has("KeyS")||keys.has("KeyA")||keys.has("KeyD")))
  if(moving!==walkingIndoor){walkingIndoor=moving;resize()}
  const fov=mode==='descent'?(cam.aspect<1?80:65):mode==='museum'?83:(mode==='van'||mode==='room'||mode==='lift'||mode==='road')?62:cam.aspect<1?60:41
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}

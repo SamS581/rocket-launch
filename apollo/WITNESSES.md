@@ -34,3 +34,30 @@ python immersion_test.py
 ```
 
 The portable localhost replay passed through splashdown, restarted at Before dawn and returned to the Moon at phone width. The separate interface check passed cue fade, hidden buttons, options, Escape and resume. See the [doorway](evidence/doorway.jpg) and [curb](evidence/van.jpg) from the full replay. Direct file loading and physical mobile devices remain unverified.
+
+## Looking back toward the steps
+
+The white attendant in [NASA S69-39956](archive/0-4.jpg) turns toward the approaching group. The earlier exhibit had every figure looking straight ahead relative to the shoulders, wearing the same dark glasses. The revised attendant turns under a projecting cap brim. A bystander now wears a jacket with lapels and a narrow tie, behind the painted line near the photographer. The jacket, individual expressions, seam placement and poses are interpretations of the period. The photograph establishes the silhouettes and general setting. All meshes are original anonymous studies.
+
+The camera can now see different jaw and brow profiles as it descends. Cuffs, trouser creases and layered collars add thickness at the clothing edges. Two diffuse patches of shade anchor the group beside the sign and van. These are fixed approximations. The figures remain static, their hands and shoulders are stiff, and hard highlights on the white clothing can wash out the tailoring. The scene is most convincing from the steps.
+
+### Browser comparison
+
+The source test enters through index.html, advances twice, holds W down the steps and turns left by mouse. The transient cue has faded. Both columns use the same yaw and eye height at each stop. Keyboard timing shifts the final depth by 0.017 scene units in this repeat pair.
+
+View | 1ac6f08 | Revised
+---|---|---
+Steps | ![Earlier steps](evidence/crowdOldSteps.jpg) | ![Revised steps](evidence/crowdNewSteps.jpg)
+Walk toward van | ![Earlier apron](evidence/crowdOldPavement.jpg) | ![Revised apron](evidence/crowdNewPavement.jpg)
+Turn left | ![Earlier group](evidence/crowdOldSide.jpg) | ![Revised group](evidence/crowdNewSide.jpg)
+
+The software renderer now keeps the preparation room's 640 pixel width cap while walking across the apron. Release restores the normal 880 pixel width for the screenshots. This reduces moving detail. Hardware GPU settings are unchanged. Run `python witnesses_test.py trial index.html` from apollo with the repository root on port 8158.
+
+Chromium software draws per second | 1ac6f08 | Revised
+---|---|---
+First walk | [2.79](evidence/facesBefore.json) | [3.64](evidence/facesAfter.json)
+Repeat | [2.64](evidence/crowdOld.json) | [4.36](evidence/crowdNew.json)
+
+The repeat ran the updated test on both source bundles via localhost port 8272, sampling moving width and waiting for full width on release. These short timings include the restored frame. Motion remains choppy. The first run used the earlier test for the baseline and had a larger stop difference of 0.231 scene units.
+
+In a temporary copy, pack.py regenerated the portable edition. On localhost port 8267 journey_test.py --offline completed all chapters, restart and a phone-width lunar revisit after disconnection following initial load. immersion_test.py and accessible_test.py passed. No physical mobile, hardware GPU or direct file check.

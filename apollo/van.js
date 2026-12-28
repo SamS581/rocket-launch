@@ -189,6 +189,10 @@ export function departure(pad=false,ride=false){
      float stair=length(max(vec2(x-.84,z-1.25),vec2(0.)));
      diffuseColor.rgb*=.31+.69*smoothstep(0.,.93,under);
      diffuseColor.rgb*=.38+.62*smoothstep(0.,.31,stair);
+     // Soft pooled shade at the feet along the screened edge.
+     vec2 group=(pavement-vec2(-3.19,2.08))*vec2(.83,1.22);
+     vec2 attendant=(pavement-vec2(-2.05,1.87))*vec2(1.38,2.08);
+     diffuseColor.rgb*=.46+.54*smoothstep(.02,1.,min(dot(group,group),dot(attendant,attendant)));
      float joint=abs(z-3.32);
      diffuseColor.rgb*=mix(.31,1.,smoothstep(.003,.016,joint));
      diffuseColor.rgb*=.73+.27*smoothstep(0.,.17,abs(z-1.29));
