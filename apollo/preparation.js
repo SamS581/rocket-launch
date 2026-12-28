@@ -129,7 +129,7 @@ export function loadingBay({room,box,rod,solid}){
  box(0x536880,0,4.1,-8,35,11,.4)
  for(let j=-3;j<=3;j++){
   const x=j*4.52
-  box(0x8999a7,x-2.26,4.1,-7.58,.38,9,.49)
+  box(0x8999a7,x-2.26,4.73,-7.58,.38,9.53,.49)
   for(let i=-2;i<=2;i++){
    const u=x+i*.819
    box(0x374656,u,7.185,-7.784,.015,4.63,.041)

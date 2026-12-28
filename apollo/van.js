@@ -1,3 +1,4 @@
+import {portico,finishFront} from './portico.js'
 import {useStudio} from './studio.js'
 import {roomLight} from './room_light.js'
 import {bayFinish,floorFinish} from './bay_finish.js'
@@ -16,6 +17,7 @@ export function departure(pad=false,ride=false){
  const room=new T.Scene(),parts=new Map()
  room.background=new T.Color(0x11233a)
  const ivory=0xede4ce,chrome=0x89949c,glass=0x172637,walnut=0x503528,red=0x98342c,black=0x171c21
+ let frontage
  const courtyard=[]
  let outside=false
  function solid(g,c,x,y,z,rx=0,ry=0,rz=0){
@@ -51,6 +53,7 @@ export function departure(pad=false,ride=false){
  box(0xe4aa36,0,.04,1.44,18,.012,.25)
  for(let j=-5;j<=5;j++)box(0x676665,j*1.8,.041,4.72,.012,.01,7)
  loadingBay({room,box,rod,solid})
+ frontage=portico(room,courtyard,box)
  witnesses(solid)
  bayFinish({box,rod})
  for(const s of [-1,1]){
@@ -74,7 +77,10 @@ export function departure(pad=false,ride=false){
   }
   for(const y of [.86,1.57])rod(0xd5dad8,s*1.35,y,6.21,.036,2.43,Math.PI/2-.23)
  }
- box(ivory,0,4.59,4.8,15,.3,5.6)
+ box(0x8595a3,0,4.59,4.8,15,.3,5.6)
+ box(0x374656,0,4.422,2.025,15,.042,.12)
+ box(0x75818a,0,4.441,1.965,15,.069,.035)
+ for(let i=-8;i<=8;i++)box(0x48535e,i*.82,4.434,4.8,.015,.016,5.38)
  for(let i=0;i<5;i++){
   box(0x494644,0,.089+i*.099,5.17+i*.42,2.56,.117,.43)
   box(chrome,0,.145+i*.099,4.97+i*.42,2.56,.02,.045)
@@ -175,6 +181,7 @@ export function departure(pad=false,ride=false){
  const roomShade=pad?roomLight(parts):null
  for(const [color,batch] of parts)for(const list of groups(batch)){
   const o=new T.Mesh(mergeGeometries(list),new T.MeshStandardMaterial({color,roughness:color===chrome?.35:.74,metalness:color===chrome?.37:0}))
+  if(frontage&&list[0].userData.outside)finishFront(o.material,color,frontage)
   if(color===0xfffffe){o.material.vertexColors=true;o.material.roughness=.92}
   if(color===0xb8ae96||color===0x76513c){
    o.material.vertexColors=true
@@ -184,8 +191,10 @@ export function departure(pad=false,ride=false){
   if(color===0x545660||color===0xb4b2aa){
    o.material.roughness=.92
    o.material.onBeforeCompile=shader=>{
+    shader.uniforms.castStone={value:frontage}
     shader.vertexShader='varying vec2 pavement;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npavement=position.xz;')
     shader.fragmentShader=`
+     uniform sampler2D castStone;
      varying vec2 pavement;
      float mottling(vec2 q){
       vec3 h=fract(q.xyx*.1031);
@@ -221,6 +230,13 @@ export function departure(pad=false,ride=false){
      diffuseColor.rgb*=.16+.84*smoothstep(.024,.164,length(local*vec2(1.,.55)));
      diffuseColor.rgb*=.54+.46*smoothstep(0.,.64,length(max(vec2(3.22-x,3.33-z),0.)));
      diffuseColor.rgb*=mix(vec3(1.),vec3(.47,.56,.69),smoothstep(2.,5.,z));
+     vec3 slab=texture2D(castStone,pavement*vec2(.37,.19)).rgb;
+     float jointX=abs(fract(x/1.8+.5)-.5)*1.8;
+     float jointY=abs(z-3.32);
+     float edge=min(jointX,jointY)+1.-smoothstep(1.2,1.42,z);
+     float salt=.87+.44*(slab.r-.5)+.24*slab.b;
+     diffuseColor.rgb*=salt*mix(.77,1.,smoothstep(.001,.046,edge+.016*(slab.r-.5)));
+     diffuseColor.rgb*=.61+.39*smoothstep(.0,.88,abs(x-16.17));
      float joint=abs(z-3.32);
      diffuseColor.rgb*=mix(.31,1.,smoothstep(.003,.016,joint));
      diffuseColor.rgb*=.73+.27*smoothstep(0.,.17,abs(z-1.29));
