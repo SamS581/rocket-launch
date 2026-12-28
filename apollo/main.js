@@ -33,11 +33,27 @@ renderer.shadowMap.type=software?T.BasicShadowMap:T.PCFSoftShadowMap
 renderer.shadowMap.autoUpdate=false
 renderer.shadowMap.needsUpdate=true
 renderer.setClearColor(0x040407)
-let walkingSet=false
+// BasicShadowMap quantizes the low sun into conspicuous steps at arm's
+// length. Reconstruct visibility between adjacent texels on software GPUs.
+// Only the lunar key light opts in. Hardware retains Three's PCFSoft.
+if(software){
+ const sample='shadow = texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z );'
+ T.ShaderChunk.shadowmap_pars_fragment=T.ShaderChunk.shadowmap_pars_fragment.replace(sample,`
+  if(shadowRadius>1.49){
+   vec2 st=shadowCoord.xy*shadowMapSize-.5;
+   vec2 uv=(floor(st)+.5)/shadowMapSize, f=fract(st), d=1./shadowMapSize;
+   float z=shadowCoord.z;
+   shadow=mix(
+    mix(texture2DCompare(shadowMap,uv,z),texture2DCompare(shadowMap,uv+vec2(d.x,0.),z),f.x),
+    mix(texture2DCompare(shadowMap,uv+vec2(0.,d.y),z),texture2DCompare(shadowMap,uv+d,z),f.x),f.y);
+  }else{${sample}}
+ `)
+}
+let walkingSet=false,surfaceDetail=false
 function resize(){
  dirty=true;cam.aspect=innerWidth/innerHeight
  cam.fov=cam.aspect<1?60:41;cam.updateProjectionMatrix()
- renderer.setPixelRatio(Math.min(devicePixelRatio,(software?(walkingSet?640:880):1536)/innerWidth,1120/innerHeight))
+ renderer.setPixelRatio(Math.min(devicePixelRatio,(software?(walkingSet?640:surfaceDetail?1240:880):1536)/innerWidth,1120/innerHeight))
  renderer.setSize(innerWidth,innerHeight)
 }
 onresize=resize;resize()
@@ -280,19 +296,28 @@ oval(black,0,1.615,.105,.203,.181,.139)
 const visor=new T.MeshBasicMaterial({color:0xffe2b2})
 // Dark amber glass retains a little ambient light even above the horizon.
 visor.onBeforeCompile=shader=>{
+ const glass='varying float glassFacing;\n'
+ shader.vertexShader=glass+shader.vertexShader.replace('#include <project_vertex>',`
+  #include <project_vertex>
+  glassFacing=abs(dot(normalize(normalMatrix*normal),normalize(mvPosition.xyz)));
+ `)
+ shader.fragmentShader=glass+shader.fragmentShader
  shader.fragmentShader=shader.fragmentShader.replace('#include <envmap_fragment>',`
   #include <envmap_fragment>
 
   // Low, cool veil over the sky and warm dust in the lower glass.
   #ifdef USE_ENVMAP
    float sky=smoothstep(-.21,.16,normalize(reflectVec).y);
-   outgoingLight=outgoingLight*.95+mix(vec3(.024,.019,.013),vec3(.012,.025,.029),sky);
+   // Angle-dependent amber edge.
+   float rim=pow(1.-clamp(glassFacing,0.,1.),3.);
+   outgoingLight=outgoingLight*vec3(1.13,.94,.78)+mix(vec3(.024,.019,.013),vec3(.008,.014,.016),sky);
+   outgoingLight+=vec3(.085,.046,.016)*rim;
   #endif
  `)
 }
 let reflected=false
 function captureVisor(){
- const probe=new T.WebGLCubeRenderTarget(256)
+ const probe=new T.WebGLCubeRenderTarget(512,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
  const eye=new T.CubeCamera(.05,100,probe)
  eye.position.copy(suit.position);eye.position.y+=1.61
  // The camera-side observer is part of the one-time reflection only.
@@ -672,8 +697,13 @@ function loop(time){
  if(options.open||!$('compare').hidden||!$('album').hidden){pose.last=time;return}
  // Limit fill cost only during software-rendered walking. Restore on release,
  // including touch cancellation, focus loss and chapter changes.
- const moving=!!(software&&(mode==="room"||mode==="van")&&(hold||keys.has("KeyW")||keys.has("KeyS")||keys.has("KeyA")||keys.has("KeyD")))
- if(moving!==walkingSet){walkingSet=moving;resize()}
+ const moving=!!(software&&(mode==="room"||mode==="van"||mode==="surface")&&(hold||keys.has("KeyW")||keys.has("KeyS")||keys.has("KeyA")||keys.has("KeyD")))
+ const detail=!!(software&&mode==='surface'&&!moving)
+ if(moving!==walkingSet||surfaceDetail!==detail){
+  walkingSet=moving;surfaceDetail=detail
+  light.shadow.radius=detail?1.5:1
+  resize()
+ }
  const fov=mode==='descent'?(cam.aspect<1?80:65):mode==='museum'?83:(mode==='van'||mode==='room'||mode==='lift'||mode==='road')?62:cam.aspect<1?60:41
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
  if(mode==='museum'){
