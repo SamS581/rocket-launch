@@ -30,11 +30,11 @@ renderer.shadowMap.type=software?T.BasicShadowMap:T.PCFSoftShadowMap
 renderer.shadowMap.autoUpdate=false
 renderer.shadowMap.needsUpdate=true
 renderer.setClearColor(0x040407)
-let walkingRoom=false
+let walkingIndoor=false
 function resize(){
  dirty=true;cam.aspect=innerWidth/innerHeight
  cam.fov=cam.aspect<1?60:41;cam.updateProjectionMatrix()
- renderer.setPixelRatio(Math.min(devicePixelRatio,(software?(walkingRoom?640:880):1536)/innerWidth,1120/innerHeight))
+ renderer.setPixelRatio(Math.min(devicePixelRatio,(software?(walkingIndoor?640:880):1536)/innerWidth,1120/innerHeight))
  renderer.setSize(innerWidth,innerHeight)
 }
 onresize=resize;resize()
@@ -574,8 +574,8 @@ function loop(time){
  if(options.open||!$('compare').hidden||!$('album').hidden){pose.last=time;return}
  // Limit fill cost only during software-rendered walking. Restore on release,
  // including touch cancellation, focus loss and chapter changes.
- const moving=!!(software&&mode==="room"&&(hold||keys.has("KeyW")||keys.has("KeyS")||keys.has("KeyA")||keys.has("KeyD")))
- if(moving!==walkingRoom){walkingRoom=moving;resize()}
+ const moving=!!(software&&(mode==="room"||mode==="van"&&z>8)&&(hold||keys.has("KeyW")||keys.has("KeyS")||keys.has("KeyA")||keys.has("KeyD")))
+ if(moving!==walkingIndoor){walkingIndoor=moving;resize()}
  const fov=mode==='descent'?(cam.aspect<1?80:65):mode==='museum'?83:(mode==='van'||mode==='room'||mode==='lift'||mode==='road')?62:cam.aspect<1?60:41
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
  if(mode==='museum'){

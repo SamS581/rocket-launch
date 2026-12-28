@@ -5,11 +5,11 @@ import * as T from 'three'
 export function recliner({solid,box,contact},x,z){
  const canvas=0xe9e6dd,glove=0x191b29,welt=0xbab4a4,boot=0xd4a72f
  function oval(color,u,y,v,w,h,d,tilt=0){
-  solid(new T.SphereGeometry(1,22,16).scale(w,h,d),color,x+u,y,z+v,tilt)
+  solid(new T.SphereGeometry(1,18,12).scale(w,h,d),color,x+u,y,z+v,tilt)
  }
  function seam(points,r,c){
   const path=new T.CatmullRomCurve3(points.map(a=>new T.Vector3(...a)))
-  solid(new T.TubeGeometry(path,26,r,8),c,x,0,z)
+  solid(new T.TubeGeometry(path,points.length>4?26:14,r,7),c,x,0,z)
  }
  // Sweep a soft elliptical cross section around bends. Gather at elbows
  // and knees, with oblique folds and a finer ripple at the inside bend.
@@ -32,8 +32,13 @@ export function recliner({solid,box,contact},x,z){
       -.42*Math.pow(.5+.5*Math.cos(phase),6)
     const radius=T.MathUtils.lerp(r,r2,f)*(1+grain*T.MathUtils.lerp(k,k2,f))
     const q=p.clone().addScaledVector(across,radius*Math.cos(u)).addScaledVector(up,depth*radius*Math.sin(u))
-    const ambient=(.92+.27*grain)*(.67+.33*T.MathUtils.smoothstep(q.z,-.21,.08))
-    tones.push(ambient,ambient,ambient)
+    const ambient=(.96+.38*grain)*(.67+.33*T.MathUtils.smoothstep(q.z,-.21,.08))
+    // Cool occluded fabric under the sleeves and between the legs.
+    const gap=Math.abs(q.x)
+    const cavity=Math.exp(-44*gap)*T.MathUtils.smoothstep(q.z,.12,.4)
+    const under=Math.exp(-20*Math.abs(q.y-1.35)-17*Math.abs(gap-.265))
+    const value=ambient*(1-.46*cavity-.5*under)
+    tones.push(value,value,value+.045*(1-value))
     vs.push(...q.toArray());uv.push(a/n,t)
     const b=j*n+a,e=j*n+(a+1)%n
     if(j)ids.push(b-n,e-n,e,e,b,b-n)
@@ -55,9 +60,39 @@ export function recliner({solid,box,contact},x,z){
  oval(0x514b47,0,1.889,-.12,.075,.109,.069)
  oval(0x524b46,0,1.999,-.111,.099,.137,.118,.12)
  oval(0xe4e2db,0,2.062,-.146,.119,.103,.135)
- box(welt,x,1.62,z+.122,.265,.14,.034,.014)
- box(0xe4e2db,x,1.628,z+.142,.256,.132,.023,.011)
- box(0xd2cec2,x,1.666,z+.158,.252,.047,.008)
+ // Raised quilted bib and contrasting reliefs. Invented display trim,
+ // deliberately unmarked and unconnected, inspired by KSC-69PC-365.
+ const navy=0x263659,oxide=0x943021,ivory=0xe4e2db
+ function piping(y,v,w,r,c){
+  seam([[-w,y+.018,v-.045],[-w*.5,y,v-.01],[.01,y-.009,v],[w*.6,y+.002,v-.014],[w,y+.015,v-.045]],r,c)
+ }
+ piping(1.835,.07,.132,.012,glove)
+ piping(1.814,.083,.146,.013,welt)
+ for(const [u,y,v,c] of [[-.095,1.705,.117,navy],[.069,1.66,.14,oxide],[-.088,1.55,.153,glove],[.119,1.538,.137,navy]]){
+  oval(welt,u,y,v-.017,.058,.06,.032)
+  oval(0x777670,u,y,v,.046,.046,.027)
+  oval(c,u,y+.005,v+.021,.039,.04,.025)
+  oval(glove,u,y+.008,v+.037,.026,.028,.014)
+ }
+ seam([[-.067,1.724,.136],[-.004,1.592,.143],[.035,1.48,.167],[.071,1.388,.176],[.166,1.324,.234]],.01,glove)
+ box(0xcca135,x-.092,1.469,z+.17,.066,.095,.034,.012,-.21)
+ piping(1.413,.181,.185,.006,welt)
+ for(const s of [-1,1]){
+  // Cap binding, shoulder darts, thigh flaps and folded wrist seams.
+  seam([[s*.107,2.045,-.06],[s*.079,1.977,-.023],[s*.061,1.911,-.035],[s*.053,1.84,-.046]],.009,glove)
+  seam([[s*.008,2.161,-.138],[s*.061,2.138,-.113],[s*.096,2.085,-.082]],.003,welt)
+  seam([[s*.205,1.797,-.12],[s*.225,1.766,.007],[s*.231,1.664,.043]],.009,ivory)
+  oval(navy,s*.374,1.662,-.047,.022,.047,.051)
+  const side=x+s*.29
+  box(welt,side,1.24,z+.398,.039,.154,.216,.017)
+  box(ivory,side+s*.019,1.239,z+.398,.034,.145,.209,.015)
+  box(0xd3cfc3,side+s*.037,1.275,z+.398,.018,.06,.214,.008)
+  seam([[s*.271,1.279,.493],[s*.315,1.183,.589],[s*.327,1.046,.679],[s*.302,.853,.725]],.005,welt)
+  for(const i of [-1,0,1]){
+   const dx=.383*s+.028*i
+   seam([[dx,1.512,.408],[dx,1.512,.456],[dx,1.485,.503]],.003,0x393b48)
+  }
+ }
  for(const s of [-1,1]){
   oval(glove,s*.099,2.006,-.134,.037,.111,.117,-.15)
   seam([[s*.217,1.703,-.024],[s*.215,1.55,.044],[s*.177,1.42,.1],[s*.129,1.323,.161]],.004,welt)
@@ -72,6 +107,10 @@ export function recliner({solid,box,contact},x,z){
   seam([[u-.08,.627,v+.006],[u-.093,.627,v+.16],[u,.628,v+.308],[u+.093,.627,v+.16],[u+.08,.627,v+.006]],.004,0x996c28)
   contact(x+s*.41,1.406,z+.225,.215,.62)
   oval(boot,u,.692,v+.04,.096,.072,.103)
+  for(let j=0;j<3;j++){
+   const t=v+.049*j+.06
+   seam([[u-.083,.66,t],[u-.064,.711,t+.009],[u,.748-.011*j,t],[u+.065,.71,t],[u+.084,.657,t]],.006,0xc09227)
+  }
   const a=.383*s
   sleeve([[.173*s,1.696,-.102,.097,.052],[.282*s,1.684,-.057,.124,.07],
    [.34*s,1.547,.006,.107,.142],[a,1.502,.113,.103,.137],

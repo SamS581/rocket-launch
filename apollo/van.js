@@ -209,8 +209,9 @@ export function departure(pad=false,ride=false){
   if(color===glass)glazing(o.material)
   if(color===0xe9e6dd||upholstery.has(color)||color===chrome||color===ivory){
    const cushion=color===0xe6dfcc
+   const finish=!pad&&!ride&&(color===0xd7d6ce||color===0xbab4a4)
    if(cushion)o.material.roughness=.89
-   o.material.customProgramCacheKey=()=>linoleum?'waxed':cushion?'seat-canvas':color===walnut?'van-walnut':'van-grain'
+   o.material.customProgramCacheKey=()=>finish?'room-finish':linoleum?'waxed':cushion?'seat-canvas':color===walnut?'van-walnut':'van-grain'
    o.material.onBeforeCompile=shader=>{
     shader.vertexShader='varying vec3 samplePoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nsamplePoint=position;')
     shader.fragmentShader='varying vec3 samplePoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
@@ -220,6 +221,18 @@ export function departure(pad=false,ride=false){
      noise+=dot(noise,noise.yzx+33.33);
      float fleck=fract((noise.x+noise.y)*noise.z);
      diffuseColor.rgb*=.93+.14*fleck;
+     ${finish?`
+      // Bounce fades under padded arms and behind the two rows of chairs.
+      vec3 q=samplePoint;
+      float wall=smoothstep(2.12,2.25,abs(q.x));
+      float row=min(abs(q.z-9.84),abs(q.z-12.54));
+      float shade=(1.-smoothstep(.32,1.38,row))*(1.-smoothstep(1.12,2.41,q.y));
+      float edge=1.-smoothstep(.02,.16,abs(q.y-1.294));
+      float reveal=1.-smoothstep(7.91,8.48,q.z);
+      float weight=mix(.36*edge+.24*(1.-smoothstep(.79,1.12,q.y)),
+        .42*shade+.24*reveal+.18*edge,wall);
+      diffuseColor.rgb*=mix(vec3(1.),vec3(.9,.94,1.)*(1.-weight),smoothstep(7.8,8.02,q.z));
+     `:''}
      ${cushion?`
       // Soft contact darkening where padding meets the armrests and seat.
       float side=abs(abs(samplePoint.x)-1.56);

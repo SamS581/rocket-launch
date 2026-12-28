@@ -23,16 +23,20 @@ with sync_playwright() as pw:
  import json
  def walk(z):
   p.keyboard.down('w')
+  p.wait_for_function("()=>Number(document.querySelector('canvas').dataset.eye.split(',')[2])<13.6")
+  moving=read()
   p.wait_for_function("z=>Number(document.querySelector('canvas').dataset.eye.split(',')[2])<z",arg=z,timeout=65000)
   p.keyboard.up('w')
+  p.wait_for_function("w=>document.querySelector('canvas').width===w",arg=a[3])
+  return moving
 
  shot('Start')
  def read():
   return p.locator('canvas').evaluate('c=>[performance.now(),Number(c.dataset.frames),c.dataset.eye,c.width,c.height]')
  a=read()
- walk(11.2)
+ moving=walk(11.2)
  end=read()
- result=dict(start=a,end=end,drawsPerSecond=1000*(end[1]-a[1])/(end[0]-a[0]))
+ result=dict(start=a,moving=moving,end=end,drawsPerSecond=1000*(end[1]-a[1])/(end[0]-a[0]))
  print(result,flush=True)
  assert end[1]>a[1] and a[2]!=end[2]
  with open('evidence/'+label+'.json','w') as out:json.dump(result,out,indent=2)
