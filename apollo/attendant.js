@@ -29,5 +29,5 @@ export function figure(count,packed){
 }
 
 export function attendant(solid){
- solid(figure(count,packed),0xfffffd,-2.05,.036,1.87,0,.67)
+ solid(figure(count,packed),0xfffffd,-2.05,.036,1.87,0,-.14)
 }

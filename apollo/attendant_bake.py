@@ -15,13 +15,13 @@ def point(pos,c,f=1):
 def face(*pts):bm.faces.new(pts)
 def sat(x):return min(1,max(0,x))
 rng=random.Random(716)
-cloth='ceccb9'
-tape='9d9989'
+cloth='d8d9d3'
+tape='b1b3ac'
 ink='292622'
 skin='ad7657'
 # Head turns back towards the steps. Both arms are lowered.
 def head(p):
-    return Matrix.Rotation(-.315,3,'Y')@Matrix.Rotation(-.073,3,'X')@V(p)+V((.021,1.635,.009))
+    return Matrix.Rotation(-.56*sat((p[1]+.158)/.065),3,'Y')@Matrix.Rotation(-.035,3,'X')@V(p)+V((.021,1.635,.009))
 def joint(s):
     return V((.231,1.006,.126)) if s>0 else V((-.232,.81,.062))
 def transform(i):
@@ -31,7 +31,9 @@ def transform(i):
         c=skin
         if y>7.75 or (y>6.79 and z<-.02) or (side>.68 and z<.85 and y>7.12):c=ink
         if 6.609<y<6.73 and z>1.54 and side<.197:c='97543d'
-        tone=1.11+.07*exp(-((y-7.04)**2/.09))-.23*sat((6.55-y)*2)
+        if z>.45 and side>.60 and 6.93<y<7.31 and z<.82:c='47332a'
+        if side<.25 and z>1.45 and 6.51<y<6.64:c='865442'
+        tone=1.04+.07*exp(-((y-7.04)**2/.09))-.23*sat((6.55-y)*2)-.17*sat((y-7.1)*3)
         return point(head((x*.111,(y-7.284)*.104,(z-.55)*.105)),c,tone)
     if abs(x)>3.54 and z>1.36 and y<2.83:
         s=1 if x>0 else -1
@@ -69,10 +71,15 @@ for s in [-1,1]:
     ball((s*.034,0,.087),(.005,.005,.0019),'302724',head)
     ball((s*.036,.018,.089),(.021,.004,.009),'3b3027',head)
 def cap(t,a):
-    r=(1-t**4)**.45*(1+.015*cos(7*a)*sin(pi*t))
-    return point(head((.096*r*cos(a),.041+.081*t-.003*cos(2*a),.001+.117*r*sin(a))),cloth,.86+.12*t)
+    r=(1-t**2.45)**.45*(1+.015*cos(7*a)*sin(pi*t))
+    return point(head((.105*r*cos(a),.041+.102*t-.003*cos(2*a),.001+.127*r*sin(a))),cloth,.86+.12*t)
 shell(40,16,cap)
-ball((0,.046,.105),(.093,.007,.083),'bcbba9',head,32)
+# Slightly dropped peak with a rolled edge and shaded underside.
+def brim(t,a):
+    forward=max(0,sin(a))
+    r=1-.21*abs(2*t-1)**4
+    return point(head((.116*r*cos(a),.032+.009*t-.015*forward**3+.004*cos(2*a),.021+.151*r*sin(a))),cloth,.71 if t<.45 else 1)
+shell(56,10,brim)
 def band(t,a):
     return point(head((.097*cos(a),.033+.018*t-.003*cos(2*a),.118*sin(a))),tape if t==0 else cloth)
 shell(40,4,band)
@@ -107,11 +114,14 @@ def torso(t,a):
     y,w,d=interp([(.858,.123,.098),(.942,.195,.136),(.97,.181,.128),(1.,.183,.133),(1.04,.196,.141),(1.11,.177,.131),(1.26,.199,.153),(1.36,.214,.139),(1.414,.213,.123),(1.457,.174,.09),(1.474,.085,.082),(1.478,.061,.059)],t)
     crease=sin(y*96+2*sin(3*a)+8*cos(a))+sin(y*56-3*cos(a))
     fold=exp(-((y-1.042)/.092)**2)
-    f=.003*gather(a,t,0)+.0045*fold*crease
+    # Radiating tension folds between armhole and tucked waist.
+    pull=sin(87*y+9*cos(a))+.55*cos(127*y-13*cos(a))
+    drag=exp(-((y-1.215)/.163)**2)*sin(2*a)**2
+    f=.006*drag*pull+.003*gather(a,t,0)+.0045*fold*crease
     x=(w+f)*cos(a)
     z=(d+f)*sin(a)
     front=z>0 and abs(x)<.018
-    return (.02*t+x,y+.014*cos(a)*sin(t*pi),z+.009*(1-t)+(.005 if front else 0)),tape if front else cloth,.95+.056*crease*fold-.19*exp(-((y-.966)/.018)**2)
+    return (.02*t+x,y+.014*cos(a)*sin(t*pi),z+.009*(1-t)+(.005 if front else 0)),tape if front else cloth,.95+.095*drag*pull+.056*crease*fold-.19*exp(-((y-.966)/.018)**2)
 shell(48,54,lambda t,a:point(*torso(t,a)))
 for j in range(6):
     x,y,z=torso(.16+.145*j,pi/2)[0]
@@ -137,9 +147,18 @@ for side in (-1,1):
                 face(*(quad[::-1] if side>0 else quad))
         prev=new
 def neckline(t,a):
-    r=.078+.014*(1-t)
-    return point((.021+r*cos(a),1.453+.046*t-.012*sin(a),.012+r*sin(a)),cloth,.84+.13*t)
+    r=.095+.009*(1-t)
+    return point((.021+r*cos(a),1.445+.064*t-.012*sin(a),-.013+r*sin(a)),cloth,.84+.13*t)
 shell(32,6,neckline)
+# Cut-away points and a folded outer edge over each shoulder.
+for side in (-1,1):
+    def collar(t,a):
+        u=.5+.5*cos(a)
+        x=.02+side*((.021+.07*u)*(1-t)+(.082+.012*u)*t)
+        y=1.496-.009*u-t*(.105-.02*u)
+        z=.088-.041*u+.044*t-.008*side*sin(a)+.018*sin(pi*t)
+        return point((x,y,z),cloth,.89-.11*side*sin(a)+.05*cos(6*pi*t))
+    shell(26,14,collar)
 bm.verts.index_update()
 bmesh.ops.triangulate(bm,faces=list(bm.faces))
 # Reduce unseen topology and flat patches before the shadow bake.
@@ -173,7 +192,7 @@ for v in bm.verts:
         if dist is not None:occlusion+=(1-dist/.19)
     shade=(1-.87*occlusion/len(rays))*(.81+.19*sat(v.co.y*4))
     # Bake partial cover from the overhead light without runtime shadow acne.
-    lamp=V((-1.14,4.14,.88))-v.co
+    lamp=V((-.151,4.134,1.435))-v.co
     if lamp.dot(n)>0:
         dist=tree.ray_cast(v.co+n*.002,lamp.normalized(),.44)[3]
         if dist is not None:shade*=.69

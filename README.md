@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[The attendant in profile • walkout comparison](apollo/PROFILE.md)
+
 [The walkout group • seven matched walking views](apollo/GROUP.md)
 
 [The walkout attendant • matched browser views and CC0 source](apollo/ATTENDANT.md)

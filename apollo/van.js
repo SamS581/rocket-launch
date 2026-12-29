@@ -241,8 +241,8 @@ export function departure(pad=false,ride=false){
      diffuseColor.rgb*=.46+.54*smoothstep(.02,1.,min(dot(group,group),dot(attendant,attendant)));
      // Narrow shoe contacts and diffuse shade from the overhang.
      ${shoeShade}
-     vec2 sole=pavement-vec2(-2.024,1.903);
-     vec2 local=mat2(.784,.621,-.621,.784)*sole;
+     vec2 sole=pavement-vec2(-2.056,1.913);
+     vec2 local=mat2(.990,-.140,.140,.990)*sole;
      local=vec2(abs(local.x)-.152,local.y+.039*sign(local.x));
      diffuseColor.rgb*=.16+.84*smoothstep(.024,.164,length(local*vec2(1.,.55)));
      diffuseColor.rgb*=.54+.46*smoothstep(0.,.64,length(max(vec2(3.22-x,3.33-z),0.)));
