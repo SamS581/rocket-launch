@@ -79,7 +79,6 @@ export function coach({room,solid,rod,box,ride}){
     const u=1.50+j*.043
     solid(new T.TorusGeometry(.022,.005,6,12),steel,s*u,2.469,.817+(u-1.61)*.224,0,Math.PI/2)
    }
-   box(steel,s*1.812,1.977,.803,.717,.016,.018,.005,-s*.22)
    box(steel,s*1.81,2.482,.811,.89,.026,.033,.01,-s*.22)
    box(steel,s*1.81,1.564,.81,.89,.017,.022,.006,-s*.22)
   }else curtain(s*.625,1.96,.184,1.11,.78,Math.PI,12,s)

@@ -1,3 +1,4 @@
+import {surround} from './coach_door.js'
 import {texture as twill} from './relief.js'
 import {portico,finishFront} from './portico.js'
 import {useStudio} from './studio.js'
@@ -144,9 +145,7 @@ export function departure(pad=false,ride=false){
   box(black,s*1.202,1.34,.513,.208,.031,.015)
   box(ivory,s*1.813,1.593,.613,1.13,2.039,.11,.045,-s*.22)
   box(walnut,s*1.812,1.594,.677,1.041,1.973,.055,.026,-s*.22)
-  box(black,s*1.798,2.036,.741,.816,.884,.043,.021,-s*.22)
-  box(glass,s*1.796,2.037,.77,.742,.803,.043,.02,-s*.22)
-  rod(chrome,s*2.13,1.423,.85,.029,.21,0,Math.PI/2)
+  surround(s,solid,box)
   for(let j=0;j<3;j++)box(chrome,s*1.287,1+j*.638,.698,.107,.138,.08,.023)
  }
  sign('NO SMOKING',.603,.13,-1.84,1.35,.761,.22)
@@ -322,6 +321,14 @@ export function departure(pad=false,ride=false){
       diffuseColor.rgb*=.965+.063*fleck;
      `:''}
      ${color===walnut?`
+      if(samplePoint.z>.48){
+       vec2 p=samplePoint.xy;
+       float bend=sin(p.y*6.+p.x*17.)+2.*sin(2.*p.y+p.x*32.);
+       float fibre=p.x*123.+bend+.4*sin(p.x*83.+p.y*5.);
+       float streak=sin(fibre)*.078+.053*sin(fibre*2.54)+.043*sin(.22*fibre);
+       float shade=smoothstep(0.,.095,abs(p.y-1.58));
+       diffuseColor.rgb*=vec3(1.34,1.13,.96)*(.76+.24*shade+streak+.12*fleck);
+      }
       float q=samplePoint.y*81.+samplePoint.z*5.;
       float g=samplePoint.x*218.+samplePoint.z*183.+sin(q*.18)*2.+.28*sin(q);
       diffuseColor.rgb*=1.+.081*sin(g)+.049*sin(2.8*g)+.045*sin(.36*g);

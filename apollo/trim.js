@@ -128,7 +128,6 @@ export function trim({room,solid,box,rod},ride,furnitureOnly=false,skipRows=fals
    }
    panel(rubber,.318,1.418,.16,.103,.052)
    panel(nickel,.318,1.418,.143,.082,.062)
-   for(const y of [.81,.92,1.03,1.14])panel(0x3c291e,.004,y,.86,.005,.009)
    // Framed, fluted side lights and bumper ends.
    for(const y of [.808,1.005]){
     box(nickel,s*1.188,y,.522,.17,.157,.046,.022)
@@ -170,6 +169,20 @@ export function glazing(material){
    float reflection=.013*max(0.,ray.y)+.047*(1.-smoothstep(.01,.07,strip));
    reflection*=.4+.6*smoothstep(.16,.91,cos(ray.x*11.+ray.z*6.));
    outgoingLight+=vec3(.91,.96,1.)*reflection;
+   // A dim reflection of the opposite recessed doorway and overhead strip.
+   if(panePoint.z>.42 && abs(panePoint.x)>1.32){
+    vec3 bay=panePoint+ray*((7.93-panePoint.z)/max(.05,ray.z));
+    vec2 offset=abs(bay.xy-vec2(0.,1.84));
+    float opening=1.-smoothstep(1.08,1.29,max(offset.x,offset.y));
+    float trimLine=1.-smoothstep(.02,.13,abs(max(offset.x,offset.y)-1.25));
+    float stripLight=(1.-smoothstep(.68,1.08,abs(bay.x)))*(1.-smoothstep(.05,.21,abs(bay.y-3.29)));
+    float bayPanel=1.-smoothstep(.01,.065,abs(fract(.46*bay.x)-.5));
+    float horizon=1.-smoothstep(-.34,.24,ray.y);
+    vec3 reflected=vec3(.022,.038,.072)*(.45+max(0.,ray.y))+
+     vec3(.029,.023,.014)*horizon+vec3(.09,.068,.04)*opening+
+     vec3(.08)*trimLine+vec3(.85,.73,.5)*stripLight;
+    outgoingLight=.18*outgoingLight+reflected*(1.-.42*bayPanel)*(1.-.32*smoothstep(2.27,2.46,panePoint.y));
+   }
    // Approximate the opposite padded wall and ceiling in the parked
    // side windows. Intersect reflected sightlines with the scenic planes.
    if(panePoint.z<.22 && abs(panePoint.x)>1. && panePoint.z> -4.15){
