@@ -161,7 +161,7 @@ export function trim({room,solid,box,rod},ride,furnitureOnly=false,skipRows=fals
 // view-dependent bands on the glass rather than an environment photograph.
 export function glazing(material){
  material.onBeforeCompile=shader=>{
-  shader.vertexShader='varying vec3 panePoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npanePoint=position;')
+  shader.vertexShader='varying vec3 panePoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npanePoint=(modelMatrix*vec4(position,1.)).xyz;')
   shader.fragmentShader='varying vec3 panePoint;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
    vec3 ray=reflect(-normalize(vViewPosition),normal);
    ray=inverseTransformDirection(ray,viewMatrix);

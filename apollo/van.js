@@ -1,3 +1,4 @@
+import {spill} from './coach_spill.js'
 import {surround} from './coach_door.js'
 import {texture as twill} from './relief.js'
 import {portico,finishFront} from './portico.js'
@@ -108,19 +109,28 @@ export function departure(pad=false,ride=false){
  }
  sign('NO SMOKING',.41,.09,0,1.303,-4.44)
  for(const s of [-1,1]){
-  if(ride){
+  if(!pad){
    box(ivory,s*1.229,1.095,-2.08,.169,1.08,4.99)
    box(ivory,s*1.229,2.52,-2.08,.169,.33,4.99)
    for(let i=0;i<4;i++)box(ivory,s*1.177,2,.225-1.43*i,.23,.9,.212)
-   box(walnut,s*.63,1.6,.33,1.26,2,.11)
-   box(black,s*.63,1.96,.25,1.04,.85,.05)
+   if(ride)box(walnut,s*.63,1.6,.33,1.26,2,.11)
+   if(ride)box(black,s*.63,1.96,.25,1.04,.85,.05)
   }else box(ivory,s*1.229,1.6,-2.08,.169,2.16,4.99,.06)
   box(chrome,s*1.037,1.665,-2.13,.092,.032,4.31)
   for(let i=0;i<15;i++)rod(black,s*.986,1.665,-.16-i*.277,.007,.012,0,Math.PI/2)
   box(walnut,s*1.132,1.2,-2.18,.08,1.05,4.79)
   for(let j=0;j<3;j++){
    const z=-.49-1.43*j
-   if(ride){
+   if(!pad){
+    if(!ride){
+     const pane=new T.Mesh(new T.PlaneGeometry(1.32,.81),new T.MeshStandardMaterial({
+      color:glass,transparent:true,opacity:.29,depthWrite:false,roughness:.28
+     }))
+     glazing(pane.material)
+     pane.rotation.y=-s*Math.PI/2
+     pane.position.set(s*1.078,1.99,z)
+     room.add(pane)
+    }
     for(const k of [-1,1]){
      box(chrome,s*1.08,2,z+k*.63,.065,.83,.059)
      box(chrome,s*1.08,1.99+.393*k,z,.069,.046,1.29)
@@ -410,6 +420,7 @@ export function departure(pad=false,ride=false){
    else if([ivory,0x626464,black].includes(color))o.renderOrder=3
    else if([walnut,glass,chrome].includes(color))o.renderOrder=2
   }
+  if(!pad&&!list[0].userData.outside&&[0x76513c,0xb8ae96,0x534338,0x494945,0x626464,walnut,0x513b30,0xa67b54].includes(color))spill(o.material)
   o.castShadow=true
   // The hard roof spotlight cuts diagonally through the upholstered seats.
   // Use their baked cushion contacts and diffuse cabin light instead.
@@ -442,6 +453,8 @@ export function departure(pad=false,ride=false){
    if(enclosed)for(const x of [-1,1])for(const y of [-1,1]){
     dir.set(x,y,0).applyMatrix4(cam.projectionMatrixInverse).applyQuaternion(cam.quaternion)
     if(dir.z>=0){enclosed=false;continue}
+    // Retain the exterior whenever a sightline can reach side glass.
+    if(Math.abs(p.x+dir.x*(-4.1-p.z)/dir.z)>.98)enclosed=false
     const t=Math.min(0,.33-p.z)/dir.z
     const h=p.y+t*dir.y
     if(Math.abs(p.x+t*dir.x)>.98||h>2.53||h<.68)enclosed=false

@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Morning through the transfer van windows • walking comparison](apollo/COACH_LIGHT.md)
+
 [Across the crater rim • five matched walking views](apollo/SCATTER_FIELD.md)
 
 [The lunar plain • five matched walking views](apollo/OUTER_PLAIN.md)
