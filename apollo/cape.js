@@ -7,35 +7,12 @@ export function cape(bank,rnd,slab){
  map.width=map.height=2048
  const c=map.getContext('2d')
  c.translate(1024,1024);c.scale(4,4)
- c.fillStyle='#55573e';c.fillRect(-256,-256,512,512)
- function scatter(n,size){
-  for(let i=0;i<n;i++){
-   c.fillStyle=['#242c2577','#34342366','#8b875866','#aaa47b44'][i%4]
-   c.beginPath();c.ellipse(rnd()*512-256,rnd()*512-256,size*rnd(),size*rnd()*.6,rnd()*3,0,7);c.fill()
-  }
- }
- scatter(9500,9);scatter(95000,1.6)
  function stroke(path,color,w){
   c.strokeStyle=color;c.lineWidth=w;c.stroke(path)
  }
- const channel=new Path2D('M55 -260 C140 -140 37 -43 78 31 S145 123 101 260 M-255 -32 Q-117 -105 -79 -55 T-126 50 T-163 260')
- stroke(channel,'#999169',43);stroke(channel,'#353e31',41)
- c.globalCompositeOperation='destination-out'
- stroke(channel,'black',38)
- // Break up the banks along the water edge, leaving a few sandy reveals.
- const mask=c.getImageData(0,0,2048,2048).data
- c.globalCompositeOperation='source-over'
- for(let y=4;y<2044;y+=2)for(let x=4;x<2044;x+=2){
-  const k=(2048*y+x)*4+3
-  if(mask[k]||!(mask[k-16]||mask[k+16]||mask[k-32768]||mask[k+32768]))continue
-  c.fillStyle=rnd()<.5?'#343a28':'#464632'
-  c.beginPath();c.ellipse(x/4-256,y/4-256,rnd()*2,rnd()*1.5,rnd()*3,0,7);c.fill()
- }
- c.globalCompositeOperation='destination-out'
- c.fillRect(162,-256,95,512)
- c.globalCompositeOperation='source-over'
  // Shell shoulders, paved lanes and a pale concrete forecourt.
- for(const path of [new Path2D('M-32 256 Q-20 90 -27 57 C-62 -25 -25 -61 8 -55 S47 -31 47 2 Q46 48 123 75 L152 88'),new Path2D('M-43 12 L12 12 Q24 12 24 -5 L24 -255')]){
+ const roads=[new Path2D('M-32 256 Q-20 90 -27 57 C-62 -25 -25 -61 8 -55 S47 -31 47 2 Q46 48 123 75 L152 88'),new Path2D('M-43 12 L12 12 Q24 12 24 -5 L24 -255')]
+ for(const path of roads){
   stroke(path,'#c2b69c',6);stroke(path,'#555452',4.8);stroke(path,'#bbb18f',.19)
  }
  c.fillStyle='#beb6a6';c.fillRect(-23,-27,45,51)
@@ -48,13 +25,21 @@ export function cape(bank,rnd,slab){
   c.fillStyle=i%2?'#342f2116':'#ffffdf1a'
   c.fillRect(-23+45*rnd(),-27+51*rnd(),rnd()*1.2,.35)
  }
+ c.lineWidth=15
  // Ground shadows and shallow relief set the apparent height during ascent.
  for(const s of [-1,1]){
   for(let i=0;i<4;i++){
    const x=s*(27+rnd()*7),z=21-i*13+rnd()*4,h=2.4+rnd()
+   if(roads.some(path=>c.isPointInStroke(path,x*4+1024,z*4+1024)))continue
+   c.fillStyle='#958f7c';c.fillRect(x-4,z-3,8,6)
    c.fillStyle='#242221ac';c.fillRect(x-10,z-2,12,6)
    slab(bank,0x898681,x,h/2,z,6,h,4)
    slab(bank,0xd4d1bf,x,h,z,6.3,.19,4.3)
+   for(let k=-4;k<=4;k++)slab(bank,0xa6a598,x+k*.66,h+.103,z,.039,.036,4.23)
+   for(const t of [-1,1]){
+    slab(bank,0x484542,x+3.01*t,h*.48,z, .04,h*.82,1.91)
+    slab(bank,0xbeb9a6,x+3.36*t,h*.91,z,.84,.093,2.39)
+   }
    slab(bank,0x646460,x+1,h+.32,z,1.6,.55,1)
    slab(bank,0xccc8bb,x+1,h+.61,z,1.7,.1,1.1)
    for(let j=-2;j<=2;j++)slab(bank,0x383833,x+j,h*.68,z+2.02,.73,.72,.06)
@@ -68,6 +53,42 @@ export function cape(bank,rnd,slab){
  }
  const tex=new T.CanvasTexture(map)
  tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
- const ground=new T.Mesh(new T.PlaneGeometry(512,512),new T.MeshBasicMaterial({map:tex,alphaTest:.48}))
+ const surface=new T.PlaneGeometry(512,512,112,112)
+ const ground=new T.Mesh(surface,new T.MeshBasicMaterial({map:tex,alphaTest:.48}))
+ // Composite behind the scenic roads. The blue separation in the bake
+ // marks open water, which has its own sky and sun reflection.
+ const wetland=new Image()
+ wetland.onload=()=>{
+  c.save()
+  c.resetTransform()
+  c.globalCompositeOperation='destination-over'
+  c.drawImage(wetland,0,0,2048,2048)
+  c.restore()
+  const frame=c.getImageData(0,0,2048,2048),data=frame.data
+  for(let i=0;i<data.length;i+=4){
+   if(data[i+2]>data[i+1]+45)data[i+3]=0
+   else if(data[i+1]>data[i]+3){
+    data[i]+=7;data[i+2]=Math.max(0,data[i+2]-9)
+   }
+   else if(data[i+2]>data[i+1]){
+    data[i]=116;data[i+1]=110;data[i+2]=86
+   }
+  }
+  // Keep every triangle touching a painted lane level, including the verge.
+  c.lineWidth=20
+  const p=surface.attributes.position
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i),z=-p.getY(i)
+   if(Math.abs(x)<40&&Math.abs(z)<37)continue
+   if(roads.some(path=>c.isPointInStroke(path,x*4+1024,z*4+1024)))continue
+   const index=4*(Math.min(2047,Math.round(x*4+1024))+2048*Math.min(2047,Math.round(z*4+1024)))
+   if(data[index+3]&&data[index+1]>data[index+2]+6)
+    p.setZ(i,.013*Math.max(0,102-data[index+1]))
+  }
+  p.needsUpdate=true
+  c.putImageData(frame,0,0)
+  tex.needsUpdate=true
+ }
+ wetland.src=window.assets?.['estuary.jpg']||'assets/estuary.jpg'
  ground.rotation.x=-Math.PI/2;ground.position.y=-.045;bank.add(ground)
 }

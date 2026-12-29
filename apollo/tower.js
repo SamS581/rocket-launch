@@ -84,10 +84,13 @@ export function tower(scene){
   fragmentShader:`varying vec3 p;void main(){
    vec3 d=normalize(p-cameraPosition);
    float r=fract(sin(dot(floor(p.xz*vec2(6.,1.7)),vec2(12.9898,78.233)))*43758.5453);
-   float sun=max(0.,d.x)*exp(-20.*abs(d.z+.25+.19*(r-.5)));
+   float swell=sin(p.z*1.7+sin(p.x*.83)+sin(p.z*.65));
+   float ripple=sin(p.x*8.+p.z*2.+swell*2.);
+   float sun=max(0.,d.x)*exp(-17.*abs(d.z+.25+.13*(r-.5)+.024*swell));
    vec3 lake=mix(vec3(.015,.052,.077),vec3(.065,.15,.21),smoothstep(.5,.99,1.+d.y));
-   lake=lake*(.83+.3*r)+vec3(1.,.61,.28)*sun*(.1+2.*pow(r,4.));
-   gl_FragColor=vec4(mix(vec3(.53,.61,.67),lake,exp(-.000074*dot(p-cameraPosition,p-cameraPosition))),1.);
+   lake=lake*(.85+.15*r+.06*ripple+.04*swell)+vec3(1.,.74,.43)*sun*(.075+1.48*pow(r,5.));
+   vec3 haze=mix(vec3(.53,.61,.67),vec3(.95,.64,.36),exp(-2.*distance(d,normalize(vec3(1.,.19,-.26)))));
+   gl_FragColor=vec4(mix(haze,lake,exp(-.000074*dot(p-cameraPosition,p-cameraPosition))),1.);
    #include <colorspace_fragment>
   }`
  }))
