@@ -17,6 +17,23 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare,contac
   falloff.addColorStop(1,'rgba(0,0,0,0)')
   ctx.fillStyle=falloff;ctx.fillRect(x-2.4*r,z-2.4*r,r*4.8,r*4.8)
  }
+ // Soft contacts under the two display boots in the existing ground atlas.
+ ctx.save()
+ ctx.translate(1.27,.54)
+ ctx.rotate(1.24)
+ for(const x of [-.13,.13]){
+  ctx.save()
+  ctx.translate(x,.094)
+  ctx.scale(.166,.253)
+  const shade=ctx.createRadialGradient(0,0,0,0,0,1)
+  shade.addColorStop(0,'rgba(0,0,0,.91)')
+  shade.addColorStop(.65,'rgba(0,0,0,.68)')
+  shade.addColorStop(1,'rgba(0,0,0,0)')
+  ctx.fillStyle=shade
+  ctx.fillRect(-1,-1,2,2)
+  ctx.restore()
+ }
+ ctx.restore()
  // Red stores contact tone, green and blue store slopes, alpha holds local shadow.
  function packed(size){
   const t=new T.DataTexture(new Uint8Array(size*size*4),size,size)

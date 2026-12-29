@@ -1,3 +1,4 @@
+import {dusted,knee} from './dusted_cloth.js'
 import {gauntlet,overboot} from './gauntlet.js'
 import {buildGround} from './ground.js'
 import {vista} from './vista.js'
@@ -334,12 +335,13 @@ function captureVisor(){
  reflected=true
 }
 add(new T.SphereGeometry(1,64,40).scale(.19,.178,.166),visor,0,1.609,.171)
-const bootMaterials=[mat(0x414247,.94),mat(0x797976,.98),mat(0x86847f),mat(0xa6a39c,.98)]
+const bootMaterials=[mat(0x414247,.94),mat(0x797976,.98),mat(0x86847f),mat(0xa6a39c,.98)].map(m=>dusted(m,lunarFilm))
+const trousers=dusted(white.clone(),lunarFilm),shin=dusted(trim.clone(),lunarFilm)
 for(const s of [-1,1]){
  const x=s*.13
- sleeve(white,x,.684,.005,.123,.421,.05,-s*.06)
- sleeve(trim,x,.314,.019,.115,.385,-.1,s*.038)
- for(const y of [.431,.49,.535])cylinder(trim,x,y,.011,.127,.019)
+ sleeve(trousers,x,.684,.005,.123,.421,.05,-s*.06)
+ sleeve(shin,x,.314,.019,.115,.385,-.1,s*.038)
+ knee(s,trousers,add)
  overboot(s,add,bootMaterials)
  box(black,x,.036,.094,.202,.044,.376,.021)
  cylinder(trim,.208*s,1.621,.036,.071,.032,0,Math.PI/2)
@@ -354,7 +356,6 @@ for(const s of [-1,1]){
 }
 // Cloth piping, glove thumbs, stitched pockets and pack edging.
 for(const s of [-1,1]){
- for(const y of [.409,.46,.58,.614])cylinder(white,s*.13,y,.012,.124,.021)
  for(const y of [.65,.77])box(trim,s*.182,y,.15,.107,.008,.009,.002)
  box(white,s*.21,1.23,-.46,.019,.666,.031,.008)
  box(trim,s*.21,1.415,-.458,.031,.028,.041,.004)
@@ -422,7 +423,7 @@ function shadeFigure(){
     const grain=Math.sin(49*x+36*y)*Math.cos(43*z-21*y)+.45*Math.sin(153*z+91*y)
     const dust=1-T.MathUtils.smoothstep(y+.05*grain,.13,.69)
     const cloth=m===white||m===trim||m.userData.exposedCloth
-    const fade=cloth?.84+.045*grain-dust*.43:.94
+    const fade=m.userData.weathered?.86+.052*grain:cloth?.84+.045*grain-dust*.43:.94
     // Broad flat front panels have only edge samples. Limit spill from the piping.
     const visibility=light.charCodeAt(offset+i)
     const panel=y>1.12&&y<1.33&&z>.28&&Math.abs(x)<.14
