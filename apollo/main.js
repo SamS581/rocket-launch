@@ -1,3 +1,4 @@
+import {gauntlet,overboot} from './gauntlet.js'
 import {buildGround} from './ground.js'
 import {vista} from './vista.js'
 import lunarLight from "./lunar_light.js"
@@ -333,13 +334,14 @@ function captureVisor(){
  reflected=true
 }
 add(new T.SphereGeometry(1,64,40).scale(.19,.178,.166),visor,0,1.609,.171)
+const bootMaterials=[mat(0x414247,.94),mat(0x797976,.98),mat(0x86847f),mat(0xa6a39c,.98)]
 for(const s of [-1,1]){
  const x=s*.13
  sleeve(white,x,.684,.005,.123,.421,.05,-s*.06)
  sleeve(trim,x,.314,.019,.115,.385,-.1,s*.038)
  for(const y of [.431,.49,.535])cylinder(trim,x,y,.011,.127,.019)
- box(blue,x,.112,.095,.232,.19,.386,.066)
- box(black,x,.049,.094,.24,.049,.396,.019)
+ overboot(s,add,bootMaterials)
+ box(black,x,.036,.094,.202,.044,.376,.021)
  cylinder(trim,.208*s,1.621,.036,.071,.032,0,Math.PI/2)
  const curve=new T.CatmullRomCurve3([[.2*s,1.02,.183],[.276*s,.813,.16],[.294*s,.78,-.16],[.198*s,1.104,-.37]].map(a=>new T.Vector3(...a)))
  add(new T.TubeGeometry(curve,25,.016,8,false),white,0,0,0)
@@ -363,7 +365,7 @@ for(const s of [-1,1]){
  const strap=new T.CatmullRomCurve3([[.21*s,.931,.145],[.193*s,1.23,.174],[.179*s,1.365,.135],[.18*s,1.42,-.01],[.16*s,1.383,-.19]].map(v=>new T.Vector3(...v)))
  add(new T.TubeGeometry(strap,26,.019,8,false),trim,0,0,0)
  for(const y of [1.051,1.324])box(trim,s*.192,y,.19,.061,.023,.019,.004)
- for(let k=0;k<7;k++)box(trim,s*.13,.075,.228-k*.043,.236,.011,.014,.003)
+ for(let k=0;k<7;k++)box(black,s*.13,.018,.228-k*.043,.198,.025,.028,.008)
 }
 for(let j=0;j<4;j++)cylinder(j%2?trim:white,0,1.402+j*.013,.035,.206,.012)
 batch(suit)
@@ -396,23 +398,7 @@ for(const s of [-1,1]){
  for(const y of [.811,.841])cylinder(blue,s*.294,y,.15,.095,.008,-.43)
  batch(elbow.geometry)
  const wrist=joint(elbow.geometry,.294*s,.797,.156)
- // Curved fingers with reinforced pads and stitched knuckles.
- oval(trim,s*.294,.736,.194,.06,.083,.076,-.43)
- oval(white,s*.339,.741,.19,.016,.059,.058,-.43)
- for(let k=0;k<4;k++){
-  const z=.163+.032*k
-  const y=.665+.009*Math.abs(2-k)-.007*k
-  const finger=new T.CatmullRomCurve3([
-   [.302*s,.717,z-.017],[.304*s,y+.01,z],
-   [.283*s,y-.024,z+.014],[.251*s,y-.033,z+.02]
-  ].map(v=>new T.Vector3(...v)))
-  add(new T.TubeGeometry(finger,14,.0185,9,false),trim,0,0,0)
-  oval(blue,.25*s,y-.033,z+.02,.025,.018,.016)
-  oval(white,.316*s,y+.008,z,.009,.023,.014,-.31)
- }
- oval(trim,s*.237,.738,.236,.029,.058,.028,-.61)
- oval(blue,s*.226,.704,.266,.024,.028,.021,-.61)
- for(let i=-1;i<=1;i++)box(trim,s*.355,.738,.19+i*.021,.005,.056,.003,.001,-.43)
+ gauntlet(s,add,mat)
  batch(wrist.geometry)
  arms.push({side:s,shoulder:shoulder.pivot,elbow:elbow.pivot,wrist:wrist.pivot})
 }

@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[The lunar suit at arm’s length • matched walking views](apollo/OVERBOOTS.md)
+
 [Across the walkout courtyard • seven matched views](apollo/COURTYARD_BAYS.md)
 
 [The walkout group • five walking comparisons](apollo/TAILORING.md)
