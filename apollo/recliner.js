@@ -33,9 +33,12 @@ export function recliner({solid,box,contact,compact=false,customHead=false},x,z)
     // Break the regular rings with asymmetric darts on the passenger costumes.
     const dart=compact?.94*grain+.21*Math.sin(9*u+3*Math.sin(j*.21)+j*.17)
      -.42*Math.exp(-((Math.sin(.19*j+1.6*Math.cos(2*u)+.54*Math.sin(5*u))*3)**2)):grain
-    const radius=T.MathUtils.lerp(r,r2,f)*(1+dart*T.MathUtils.lerp(k,k2,f))
+    const fold=customHead&&!compact
+     ?.61*grain+.21*Math.cos(.27*j+4*u+Math.sin(7*u))-.31*Math.exp(-((Math.sin(.31*j+1.3*Math.cos(u*3)+.22*Math.sin(j*.58))*4)**2))
+     :dart
+    const radius=T.MathUtils.lerp(r,r2,f)*(1+fold*T.MathUtils.lerp(k,k2,f))
     const q=p.clone().addScaledVector(across,radius*Math.cos(u)).addScaledVector(up,depth*radius*Math.sin(u))
-    const ambient=(.96+.38*grain)*(.67+.33*T.MathUtils.smoothstep(q.z,-.21,.08))
+    const ambient=(.96+.38*(customHead&&!compact?fold:grain))*(.67+.33*T.MathUtils.smoothstep(q.z,-.21,.08))
     // Cool occluded fabric under the sleeves and between the legs.
     const gap=Math.abs(q.x)
     const cavity=Math.exp(-44*gap)*T.MathUtils.smoothstep(q.z,.12,.4)
@@ -56,9 +59,9 @@ export function recliner({solid,box,contact,compact=false,customHead=false},x,z)
  contact(x,1.144,z+.12,.83,.88)
  sleeve([[0,1.14,.07,.14,.02],[0,1.26,.055,.246,.09],[0,1.39,-.004,.228,.12],
   [0,1.56,-.048,.245,.06],[0,1.72,-.09,.269,.035],[0,1.81,-.12,.204,.03],
-  [0,1.854,-.13,.103,.03]],canvas,.73)
+  [0,1.854,-.13,.103,.03]],canvas,customHead&&!compact ? .789 : .73)
  oval(0x58453c,0,1.826,-.114,.165,.045,.147,-.19)
- oval(0xb8a99c,0,1.845,-.112,.161,.031,.143,-.19)
+ oval(customHead ? 0x241d20 : 0xb8a99c,0,1.845,-.112,.161,.031,.143,customHead ? .14 : -.19)
  // Plain matte display head, no portrait or insignia.
  if(!customHead){
   oval(0x514b47,0,1.889,-.12,.075,.109,.069)

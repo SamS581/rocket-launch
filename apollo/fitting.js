@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
-import {portrait} from './portrait.js'
+import {figure} from './attendant.js'
+import {skin} from './sitter_skin.js'
 import {recliner} from './recliner.js'
 
 // A fictional sitter in the preparation room. Keep the two meshes in
@@ -70,19 +71,18 @@ export function fitting(contact=()=>{}){
   const path=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)))
   add(head,new T.TubeGeometry(path,20,r,6),c)
  }
- const face=portrait(1)
- const fp=face.attributes.position,fc=face.attributes.color
- for(let i=0;i<fp.count;i++){
-  const x=fp.getX(i),y=fp.getY(i),z=fp.getZ(i)
-  const lower=1-T.MathUtils.smoothstep(y,-.09,.024)
-  const front=T.MathUtils.smoothstep(z,.02,.095)
-  const brow=Math.exp(-(((Math.abs(x)-.038)/.027)**2)-((y-.029)/.007)**2)
-  const tone=1-front*(.62*brow+.21*lower)
-  fc.setXYZ(i,fc.getX(i)*tone,fc.getY(i)*tone,fc.getZ(i)*tone)
-  fp.setXYZ(i,x*(.878+.068*lower),y*(y<0?1.12:.9),z*.943+front*lower*.008)
+ add(head,figure(...skin),0xffffff)
+ for(const s of [-1,1]){
+  oval(0xd7bba5,s*.034,0,.093,.014,.012,.014)
+  oval(0x53382b,s*.034,.001,.106,.0058,.0058,.002)
+  oval(0x171617,s*.034,.001,.107,.0034,.0035,.0017)
+  oval(0xf2dfcf,s*.034-.002,.003,.109,.0011,.0011,.0007)
+  cord([[s*.014,.018,.116],[s*.033,.021,.113],[s*.048,.021,.108],[s*.059,.016,.099]],.0038,0x49342a)
  }
- add(head,face,0xfff8ed,0,.013,.018)
- oval(0xae7253,0,-.115,-.005,.066,.079,.069)
+ // Soft lining in the gap between neck and costume.
+ for(const [r,y,c] of [[.114,1.849,0x312733],[.135,1.843,0x382829],[.147,1.84,0x58352d]]){
+  solid(new T.TorusGeometry(r,.014,10,56).scale(1,.9,1),c,0,y,-.104,Math.PI/2+.123)
+ }
  // Soft two-tone cap. The leading edge follows the brow and temples.
  const cap=new T.SphereGeometry(1,44,18,0,2*Math.PI,0,Math.PI*.5)
  const p=cap.attributes.position
@@ -104,6 +104,6 @@ export function fitting(contact=()=>{}){
   oval(ink,s*.05,-.06,.131,.014,.009,.008)
  }
  const skull=mergeGeometries(head)
- skull.rotateY(.32).rotateX(-.06).translate(.005,1.993,-.102)
+ skull.rotateY(.06).rotateX(-.135).translate(.005,1.979,-.113)
  return [mergeGeometries(body),skull]
 }
