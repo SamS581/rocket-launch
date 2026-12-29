@@ -196,7 +196,10 @@ ${contactMap?`
     float daylight=texture2D(horizonLight,p/96.+.5).r;
     float stretch=smoothstep(9.,32.,radius);
     float coarse=texture2D(lunarFilm,mat2(.023,.017,-.017,.023)*p,-.65).r-.502;
-    outgoingLight*=mix(1.,clamp(.86+2.9*coarse,.39,1.37),stretch);
+    outgoingLight*=mix(1.,clamp(.72+2.35*coarse,.34,1.22),stretch);
+    // Compress the bright, nearly tangent return across the outer plain.
+    float grazing=stretch*(1.-smoothstep(.06,.32,emission));
+    outgoingLight/=1.+grazing*max(0.,outgoingLight.g-.085)*1.65;
     outgoingLight=mix(outgoingLight,min(outgoingLight,bounce*1.85+outgoingLight*.105),
       (1.-daylight)*(1.-smoothstep(41.,47.,radius)));
    `:''}

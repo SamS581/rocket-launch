@@ -34,6 +34,17 @@ def field(n):
 outer=np.clip((np.hypot(axis[:,None],axis)-9)/10,0,1)
 patches=np.clip(.53+.28*field(28)+.22*field(61),.08,1)
 heights+=(.003+.013*outer)*patches*(field(390)+.52*field(730))
+# Pitted, discontinuous strips of small-scale relief below mesh spacing.
+# Explicitly bake sun-facing rims and dark floors into the same field.
+for i in range(5200):
+    x,z=rng.integers(19,size-19,2)
+    if rng.random()>outer[z,x]*(1.1-patches[z,x]):continue
+    r=1.1+10*rng.random()**3
+    u,w=np.mgrid[-18:19,-18:19]/r
+    a=rng.uniform(0,6.283)
+    radius=np.hypot(u*np.cos(a)+w*np.sin(a),1.21*(w*np.cos(a)-u*np.sin(a)))
+    lip=np.exp(-21*(radius-1)**2)*np.clip(.59+.32*u-.17*w,0,1)
+    heights[z-18:z+19,x-18:x+19]+=r*(.004*lip-.012*np.maximum(0,1-radius*radius)**1.5)
 for i in range(17500):
     x,z=rng.integers(12,size-12,2)
     if rng.random()>patches[z,x]*outer[z,x]:continue

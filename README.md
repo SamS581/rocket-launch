@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[The lunar plain • five matched walking views](apollo/OUTER_PLAIN.md)
+
 [Dust on the lunar suit • walking comparison](apollo/SUIT_DUST.md)
 
 [The lunar suit at arm’s length • matched walking views](apollo/OVERBOOTS.md)

@@ -37,7 +37,13 @@ function height(x,z){
   h+=r*(.048*Math.exp(-((d-1)**2)*19)-.18*Math.max(0,1-d*d))
  }
  h+=mantle(x,z)+terrain.relief(x,z,broken)-Math.max(0,dist-65)*.017
- if(dressed&&dist>32){
+ // Fade the original high, periodic relief into low, broad mare swells.
+ // Keep the visitor route and object contacts at their existing elevations.
+ if(renewed&&dressed&&dist>10.25){
+  const far=T.MathUtils.smoothstep(dist,10.25,23)
+  const roll=.34*reliefAt(.029*x+15,.029*z-7)+.12*reliefAt(.117*x,.117*z)
+  h=T.MathUtils.lerp(h,.31*h+roll-.005*Math.max(0,dist-52),far)
+ }else if(dressed&&dist>32){
   const bearing=Math.atan2(z,x)
   h+=T.MathUtils.smoothstep(dist,32,72)*(.42*Math.cos(bearing*9)+.31*Math.sin(bearing*13)+.84*reliefAt(x*.044,z*.044))
  }
