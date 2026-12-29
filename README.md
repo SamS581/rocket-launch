@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Inside the transfer van • matched walking views](apollo/COVE.md)
+
 [The attendant in profile • walkout comparison](apollo/PROFILE.md)
 
 [The walkout group • seven matched walking views](apollo/GROUP.md)

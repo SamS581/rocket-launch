@@ -1,37 +1,21 @@
+import {stations,bake} from './cove_data.js'
 import * as T from 'three'
 
 // The gathered door curtain is visible in NASA S69-39956. The cabin
 // fabrics, upholstery and fittings are original interpretive scenery.
 export function coach({room,solid,rod,box,ride}){
  const satin=0xb8ae96,steel=0x89949c,leather=0x76513c,welt=0xa67b54
- // A shallow upholstered crown, lit from three frosted strips. Bake the
- // diffuse gradient on the grid so walking does not need extra lights.
- const roof=new T.PlaneGeometry(1,1,26,64)
+ // Padded bays and their baked strip illumination share one draw.
+ const roof=new T.PlaneGeometry(1,1,80,stations.length-1)
+ const data=new DataView(Uint8Array.from(atob(bake),c=>c.charCodeAt(0)).buffer)
  const rp=roof.attributes.position,tones=[]
- function crown(x,z){
-  const gather=Math.sin((z+.25)*Math.PI/.375)
-  return 2.551-.118*Math.pow(Math.abs(x),3)+.008*Math.exp(-24*gather*gather)
- }
  for(let i=0;i<rp.count;i++){
-  const x=rp.getX(i)*2.02,z=rp.getY(i)*4.72-2.11
-  rp.setXYZ(i,x,crown(x,z),z)
-  const along=Math.max(0,Math.abs(z+1.91-1.5*Math.round((z+1.91)/1.5))-.39)
-  const fall=Math.exp(-4.7*Math.hypot(x,along))
-  const shade=.40+.76*fall-.29*x*x
-  tones.push(shade,shade*.81,shade*.59)
+  const value=(data.getUint8(i*3+2)/200)**2
+  rp.setXYZ(i,(i%81-40)/40,data.getUint16(i*3,true)/10000,stations[Math.floor(i/81)])
+  tones.push(value,value*.84,value*.63)
  }
- roof.computeVertexNormals()
  roof.setAttribute('color',new T.Float32BufferAttribute(tones,3))
- const lining=new T.Mesh(roof,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}))
- room.add(lining)
- for(let j=-5;j<=6;j++){
-  const z=-2.125+j*.375
-  const line=Array.from({length:19},(_,i)=>{
-   const x=(i-9)*.105
-   return new T.Vector3(x,crown(x,z)-.012,z)
-  })
-  solid(new T.TubeGeometry(new T.CatmullRomCurve3(line),22,.003,5),0x997554,0,0,0)
- }
+ room.add(new T.Mesh(roof,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})))
  if(!ride)doorPainting(room)
  function curtain(x,y,z,w,h,angle,folds,phase){
   const g=new T.PlaneGeometry(1,1,folds*9,16)
@@ -45,7 +29,7 @@ export function coach({room,solid,rod,box,ride}){
    const hem=v<.051||v>.949
    p.setXYZ(i,(u-.5)*w*tuck+.012*Math.sin(4*v+phase)*Math.sin(v*Math.PI),
     (v-.5)*h+.008*Math.sin(17*u+phase)*(1-v),.022*crease*(1-.49*tied)+.008*Math.cos(8*u+v*4)+(hem?.004:0))
-   const shade=(.76+.29*crease)*(hem?.78:1)*(1-.38*v**6-.21*(1-v)**5)
+   const shade=(.68+.38*crease)*(hem?.78:1)*(1-.38*v**6-.21*(1-v)**5)
    colors.push(shade,shade,shade)
   }
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals()
@@ -80,6 +64,8 @@ export function coach({room,solid,rod,box,ride}){
   // Stepped headlining, shadow joint and continuous brushed valance.
   box(0x534338,s*1.025,2.474,-2.109,.173,.162,4.67,.031)
   box(0xe5dfcc,s*.993,2.503,-2.109,.214,.142,4.67,.042)
+  box(0x432b1f,s*.939,2.413,-2.109,.149,.048,4.67,.018)
+  rod(0xc89e69,s*.865,2.414,-2.109,.005,4.67,Math.PI/2)
   rod(steel,s*.909,2.44,-2.109,.014,4.67,Math.PI/2)
   for(let k=0;k<4;k++){
    const end=.225-1.43*k
@@ -107,6 +93,37 @@ export function coach({room,solid,rod,box,ride}){
      const rim=new T.TorusGeometry(1,.035,5,16).scale(.049,.083,.075)
      solid(rim,welt,s*.971,y,z+k*.53,Math.PI/2)
     }
+   }
+   if(j<2){
+    const post=z-.715
+    box(0x483328,s*1.036,2.04,post,.061,.669,.168,.018)
+    box(0x795338,s*1.003,2.04,post,.016,.655,.108,.007)
+    for(const edge of [-1,1])rod(steel,s*.996,2.04,post+edge*.058,.006,.658)
+   }
+   // Recessed glazing, layered rubber seal and polished inner lip.
+   for(const [x,w,h,radius,stock,color] of [
+    [1.038,.616,.32,.076,.032,0x211e1b],
+    [1.012,.609,.314,.073,.015,steel],
+    [.999,.605,.311,.071,.004,0xefe3cf]
+   ]){
+    const points=[]
+    for(let k=0;k<4;k++){
+     const a=(k+.5)*Math.PI/2
+     for(let l=0;l<=7;l++){
+      const b=(k+l/7)*Math.PI/2
+      points.push(new T.Vector3(s*x,2.04+Math.sign(Math.cos(a))*(h-radius)+radius*Math.cos(b),
+       z+Math.sign(Math.sin(a))*(w-radius)+radius*Math.sin(b)))
+     }
+    }
+    // Sample each corner directly so straight runs need only two rings.
+    const curve=new T.Curve()
+    curve.getPointAt=(t,out=new T.Vector3())=>{
+     const u=t*points.length,i=Math.floor(u)
+     return out.lerpVectors(points[i%points.length],points[(i+1)%points.length],u-i)
+    }
+    curve.getTangentAt=(t,out=new T.Vector3())=>
+     out.subVectors(curve.getPointAt((t+1.0001)%1),curve.getPointAt((t+.9999)%1)).normalize()
+    solid(new T.TubeGeometry(curve,points.length,stock,6,true),color,0,0,0)
    }
    for(const y of [1.709,2.375]){
     box(0x292827,s*1.031,y,z,.074,.045,1.394,.009)
