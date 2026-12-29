@@ -1,3 +1,4 @@
+import {layers} from "./apron_data.js"
 import {vista} from './vista.js'
 import lunarLight from "./lunar_light.js"
 import {dressed,finishDisplay} from './sheen.js'
@@ -142,12 +143,13 @@ function height(x,z){
 }
 const ground=new T.PlaneGeometry(2,2,256,256).rotateX(-Math.PI/2)
 const {position,uv}=ground.attributes,colors=[]
+const apron=new Int16Array(Uint8Array.from(atob(layers),c=>c.charCodeAt(0)).buffer)
 function expand(u){return u*19+u**3*28+u**15*97}
 for(let i=0;i<position.count;i++){
  const x=expand(position.getX(i)),z=expand(position.getZ(i))
  const h=height(x,z),fine=(rand()-.5)*.017
- position.setXYZ(i,x,h+fine,z);uv.setXY(i,x*.48,z*.48)
- const gray=.70+.28*reliefAt(.46*x,.46*z)+.18*rand()+.18*reliefAt(2.1*x,2.1*z)
+ position.setXYZ(i,x,h+fine+(renewed?apron[2*i]*.001:0),z);uv.setXY(i,x*.48,z*.48)
+ const gray=(renewed?apron[2*i+1]*.001:1)*(.70+.28*reliefAt(.46*x,.46*z)+.18*rand()+.18*reliefAt(2.1*x,2.1*z))
  colors.push(.975*gray,gray,gray*1.04)
 }
 ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));ground.computeVertexNormals()
@@ -185,6 +187,12 @@ function batch(parent=scene){
  buckets.clear()
 }
 const surfaceY=groundSampler(position,cells)
+function walkingHeight(x,z){
+ const radius=Math.hypot(x,z)
+ if(!renewed||radius<=10)return height(x,z)
+ if(radius>=10.8)return surfaceY(x,z)
+ return T.MathUtils.lerp(height(x,z),surfaceY(x,z),T.MathUtils.smoothstep(radius,10,10.8))
+}
 const stoneShape=renewed?outcrop:fragment
 const stone=[0x444349,0x666365,0x817d78,0x39383c].map(c=>mat(c))
 const lunarFilm=grains(window.assets?.['AS11-40-5878']||'archive/AS11-40-5878.jpg',()=>{
@@ -810,7 +818,7 @@ function loop(time){
  if(mode==="surface"&&!reflected&&eagle.children.length)captureVisor()
  audio.step(x,z)
  if(mode==="surface")prints.step(x,z,yaw)
- cam.position.set(x,mode==="room"?1.59:mode==="van"?1.59+.51*T.MathUtils.smoothstep(z,4.92,7.08)+.61*T.MathUtils.smoothstep(1.48-z,0,1.06):1.57+height(x,z),z)
+ cam.position.set(x,mode==="room"?1.59:mode==="van"?1.59+.51*T.MathUtils.smoothstep(z,4.92,7.08)+.61*T.MathUtils.smoothstep(1.48-z,0,1.06):1.57+walkingHeight(x,z),z)
  cam.rotation.set(pitch,yaw,0,'YXZ')
  if(mode==="van")bay.userData.sitter?.(z)
  if(mode==="van")bay.userData.frameCabin(cam)

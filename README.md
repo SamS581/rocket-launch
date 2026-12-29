@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Across the lunar crater lip • walking comparisons](apollo/APRON.md)
+
 [Inside the transfer van • matched walking views](apollo/COVE.md)
 
 [The attendant in profile • walkout comparison](apollo/PROFILE.md)
