@@ -28,19 +28,38 @@ for z in (9.2,12.75,14.54):
 for x in (-.85,0,.85):
  for y in (1.24,2.54):
   lights.append(Vector((x,y,7.9)))
+# Diffuse return from a pale enclosure, interrupted by the actual furniture.
+# Cache the plane intercept coefficients for the shared hemisphere directions.
+planes=[]
+for d in samples:
+ planes.append(tuple(((hi if v>0 else lo),1/v if v else -1e8)
+                     for v,lo,hi in zip(d,(-2.29,.56,7.9),(2.29,3.4,14.8))))
 values=bytearray()
 for i in range(count):
  p,n=points[i],normals[i]
  origin=p+.001*n
- loss=total=0
- for d in samples:
+ loss=total=bounce=0
+ for d,((x,a),(y,b),(z,c)) in zip(samples,planes):
   w=n.dot(d)
   if w<=0:continue
   total+=w
-  dist=tree.ray_cast(origin,d,.52)[3]
-  if dist!=None:loss+=w*(1-dist/.52)**2
+  tx,ty,tz=(x-p.x)*a,(y-p.y)*b,(z-p.z)*c
+  reach=min(tx,ty,tz)
+  dist=tree.ray_cast(origin,d,max(.52,reach))[3]
+  if dist is not None and dist<reach:
+   loss+=w*max(0,1-dist/.52)**2
+   bounce+=w*.18*min(1,dist*3)
+  elif reach==ty:
+   bounce+=w*(.54 if d.y>0 else .105)
+  elif reach==tx:
+   height=p.y+reach*d.y
+   depth=p.z+reach*d.z
+   strip=min(abs(depth-9.2),abs(depth-12.75))
+   bounce+=w*(.18+.093*height+.13/(1+strip*strip))
+  else:
+   bounce+=w*(.46 if d.z<0 else .29)
  sky=1-.88*loss/max(.001,total)
- indirect=(.34+.09*n.y-.058*n.x*p.x)*sky+.026
+ indirect=(.19+.045*n.y)*sky+.023+.92*bounce/max(.001,total)
  direct=0
  for lamp in lights:
   ray=lamp-origin
@@ -49,8 +68,8 @@ for i in range(count):
   w=n.dot(ray)
   if w<=0:continue
   if tree.ray_cast(origin,ray,length)[3] is None:
-   direct+=w*2.23/(1.3+length*length)/6
- values.append(round(min(1,((indirect+direct)*.91)**.5)*255))
+   direct+=w*2.65/(1.3+length*length)/6
+ values.append(round(min(1,((indirect+direct)*.93)**.5)*255))
 out.write_text('export default "'+base64.b64encode(values).decode()+'"\n')
 
 # Texture-space contact light on the actual room shell. Three horizontal bands

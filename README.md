@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Light in the preparation room • six walking comparisons](apollo/RETURN_LIGHT.md)
+
 [Beside the preparation chair • six matched views](apollo/CHAIRSIDE.md)
 
 [Preparation room upholstery and lighting • four matched views](apollo/UPHOLSTERY.md)

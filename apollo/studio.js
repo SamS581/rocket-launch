@@ -37,8 +37,8 @@ export function placeStudio(room){
  for(const geometry of studioSet(room)){
   const c=geometry.attributes.color
   for(let j=0;j<c.count;j++){
-   const l=(values.charCodeAt(i++)/255)**2.55
-   c.setXYZ(j,c.getX(j)*l,c.getY(j)*l*(1.02-.063*l),c.getZ(j)*l*(1.105-.21*l))
+   const l=(values.charCodeAt(i++)/255)**2.14
+   c.setXYZ(j,c.getX(j)*l,c.getY(j)*l*(1.02-.063*l),c.getZ(j)*l*(1.1-.157*l))
   }
   const mesh=new T.Mesh(geometry,material)
   mesh.castShadow=true

@@ -32,7 +32,7 @@ export function lining(room){
    float row=min(abs(roomPoint.z-9.2),abs(roomPoint.z-12.75));
    float pool=exp(-row*row*.69);
    float spill=1.-smoothstep(8.,10.45,roomPoint.z);
-   outgoingLight*=floorTile?vec3(.79+.26*pool):vec3(.82+.24*pool+.12*smoothstep(1.5,2.8,roomPoint.y));
+   outgoingLight*=floorTile?vec3(1.03+.32*pool):vec3(1.26+.33*pool+.20*smoothstep(1.5,2.8,roomPoint.y));
    outgoingLight+=vec3(.022,.041,.078)*spill*occlusion;
    #include <opaque_fragment>
   `)
@@ -67,7 +67,7 @@ export function lining(room){
  ground.rotateX(-Math.PI/2)
  ground.translate(0,.557,11.3)
  const wax=finish(floor)
- wax.color.setHex(0x938b84)
+ wax.color.setHex(0xa79e93)
  // Keep the overhead reflection dependent on the live camera.
  wax.onBeforeCompile=shader=>{
   shellLight(shader)
@@ -75,7 +75,7 @@ export function lining(room){
    vec2 q=vec2((vMapUv.x-.5)*4.9,11.3-(vMapUv.y-.5)*7.);
    vec2 hit=q+(q-cameraPosition.xz)*2.88/max(.3,cameraPosition.y-.557);
    float along=min(abs(hit.y-9.2),abs(hit.y-12.75));
-   outgoingLight+=vec3(.153,.135,.108)*(1.-smoothstep(.21,1.34,abs(hit.x)))*(1.-smoothstep(.34,1.64,along));
+   outgoingLight+=vec3(.25,.235,.225)*occlusion*(1.-smoothstep(.21,1.34,abs(hit.x)))*(1.-smoothstep(.34,1.64,along));
    #include <opaque_fragment>
   `)
  }

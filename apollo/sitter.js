@@ -10,7 +10,8 @@ export function sitter(room,x,z,contact){
   const tone=g.attributes.color
   for(let i=0;i<tone.count;i++){
    const value=visibility.charCodeAt(k++)/255
-   tone.setXYZ(i,tone.getX(i)*value,tone.getY(i)*value,tone.getZ(i)*(.05+.95*value))
+   const fill=g.attributes.normal.getY(i)*.07+1.33
+   tone.setXYZ(i,tone.getX(i)*fill*value,tone.getY(i)*fill*value,tone.getZ(i)*fill*(.05+.95*value))
   }
   const mesh=new T.Mesh(g,material)
   mesh.position.set(x,0,z)
