@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Walking above the Cape • four matched views](apollo/PASSAGE.md)
+
 [Morning through the transfer van windows • walking comparison](apollo/COACH_LIGHT.md)
 
 [Across the crater rim • five matched walking views](apollo/SCATTER_FIELD.md)

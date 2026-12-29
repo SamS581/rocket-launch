@@ -1,3 +1,4 @@
+import {passage} from "./passage.js"
 import {morning} from './morning.js'
 import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -57,18 +58,10 @@ export function tower(scene){
    slab(scene,rust,s*1.79,y,12,.16,5.55,.14,j%2?.47:-.47)
    slab(scene,rust,s*1.79,y-2.5,12,.32,.24,3.02)
   }
-  for(const z of [4.28,6.25,8.25,10.36]){
-   slab(scene,paint,s*1.28,1.48,z,.12,2.97,.12)
-   for(const y of [.21,1.19,2.72])slab(scene,edge,s*1.20,y,z,.055,.073,.14)
-  }
-  for(const y of [.18,.64,1.14,2.72])slab(scene,y===1.14?gold:steel,s*1.19,y,7.25,.067,.065,6.45)
-  for(const z of [5.23,7.25,9.25])slab(scene,paint,1.32*s,1.47,z,.076,3.4,.08,.59)
-  slab(scene,gold,1.07*s,.018,7.24,.057,.009,6.44)
  }
  slab(scene,steel,0,-.115,7.3,2.73,.23,6.58)
  slab(scene,paint,0,3,7.26,2.78,.17,6.55)
- for(let i=0;i<64;i++)slab(scene,edge,0,.005,4.06+i*.102,2.48,.008,.016)
- for(let i=0;i<7;i++)slab(scene,edge,0,2.87,4.06+i,2.61,.12,.068)
+ passage(scene)
  const lamp=new T.Mesh(new T.BoxGeometry(1.45,.044,.22),new T.MeshBasicMaterial({color:0xffefca}))
  lamp.position.set(0,2.81,12);car.add(lamp)
  const glow=new T.PointLight(0xffdeb6,4,3.5);glow.position.set(0,2.61,12);car.add(glow)
