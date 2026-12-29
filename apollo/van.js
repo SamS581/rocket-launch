@@ -3,7 +3,7 @@ import {portico,finishFront} from './portico.js'
 import {useStudio} from './studio.js'
 import {roomLight} from './room_light.js'
 import {bayFinish,floorFinish} from './bay_finish.js'
-import {witnesses} from './witnesses.js'
+import {witnesses,shoeShade} from './witnesses.js'
 import {coach} from './coach.js'
 import {loadingBay} from './preparation.js'
 import {trim,glazing} from './trim.js'
@@ -240,6 +240,7 @@ export function departure(pad=false,ride=false){
      vec2 attendant=(pavement-vec2(-2.05,1.87))*vec2(1.38,2.08);
      diffuseColor.rgb*=.46+.54*smoothstep(.02,1.,min(dot(group,group),dot(attendant,attendant)));
      // Narrow shoe contacts and diffuse shade from the overhang.
+     ${shoeShade}
      vec2 sole=pavement-vec2(-2.024,1.903);
      vec2 local=mat2(.784,.621,-.621,.784)*sole;
      local=vec2(abs(local.x)-.152,local.y+.039*sign(local.x));

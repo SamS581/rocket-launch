@@ -2,7 +2,7 @@ import * as T from 'three'
 import {count,packed} from './attendant_data.js'
 
 // Keep the baked color and shared normals on a single indexed mesh.
-export function attendant(solid){
+export function figure(count,packed){
  const data=new DataView(Uint8Array.from(atob(packed),c=>c.charCodeAt(0)).buffer)
  const xyz=new Float32Array(3*count),rgb=new Float32Array(3*count)
  const faces=new Uint16Array((data.byteLength-9*count)/2)
@@ -25,5 +25,9 @@ export function attendant(solid){
  }
  g.setAttribute('uv',new T.BufferAttribute(uv,2))
  g.computeVertexNormals()
- solid(g,0xfffffd,-2.05,.036,1.87,0,.67)
+ return g
+}
+
+export function attendant(solid){
+ solid(figure(count,packed),0xfffffd,-2.05,.036,1.87,0,.67)
 }
