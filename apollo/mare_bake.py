@@ -86,7 +86,13 @@ light=np.clip((sun**.83)*vis*(1+.083*noise(29)+.07*noise(92)),.035,2.45)
 im=bpy.data.images.new('Tranquility',width=n,height=n,alpha=False)
 im.colorspace_settings.name='Non-Color'
 rgba=np.ones((n,n,4),np.float32)
-rgba[:,:,:3]=np.sqrt(light[:n,:n,None]/2.45)
+# Store illumination, fine-grained cover and irregular local tone
+# together so the scene can vary relief without another sampler.
+beds=.44*noise(7)+.28*noise(18)+.16*noise(54)+.09*noise(142)
+exposed=np.clip(.35+.44*rough+.84*beds,0,1)
+rgba[:,:,0]=np.sqrt(light[:n,:n]/2.45)
+rgba[:,:,1]=.25+.52*exposed[:n,:n]
+rgba[:,:,2]=np.clip(.51+.07*noise(23)+.044*noise(85)+.038*noise(400),.26,.72)[:n,:n]
 im.pixels.foreach_set(rgba.ravel())
 im.filepath_raw=str(Path('assets/mare.jpg').resolve())
 im.file_format='JPEG'

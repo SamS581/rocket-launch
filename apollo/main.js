@@ -154,10 +154,16 @@ for(let i=0;i<2150;i++){
  const d=1+rand()**1.75*34,a=rand()*Math.PI*2
  const x=Math.cos(a)*d,z=Math.sin(a)*d
  const r=.009+.062*rand()**5+Math.max(0,d-5)*.02*rand()**9
+ // Preserve the random sequence across the whole exhibit. Submerge
+ // small pieces in smoother patches and omit the tiniest distant ones.
+ if(renewed&&r<.048&&reliefAt(.14*x+12,.14*z)<-.07){
+  rand();rand();continue
+ }
  if(d<11.6)contacts.push([x,z,r])
  add(stoneShape(r,x,z),stone[i%4],x,surfaceY(x,z)-.06*r,z,rand()*.5,rand()*6)
 }
 function debris(x,z,r,rx,ry){
+ if(renewed&&r<.036&&(x*x+z*z>280||reliefAt(.14*x+12,.14*z)<-.14))return
  if(Math.max(Math.abs(x),Math.abs(z))<11.6)contacts.push([x,z,r])
  add(stoneShape(r,x,z),stone[Math.floor(ry*4)%4],x,surfaceY(x,z)-.09*r,z,rx,ry)
 }

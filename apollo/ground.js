@@ -40,9 +40,11 @@ function height(x,z){
  // Fade the original high, periodic relief into low, broad mare swells.
  // Keep the visitor route and object contacts at their existing elevations.
  if(renewed&&dressed&&dist>10.25){
-  const far=T.MathUtils.smoothstep(dist,10.25,23)
+  // The nearest lip used to stand out like an escarpment at eye height.
+  // Broaden the transition to a quiet, shallow distant plain.
+  const far=T.MathUtils.smoothstep(dist,10.25,16.5)
   const roll=.34*reliefAt(.029*x+15,.029*z-7)+.12*reliefAt(.117*x,.117*z)
-  h=T.MathUtils.lerp(h,.31*h+roll-.005*Math.max(0,dist-52),far)
+  h=T.MathUtils.lerp(h,.22*h+roll*.82-.005*Math.max(0,dist-52),far)
  }else if(dressed&&dist>32){
   const bearing=Math.atan2(z,x)
   h+=T.MathUtils.smoothstep(dist,32,72)*(.42*Math.cos(bearing*9)+.31*Math.sin(bearing*13)+.84*reliefAt(x*.044,z*.044))
@@ -62,7 +64,9 @@ for(let i=0;i<position.count;i++){
  const h=height(x,z),fine=(rand()-.5)*.017
  position.setXYZ(i,x,h+fine+(renewed?apron[2*i]*.001:0),z);uv.setXY(i,x*.48,z*.48)
  const gray=(renewed?apron[2*i+1]*.001:1)*(.70+.28*reliefAt(.46*x,.46*z)+.18*rand()+.18*reliefAt(2.1*x,2.1*z))
- colors.push(.975*gray,gray,gray*1.04)
+ const drift=T.MathUtils.smoothstep(.19*reliefAt(x*.28,z*.28)+reliefAt(.14*x+12,.14*z),-.26,.32)
+ const tint=renewed?T.MathUtils.lerp(.76,gray,.4+.47*drift):gray
+ colors.push(.975*tint,tint,tint*1.04)
 }
 ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));ground.computeVertexNormals()
 return {ground,position,height,groundMarks,reliefAt,terrain}

@@ -120,15 +120,19 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare,contac
   s.fragmentShader=(horizonLight?'uniform sampler2D horizonLight;':'')+(contactMap?'uniform sampler2D groundOcclusion;':'')+(mare?'uniform sampler2D mare;':'')+'uniform sampler2D chips; uniform sampler2D clods; uniform sampler2D lunarFilm; uniform sampler2D tracks; uniform float walked;\n'+s.fragmentShader.replace('#include <map_fragment>',`
    #include <map_fragment>
    vec2 p=vMapUv/.48;
+   float edgeDistance=max(abs(p.x),abs(p.y));
+   vec3 bed=${mare?'texture2D(mare,p/48.+.5).rgb':'vec3(.64,.56,.51)'};
+   float cover=1.-smoothstep(18.,23.,edgeDistance);
+   float broken=mix(.45,smoothstep(.24,.77,bed.g),cover);
+   float strength=.44+.51*broken;
    float streak=texture2D(map,mat2(.061,.049,-.049,.061)*p).g;
    // Two ground-space scales keep soil detail stable under translations.
    vec2 grainUv=mat2(.441,.31,-.31,.441)*p+vec2(.2,.13);
-   float closeFilm=texture2D(lunarFilm,grainUv).r-.502;
+   float closeFilm=texture2D(lunarFilm,grainUv,-.5).r-.502;
    float wideFilm=texture2D(lunarFilm,p*.162).r-.502;
-   // Break up the photographic repeat with a third, oblique scale.
+   // The baked density field breaks up the photographic repeat.
    // Its broad clumps modulate the strength of the finer particles.
-   vec2 drift=mat2(.081,-.058,.058,.081)*p;
-   float bank=texture2D(lunarFilm,drift+vec2(.31,.09)).r-.502;
+   float bank=(bed.b-.51)*.63;
    // Oblique dust projection on the steep flanks, using world height
    // so the additional grain stays fixed to the rock during a turn.
    vec3 slopeN=inverseTransformDirection(normalize(vNormal),viewMatrix);
@@ -136,13 +140,13 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare,contac
    float flank=smoothstep(.08,.42,1.-slopeN.y);
    vec2 sideUv=vec2(p.y+.24*p.x,rise-.17*p.x);
    vec2 frontUv=vec2(p.x-.13*p.y,rise+.23*p.y);
-   float wall=mix(texture2D(lunarFilm,frontUv*.32).r,texture2D(lunarFilm,sideUv*.32).r,
-     smoothstep(-.3,.3,abs(slopeN.x)-abs(slopeN.z)))-.502;
+   float wall=texture2D(lunarFilm,mix(frontUv,sideUv,smoothstep(-.3,.3,
+     abs(slopeN.x)-abs(slopeN.z)))*.32).r-.502;
    closeFilm=mix(closeFilm,wall,flank);
-   float relief=closeFilm*(1.2+bank)+.84*wideFilm+.64*bank;
+   float relief=closeFilm*(1.66+bank)+.89*wideFilm+.42*bank;
    // Reduce the inherited warm tint of the source dust texture.
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.24,.68,.08))),.62);
-   diffuseColor.rgb*=clamp(1.+2.05*relief,.29,1.85);
+   diffuseColor.rgb*=clamp(1.+(1.8+.4*broken)*relief,.29,1.85);
    // Keep both relief layers aligned with the same sun. Blend at
    // unrelated scales, breaking up repeated pits with the film density.
    vec3 grainsA=texture2D(clods,p/4.86).rgb;
@@ -155,7 +159,8 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare,contac
     #include <normal_fragment_maps>
     vec2 slope=(printData.gb-vec2(128./255.))*2.;
     // Ground-space slopes stay fixed when the viewer turns or resizes.
-    vec2 face=(reliefDust.gb-.5)*.59;
+    normal=mix(normalize(vNormal),normal,.41+.52*strength);
+    vec2 face=(reliefDust.gb-.5)*.46*strength;
     normal=normalize(normal-mat3(viewMatrix)*vec3(slope.x*.86*walked+face.x,0.,slope.y*.86*walked+face.y));
   `).replace('#include <opaque_fragment>',`
    // Stylized mixture of diffuse and single scattering on dusty ground.
@@ -180,15 +185,16 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare,contac
    chipsLight=mix(.71*outerChips,chipsLight,fieldEdge);
    float visibleSun=smoothstep(.01,.14,outgoingLight.g);
    float exposed=apron*smoothstep(.26,.49,tread)*(.23+.77*visibleSun);
-   outgoingLight*=mix(1.,clamp(1.+2.46*chipsLight,.135,2.2),exposed);
-   outgoingLight*=mix(1.,clamp(.11+1.95*reliefDust.r,.18,1.85),.32+.6*visibleSun);
+   outgoingLight*=mix(1.,clamp(1.+2.46*strength*chipsLight,.135,2.2),exposed);
+   outgoingLight*=mix(1.,clamp(.11+1.95*reliefDust.r,.18,1.85),(.22+.54*visibleSun)*strength);
    ${mare?`
     // Ground-fixed low-angle visibility. The broad surface normals and
     // object shadows stay live, with a gentle fade outside the relief map.
-    float baked=texture2D(mare,p/48.+.5).r;
-    float fade=1.-smoothstep(19.,23.,max(abs(p.x),abs(p.y)));
-    float detail=mix(1.,2.45*baked*baked,.93*fade);
-    outgoingLight*=detail*mix(1.,.86,fade);
+    float baked=bed.r;
+    float fade=cover;
+    float detail=mix(1.,2.45*baked*baked,fade*(.33+.52*strength));
+    detail*=1.+.88*(bed.b-.51)*cover;
+    outgoingLight*=detail*mix(1.,.98,fade);
    `:''}
 ${contactMap?`
     vec2 local=(p+vec2(7.72,2.65))/12.;
@@ -199,8 +205,8 @@ ${contactMap?`
     float radius=max(abs(p.x),abs(p.y));
     float daylight=texture2D(horizonLight,p/96.+.5).r;
     float stretch=smoothstep(9.,32.,radius);
-    float coarse=texture2D(lunarFilm,mat2(.023,.017,-.017,.023)*p,-.65).r-.502;
-    outgoingLight*=mix(1.,clamp(.72+2.35*coarse,.34,1.22),stretch);
+    float coarse=.72*wideFilm+.36*closeFilm;
+    outgoingLight*=mix(1.,clamp(.68+1.9*coarse,.34,1.22),stretch);
     // Compress the bright, nearly tangent return across the outer plain.
     float grazing=stretch*(1.-smoothstep(.06,.32,emission));
     outgoingLight/=1.+grazing*max(0.,outgoingLight.g-.085)*1.65;
@@ -208,7 +214,7 @@ ${contactMap?`
       (1.-daylight)*(1.-smoothstep(41.,47.,radius)));
    `:''}
    // Warm sunlit slopes subtly while preserving the blue-grey shade.
-   outgoingLight*=mix(vec3(1.),vec3(1.22,1.16,1.09),visibleSun);
+   outgoingLight*=mix(vec3(1.),vec3(1.16,1.15,1.12),visibleSun);
    // Roll off sun-facing rims without flattening the shadowed interiors.
    float peak=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));
    float excess=max(0.,peak-.22);
