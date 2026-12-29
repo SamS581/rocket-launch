@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Preparation-room materials • four walking comparisons](apollo/GATHERS.md)
+
 [Morning over the marsh • five walking comparisons](apollo/ESTUARY.md)
 
 [Walking above the Cape • four matched views](apollo/PASSAGE.md)

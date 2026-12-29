@@ -52,7 +52,7 @@ export function interior({room,box,rod,solid,sign},pad){
    const p=lens.geometry.attributes.position,colors=[]
    for(let j=0;j<p.count;j++){
     const x=p.getX(j),y=p.getY(j)
-    const value=(1.8-.59*Math.cos(x*28.27))*(1-.42*(y/.88)**8)
+    const value=(1.15-.47*Math.cos(x*28.27))*(1-.42*(y/.88)**8)
     colors.push(value,value*.966,value*.84)
    }
    lens.geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
@@ -62,7 +62,7 @@ export function interior({room,box,rod,solid,sign},pad){
    const tube=new T.Mesh(new T.BoxGeometry(.135,.035,1.72),new T.MeshBasicMaterial({color:0xfff9df}))
    tube.position.set(.222*i,floor+2.89,z);room.add(tube)
   }
-  const bulb=new T.PointLight(pad?0xffd1a4:baked?0xffecd2:0xf5f8ff,pad?4.6:11.2,5)
+  const bulb=new T.PointLight(pad?0xffd1a4:baked?0xffecd2:0xf5f8ff,pad?4.6:baked?6.8:11.2,5)
   bulb.position.set(0,floor+2.71,z);room.add(bulb)
  }
  if(!pad){

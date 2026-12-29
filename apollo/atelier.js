@@ -12,6 +12,36 @@ function finish(src){
  return new T.MeshBasicMaterial({map,toneMapped:false})
 }
 export function lining(room){
+ // Suspended acoustic surface. Bake panel edge shading, perforations
+ // and fluorescent spill into a single diffuse texture in room space.
+ const ceiling=document.createElement('canvas')
+ ceiling.width=1024;ceiling.height=1536
+ const ctx=ceiling.getContext('2d')
+ const field=ctx.createImageData(1024,1536)
+ let seed=365
+ const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+ for(let j=0;j<1536;j++)for(let i=0;i<1024;i++){
+  const x=Math.abs(i/1024-.5)*4.56,z=7.8+j*7/1536
+  const dx=Math.min(i%128,127-i%128),dz=Math.min(j%128,127-j%128)
+  const edge=Math.min(dx,dz)
+  const along=Math.max(0,Math.min(Math.abs(z-9.2),Math.abs(z-12.75))-.82)
+  const across=Math.max(0,x-.57)
+  const spill=Math.exp(-1.62*Math.hypot(along,across))
+  const bounce=.68+.32*T.MathUtils.smoothstep(0,.28,Math.min(2.28-x,z-7.8,14.8-z))
+  const seam=edge<1?.4:edge<3?.87:edge<4?.55:.77+.23*Math.min(1,edge/12)
+  const grain=random()<.064?.48:.93+.13*random()
+  const l=(138+92*spill)*bounce*seam*grain
+  const o=(j*1024+i)*4
+  field.data[o]=l;field.data[o+1]=l*.985;field.data[o+2]=l*(.964-.09*spill);field.data[o+3]=255
+ }
+ ctx.putImageData(field,0,0)
+ const acoustic=new T.CanvasTexture(ceiling)
+ acoustic.colorSpace=T.SRGBColorSpace
+ acoustic.anisotropy=4
+ const lid=new T.PlaneGeometry(4.56,7)
+ lid.rotateX(Math.PI/2);lid.translate(0,3.531,11.3)
+ acoustic.flipY=false
+ early(lid,new T.MeshBasicMaterial({map:acoustic}))
  const panels=[]
  const atlas=new T.DataTexture(Uint8Array.from(atob(contact),c=>c.charCodeAt(0)),96,432,T.RedFormat)
  atlas.magFilter=atlas.minFilter=T.LinearFilter
@@ -34,6 +64,14 @@ export function lining(room){
    float spill=1.-smoothstep(8.,10.45,roomPoint.z);
    outgoingLight*=floorTile?vec3(1.03+.32*pool):vec3(1.26+.33*pool+.20*smoothstep(1.5,2.8,roomPoint.y));
    outgoingLight+=vec3(.022,.041,.078)*spill*occlusion;
+   if(!floorTile){
+    // Broad reflections of frosted ceiling lenses in semi-gloss panels.
+    vec3 incident=roomPoint-cameraPosition;
+    vec2 mirror=roomPoint.yz+incident.yz*2.3/max(.2,abs(incident.x));
+    float dy=(mirror.x-3.41)*1.55;
+    float dz=max(0.,min(abs(mirror.y-9.2),abs(mirror.y-12.75))-.73);
+    outgoingLight+=vec3(.19,.18,.156)*exp(-dy*dy-dz*dz)*occlusion;
+   }
    #include <opaque_fragment>
   `)
  }
@@ -67,7 +105,7 @@ export function lining(room){
  ground.rotateX(-Math.PI/2)
  ground.translate(0,.557,11.3)
  const wax=finish(floor)
- wax.color.setHex(0xa79e93)
+ wax.color.setHex(0x826956)
  // Keep the overhead reflection dependent on the live camera.
  wax.onBeforeCompile=shader=>{
   shellLight(shader)
@@ -75,7 +113,27 @@ export function lining(room){
    vec2 q=vec2((vMapUv.x-.5)*4.9,11.3-(vMapUv.y-.5)*7.);
    vec2 hit=q+(q-cameraPosition.xz)*2.88/max(.3,cameraPosition.y-.557);
    float along=min(abs(hit.y-9.2),abs(hit.y-12.75));
-   outgoingLight+=vec3(.25,.235,.225)*occlusion*(1.-smoothstep(.21,1.34,abs(hit.x)))*(1.-smoothstep(.34,1.64,along));
+   // Approximate blurred reflections on brown wax. Project the live
+   // sightline into the seat and trolley rows at four different heights.
+   vec2 slope=(q-cameraPosition.xz)/max(.3,cameraPosition.y-.557);
+   float returnLight=0.;
+   for(int j=0;j<4;j++){
+    float h=.32+float(j)*.34;
+    vec2 xy=q+slope*h;
+    float dz=min(abs(xy.y-10.),abs(xy.y-12.7));
+    float dx=abs(abs(xy.x)-1.56);
+    float blur=.09+.21*h;
+    float body=1.-smoothstep(.33-blur,.48+blur,dx);
+    float chair=1.-smoothstep(.34-blur,.57+blur,dz);
+    float cart=1.-smoothstep(.17,.53,abs(xy.y-11.35));
+    returnLight+=body*(chair*.24+cart*.09);
+   }
+   float fresnel=smoothstep(.24,2.4,length(slope));
+   float mottled=.83+.31*texture2D(map,vMapUv*1.0).r;
+   outgoingLight+=vec3(.119,.105,.088)*returnLight*(.27+.73*fresnel)*mottled*occlusion;
+   float outside=(1.-smoothstep(.66,1.62,abs(q.x+slope.x*1.15)))*(1.-smoothstep(7.6,9.35,q.y+slope.y*1.15));
+   outgoingLight+=vec3(.025,.044,.071)*outside*occlusion;
+   outgoingLight+=vec3(.14,.133,.125)*occlusion*(1.-smoothstep(.21,1.34,abs(hit.x)))*(1.-smoothstep(.34,1.64,along));
    #include <opaque_fragment>
   `)
  }

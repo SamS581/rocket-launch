@@ -12,6 +12,22 @@ export function studioSet(room){
   g.deleteAttribute('uv')
   if(!g.index)g=mergeVertices(g,.00001)
   const tone=new T.Color(c),p=g.attributes.position
+  // Back cushions arrive in room coordinates. Keep the fabric fixed
+  // to the panel as its corners curl away from the viewer.
+  const relief=new Float32Array(p.count*2)
+  if(c===0xe6dfcc&&x===0&&z===0){
+   g.computeBoundingBox()
+   const high=g.boundingBox.min.y>1.65
+   const right=p.getX(0)>0
+   const near=p.getZ(0)>11
+   for(let i=0;i<p.count;i++){
+    const u=(p.getX(i)-(right?1.56:-1.56))/(high?.816:.736)
+    const v=(p.getY(i)-(high?1.987:1.464))/(high?.495:.616)
+    relief[i*2]=.5*((right?1:0)+.5+T.MathUtils.clamp(u,-.48,.48))
+    relief[i*2+1]=.5*((high!==near?1:0)+.5+T.MathUtils.clamp(v,-.48,.48))
+   }
+  }
+  g.setAttribute('gather',new T.BufferAttribute(relief,2))
   const colors=new Float32Array(p.count*3)
   for(let j=0;j<p.count;j++)tone.toArray(colors,j*3)
   g.setAttribute('color',new T.BufferAttribute(colors,3))

@@ -5,13 +5,15 @@ import light from './studio_light.js'
 export const useStudio=!['plainFurniture','plainSuit','plainPrep'].some(k=>new URLSearchParams(location.search).has(k))
 export function placeStudio(room){
  const values=atob(light)
+ const gathers=new T.TextureLoader().load(window.assets?.['gathers.jpg']||'assets/gathers.jpg')
  const material=new T.MeshBasicMaterial({vertexColors:true})
  material.onBeforeCompile=shader=>{
-  shader.vertexShader='varying vec3 seatPoint,seatNormal;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+  shader.uniforms.gathers={value:gathers}
+  shader.vertexShader='attribute vec2 gather; varying vec2 foldUV; varying vec3 seatPoint,seatNormal;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
-   seatPoint=position;seatNormal=normal;
+   foldUV=gather;seatPoint=position;seatNormal=normal;
   `)
-  shader.fragmentShader='varying vec3 seatPoint,seatNormal;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+  shader.fragmentShader='uniform sampler2D gathers; varying vec2 foldUV; varying vec3 seatPoint,seatNormal;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
    vec3 N=normalize(seatNormal);
    vec3 V=normalize(cameraPosition-seatPoint);
    vec3 ray=reflect(-V,N);
@@ -30,6 +32,10 @@ export function placeStudio(room){
    float seam=abs(seatPoint.y-1.75);
    outgoingLight*=1.-.47*exp(-seat*22.)*smoothstep(.20,.41,side)-.24*exp(-seam*38.);
    outgoingLight+=vec3(1.,.95,.86)*(.07*gloss+.017*grazing);
+   if(foldUV.x>0.){
+    float creases=texture2D(gathers,foldUV).r;
+    outgoingLight*=mix(1.,clamp(.09+1.34*creases,.25,1.27),smoothstep(.18,.72,N.z));
+   }
    #include <opaque_fragment>
   `)
  }
