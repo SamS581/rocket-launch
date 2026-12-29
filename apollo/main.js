@@ -169,6 +169,7 @@ if(renewed){
  const stoneFinish=stone[0].clone()
  stoneFinish.color.setHex(0xffffff)
  stoneFinish.vertexColors=true
+ stoneFinish.shadowSide=T.DoubleSide
  // Use the same NASA soil contrast on the chipped faces and in the dust.
  stoneFinish.bumpScale=.005
  stoneFinish.onBeforeCompile=s=>{
@@ -196,8 +197,11 @@ if(renewed){
   for(let i=0;i<rgb.length;i+=3){
    m.color.toArray(rgb,i)
    if(g.userData.tone){
+    const p=g.attributes.position, x=p.getX(i/3),z=p.getZ(i/3)
+    const clearance=p.getY(i/3)-surfaceY(x,z)
+    const contact=.14+.86*T.MathUtils.smoothstep(clearance,0,.065)
     const tint=.059*g.userData.tone[i/3]
-    for(let k=i;k<i+3;k++)rgb[k]=rgb[k]*.58*g.userData.tone[i/3]+tint
+    for(let k=i;k<i+3;k++)rgb[k]=contact*(rgb[k]*.58*g.userData.tone[i/3]+tint)
    }
   }
   g.setAttribute('color',new T.BufferAttribute(rgb,3))

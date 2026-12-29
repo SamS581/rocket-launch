@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Broken stone and ground contact • walking comparisons](apollo/SHARDS.md)
+
 [Crater daylight • walking comparisons and Blender bake](apollo/HOLLOW.md)
 
 [Across the lunar crater lip • walking comparisons](apollo/APRON.md)

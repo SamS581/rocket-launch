@@ -25,9 +25,9 @@ function decode(index){
 }
 
 export function outcrop(r,x,z){
- if(r<.098||x*x+z*z>13*13)return fragment(r,x,z)
+ if(r<.053||x*x+z*z>29*29||r<.135&&x*x+z*z>14*14)return fragment(r,x,z)
  const h=Math.abs(Math.floor(1394*x+391*z))
- const index=r>.175&&x*x+z*z<110?8+h%5:h%8
+ const index=r>.175&&x*x+z*z<110?19+h%7:r>.11&&x*x+z*z<190?9+h%10:h%9
  const model=shapes[index]??=decode(index)
  const g=model.clone()
  const uv=g.attributes.uv
