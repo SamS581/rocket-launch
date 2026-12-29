@@ -31,17 +31,28 @@ def block(level,id):
     tints=[]
     for v in bm.verts:
         ray=v.co.normalized()
-        radius=min([1]+[h/ray.dot(n) for n,h in normals if n.dot(ray)>.1])
+        # Blend short transitions between opposing fracture faces while
+        # retaining broad flats and a different wear radius per stone.
+        radius=1.
+        wear=.09+.036*(id%4)
+        for n,h in normals:
+            slope=ray.dot(n)
+            if slope<=.1:continue
+            plane=h/slope
+            radius=min(radius,plane)-max(0,wear-abs(radius-plane))**2/(4*wear)
         p=ray*radius
         grain=sum(math.sin(p.dot(n)+offset)*.21/(1+.45*i) for i,(n,offset) in enumerate(phases))
         crack=math.exp(-((p.dot(seam)-split+.08*grain)/.052)**2)*min(1,max(0,.74+p.x))
         pit=sum(max(0,1-(ray-d).length_squared/r**2)**2 for d,r in pits)
-        p*=1+.32*grain-.19*crack-.083*pit
-        p.x=p.x*length+.34*p.y
+        # Shallow shelves interrupted by chips rather than continuous grooves.
+        ledge=math.sin(19*p.dot(seam)+3*grain+id)
+        chip=math.exp(-((ledge+.42)/.29)**2)*max(0,.55-p.z)
+        p*=1+.24*grain-.126*crack-.091*pit-.044*chip
+        p.x=p.x*length+.19*p.y
         p.z*=.89+.21*p.x
-        p.y*=thick
+        p.y*=thick*(.82+.12*math.sin(id))
         v.co=p
-        tints.append(1.01+.43*grain-.32*crack-.25*pit)
+        tints.append(1.04+.55*grain-.37*crack-.22*pit-.21*chip)
     bm.normal_update()
     bm.verts.index_update()
     tree=BVHTree.FromBMesh(bm)

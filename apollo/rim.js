@@ -49,4 +49,23 @@ export function rimScatter(place){
    place(x+Math.cos(b)*d,z+Math.sin(b)*d,r*(.058+.31*rand()**4),.54*rand(),6.28*rand())
   }
  }
+
+ // Fractured patches, with short narrow tails of smaller fragments.
+ // Independent seed keeps the established walking route unchanged.
+ seed=5952
+ for(let i=0;i<156;i++){
+  const angle=rand()*Math.PI*2,range=3.5+rand()**1.3*29
+  const x=Math.cos(angle)*range,z=Math.sin(angle)*range
+  if(Math.hypot(x+7.72,z+2.65)<4.5||Math.hypot(x+3.3,z-6.6)<1.25||
+     Math.hypot(x+6,z-5.7)<1.8||Math.hypot(x-1.27,z-.54)<1.2)continue
+  const yaw=rand()*6.28,r=.038+.112*rand()**2+range*.002
+  const count=range<14?10:5
+  for(let j=0;j<count;j++){
+   const t=j/count,u=t*(.37+7*r),v=(rand()-.5)*(.16+t*.67)
+   const size=r*(1-.63*t)*(j===0?1:.17+.66*rand()**2)
+   if(size<.018||range>14&&size<.042)continue
+   place(x+u*Math.cos(yaw)-v*Math.sin(yaw),z+u*Math.sin(yaw)+v*Math.cos(yaw),
+    size,.36*rand(),yaw+rand()*.85)
+  }
+ }
 }

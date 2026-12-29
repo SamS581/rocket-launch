@@ -47,6 +47,12 @@ for cx,cz,r in [(-37,6,13),(-22,-31,11),(19,-32,9),(29,23,11),(-8,42,14)]:
     tint+=.135*lip-.09*np.maximum(0,1-d)
 mask=fade(10.8,16)*(1-fade(72,115))
 h*=mask*.42
+# Low, broad far banks interrupt the previously straight mesh edge.
+far=fade(32,62)*(1-fade(87,125))
+h+=far*(.43*band(19)+.16*band(8)+.045*band(3))
+for cx,cz,r in [(-59,17,19),(27,-54,16),(6,69,23),(60,35,15)]:
+    d=np.hypot((x-cx)*.81,z-cz)/r+.037*deposits
+    h+=far*(.52*np.exp(-14*(d-1)**2)-.68*np.maximum(0,1-d*d))
 vertices=np.stack([x,h,z],axis=-1).reshape(-1,3)
 faces=[(i,i+n,i+n+1,i+1) for i in range(n*(n-1)) if i%n<n-1]
 tree=BVHTree.FromPolygons(vertices,faces)

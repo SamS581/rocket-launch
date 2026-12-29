@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Across the crater rim • five matched walking views](apollo/SCATTER_FIELD.md)
+
 [The lunar plain • five matched walking views](apollo/OUTER_PLAIN.md)
 
 [Dust on the lunar suit • walking comparison](apollo/SUIT_DUST.md)

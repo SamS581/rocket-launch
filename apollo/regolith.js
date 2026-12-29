@@ -173,10 +173,14 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare,contac
    outgoingLight=outgoingLight*clamp(response,.75,1.68)*(1.12+.29*opposition)+bounce;
    // One untiled field. Leave compressed footprints and shaded ground legible.
    float fieldEdge=1.-smoothstep(10.5,11.98,max(abs(p.x),abs(p.y)));
+   // Keep distant gaps between modeled stones from turning into blank dust.
    float chipsLight=texture2D(chips,p/24.+.5).r-.502;
+   float outerChips=texture2D(chips,p/59.+.5,-.42).r-.502;
+   float apron=1.-smoothstep(21.,29.,max(abs(p.x),abs(p.y)));
+   chipsLight=mix(.71*outerChips,chipsLight,fieldEdge);
    float visibleSun=smoothstep(.01,.14,outgoingLight.g);
-   float exposed=fieldEdge*smoothstep(.26,.49,tread)*(.23+.77*visibleSun);
-   outgoingLight*=mix(1.,clamp(1.+2.28*chipsLight,.135,2.2),exposed);
+   float exposed=apron*smoothstep(.26,.49,tread)*(.23+.77*visibleSun);
+   outgoingLight*=mix(1.,clamp(1.+2.46*chipsLight,.135,2.2),exposed);
    outgoingLight*=mix(1.,clamp(.11+1.95*reliefDust.r,.18,1.85),.32+.6*visibleSun);
    ${mare?`
     // Ground-fixed low-angle visibility. The broad surface normals and
@@ -203,6 +207,8 @@ ${contactMap?`
     outgoingLight=mix(outgoingLight,min(outgoingLight,bounce*1.85+outgoingLight*.105),
       (1.-daylight)*(1.-smoothstep(41.,47.,radius)));
    `:''}
+   // Warm sunlit slopes subtly while preserving the blue-grey shade.
+   outgoingLight*=mix(vec3(1.),vec3(1.22,1.16,1.09),visibleSun);
    // Roll off sun-facing rims without flattening the shadowed interiors.
    float peak=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));
    float excess=max(0.,peak-.22);
