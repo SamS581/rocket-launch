@@ -159,39 +159,37 @@ export function preparation({box,rod,solid,room}){
 // KSC-69P-558. Distances are shortened to keep the van in the same space.
 export function loadingBay({room,box,rod,solid}){
  const trim=0x75818a,post=0x596469
- box(0x536880,0,4.1,-8,35,11,.4)
+ box(0x84929c,0,4.1,-8,35,11,.4)
  for(let j=-3;j<=3;j++){
   const x=j*4.52
   // Broad pale spandrels and a deeply shaded ribbon of windows.
   box(0x8999a7,x-2.26,4.73,-7.58,.44,9.53,.57,.028)
-  for(const y of [4.16,7.93]){
-   const h=y<5?1.32:3.08
+  for(const y of [4.35,7.93]){
+   const h=y<5?1.70:3.08
    for(const k of [-1,1])
-    box(0x536880,x+k*1.014,y,-7.77,2.016,h,.104)
+    box(0x84929c,x+k*1.014,y,-7.77,2.016,h,.104)
   }
-  box(0x111d2b,x,5.59,-7.766,4.12,1.54,.047)
-  box(0xaaa69d,x,4.85,-7.66,4.11,.088,.32)
-  box(0x374656,x,4.78,-7.709,4.12,.038,.145)
+  box(0x111d2b,x,5.765,-7.766,4.12,1.54,.047)
+  box(0xaaa69d,x,5.21,-7.66,4.11,.088,.32)
+  box(0x374656,x,5.14,-7.709,4.12,.038,.145)
   for(let i=-2;i<=2;i++){
    const u=x+i*.816
-   box((i+j)%3?0x283946:0x17222c,u,5.59,-7.72,.782,1.356,.021)
-   box(trim,u+.408,5.59,-7.677,.033,1.42,.093)
-   box(0x111d2b,u+.377,5.59,-7.695,.017,1.38,.041)
+   box((i+j)%3?0x283946:0x17222c,u,5.765,-7.72,.782,1.01,.021)
+   box(trim,u+.408,5.765,-7.677,.033,1.074,.093)
+   box(0x111d2b,u+.377,5.765,-7.695,.017,1.034,.041)
   }
   for(let j=-1;j<=1;j++)box(0x626d70,x+j*1.04,1.41,-7.747,.015,2.78,.039)
  }
  box(0x42494b,0,1.11,-6.97,33,2.22,1.03)
  box(0x677070,0,2.221,-6.92,33,.077,1.13)
+ box(0x404836,0,.048,-5.535,30.35,.096,.62)
+ box(0x656863,0,.074,-5.2,30.35,.148,.085)
  // Recessed square screen and inclined sheet canopy after KSC-69P-558.
- // Thin rails in the old transparent texture averaged away at walking distance.
  for(let j=-6;j<=6;j++){
   const x=j*2.33
   rod(post,x,1.303,-5.606,.042,2.62)
   box(0x131b23,x,1.31,-5.79,2.33,2.58,.053)
-  for(let i=-6;i<=6;i++)
-   box(0x68747a,x+i*2.33/13,1.31,-5.674,.018,2.54,.019)
-  for(let i=1;i<16;i++)
-   box(0x717c83,x,i*.161,-5.668,2.33,.019,.021)
+  box(0x596469,x-1.165,1.31,-5.69,.045,2.58,.09)
   for(let k=-1;k<=1;k++){
    const u=x+k*.7766
    solid(new T.BoxGeometry(.774,.057,1.44),0x788593,u,2.964,-6.102,.56)

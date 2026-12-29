@@ -22,7 +22,7 @@ with sync_playwright() as pw:
   assert not errors,errors
  import json
  def walk(z):
-  if label=='PorticoMatch':
+  if label in ('PorticoMatch','ArcadeNew'):
    # Release W at the first eligible rendered position without a browser round trip.
    z=7.4 if z>6 else 4.70
    p.evaluate("""limit=>{

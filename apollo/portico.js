@@ -83,7 +83,7 @@ export function finishFront(m,c,bake){
  const pane=c===0x283946||c===0x17222c
  const pier=c===0x8999a7
  const side=c===0x8595a3
- if(!pane&&!pier&&!side&&c!==0x536880&&c!==0x131b23)return
+ if(!pane&&!pier&&!side&&c!==0x84929c&&c!==0x788593&&c!==0x131b23)return
  m.customProgramCacheKey=()=> 'portico'+c
  m.onBeforeCompile=s=>{
   s.uniforms.castStone={value:bake}
@@ -105,21 +105,43 @@ export function finishFront(m,c,bake){
     float roof=8.6+1.25*step(7.,abs(farPlane.x));
     float sky=smoothstep(roof-.24,roof+.24,farPlane.y);
     float fin=smoothstep(.43,.49,abs(fract(farPlane.x/4.52)-.5));
-    float behind=p.y-.32*eye.y;
+    float behind=p.y-.32*eye.y/max(.1,eye.z);
     float slat=.76+.24*cos(behind*76.)*(1.-smoothstep(.026,.065,fwidth(behind)));
-    float lit=step(.79,id)*step(behind,5.68+id*.76);
+    float closed=smoothstep(.29,.31,id)*smoothstep(5.24,5.29,behind+id*.16);
+    vec3 shade=mix(vec3(.077,.092,.112),vec3(.223,.162,.087),step(.84,id));
+    shade*=.48+.52*smoothstep(5.1,5.48,behind);
     float fresnel=pow(1.-max(0.,eye.z),3.);
     vec3 mirror=mix(vec3(.009,.015,.028)+fin*.021,vec3(.026,.055,.102),sky);
     outgoingLight=mix(mirror,vec3(.127,.164,.23),fresnel)
-     +vec3(.205,.142,.064)*lit*slat;
+     +shade*closed*slat*(1.-fresnel);
     outgoingLight*=wash*(.67+id*.35)*(.22+.78*d.g);
     `:c===0x131b23?`
-    outgoingLight*=.31+.65*d.g;
-    outgoingLight+=vec3(.009,.013,.02)*d.b;
+    // Fine wire and a second, recessed layer with view-dependent overlap.
+    vec2 lattice=p.xy*10.3;
+    vec2 footprint=max(vec2(.01),fwidth(lattice));
+    vec2 wire=max(vec2(0.),min(footprint*.5+.039-abs(fract(lattice)-.5),vec2(.078)))/footprint;
+    wire=mix(wire,vec2(.078),smoothstep(.45,.92,footprint));
+    vec2 back=p.xy+.68*(p.xy-cameraPosition.xy)/max(.2,cameraPosition.z-p.z);
+    float bay=floor(back.x/2.33+.5);
+    float depth=fract(sin(26.73*bay)*344.);
+    float reveal=smoothstep(.025,.09,abs(fract(back.x/2.33)-.5));
+    float louvre=pow(fract(back.y*4.8),3.);
+    vec3 recess=vec3(.006,.009,.014)+vec3(.055,.066,.08)*louvre*reveal*(.53+depth);
+    float cover=smoothstep(.04,.48,p.y)*(1.-smoothstep(1.81,2.54,p.y));
+    outgoingLight=mix(recess,vec3(.131,.151,.17),max(wire.x,wire.y))*wash*(.22+.78*cover);
+    `:c===0x788593?`
+    float ripple=p.x*84.;
+    float fold=cos(ripple)*(1.-smoothstep(1.,3.,fwidth(ripple)));
+    float runoff=texture2D(castStone,vec2(p.x*.27,p.y*.08)).b;
+    outgoingLight=vec3(.098,.134,.174)*wash*(.68+.65*runoff+.27*fold)*(.5+.5*smoothstep(-6.77,-6.49,p.z));
     `:`
     float high=smoothstep(2.38,8.,p.y);
+    vec2 offset=vec2(.37,.19)*floor(uv.x);
+    float weather=texture2D(castStone,uv*vec2(.68,.43)+offset).b;
+    wash*=.77+.48*weather;
+    wash*=.67+.33*smoothstep(3.43,3.94,p.y);
     float reveal=${pier?'(.6+.4*smoothstep(-7.73,-7.34,p.z))':side?'(.38+.62*smoothstep(.0,.79,p.y))':'(.09+.91*d.g*d.g)'};
-    outgoingLight=(outgoingLight+vec3(.022,.044,.092)*high)*wash*reveal;
+    outgoingLight=(outgoingLight+vec3(.033,.049,.073)*high)*wash*reveal;
     float spill=exp(-.047*(p.x+3.2)*(p.x+3.2)-.16*(p.y-3.7)*(p.y-3.7));
     outgoingLight=outgoingLight*vec3(.57,.68,.84)+vec3(.08,.076,.061)*spill*reveal;
     `}
