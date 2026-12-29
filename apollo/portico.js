@@ -69,14 +69,10 @@ export function portico(room,courtyard,box){
  box(0x8999a7,0,9.542,-7.566,35,.124,.63)
  for(let j=-3;j<=3;j++){
   const x=j*4.52
-  box(0x75818a,x,4.924,-7.695,4.17,.082,.192,.01)
-  box(0x8999a7,x,7.19,-7.72,4.18,.046,.147,.009)
-  box(0x374656,x,7.13,-7.77,4.18,.052,.082)
-  for(let i=-2;i<=2;i++){
-   const u=x+i*.816
-   box(0x8999a7,u,4.49,-7.624,.789,.022,.041)
-   box(0x111d2b,u,3.59,-7.63,.786,.024,.052)
-  }
+  box(0x75818a,x,6.332,-7.679,4.17,.085,.214)
+  box(0x374656,x,6.273,-7.699,4.17,.047,.12)
+  box(0x8999a7,x,5.92,-7.65,4.12,.039,.092)
+  box(0x111d2b,x,5.89,-7.682,4.12,.021,.049)
  }
  const map=new T.TextureLoader().load(window.assets?.['portico.jpg']||'assets/portico.jpg')
  map.wrapS=map.wrapT=T.RepeatWrapping
@@ -102,20 +98,30 @@ export function finishFront(m,c,bake){
     vec3 eye=normalize(cameraPosition-p);
     float row=floor((fract(uv.x)-.5)*5.54+.5);
     float id=fract(sin(dot(vec2(floor(uv.x),row),vec2(23.87,79.1)))*493.);
-    float slat=smoothstep(.24,.36,fract(p.y*14.6));
-    float interior=step(.763,id)*(.38+.62*slat);
-    float mirror=smoothstep(.11,.26,-eye.y+.14*eye.x);
-    mirror*=.56+.41*smoothstep(.06,.11,-eye.y+.06*eye.x);
-    mirror*=.78+.22*smoothstep(.03,.07,abs(fract(p.x*.49+eye.x)-.5));
-    outgoingLight=vec3(.017,.033,.052)+vec3(.10,.114,.12)*mirror+vec3(.202,.147,.083)*interior;
-    outgoingLight*=wash*(.64+id*.39)*(.44+.56*d.g);
+    // Reflected dawn and the opposite roofline. Interior blinds sit
+    // behind glass, so the two layers shift separately as the eye moves.
+    vec3 ray=reflect(-eye,vec3(0.,0.,1.));
+    vec2 farPlane=p.xy+ray.xy*16./max(.05,ray.z);
+    float roof=8.6+1.25*step(7.,abs(farPlane.x));
+    float sky=smoothstep(roof-.24,roof+.24,farPlane.y);
+    float fin=smoothstep(.43,.49,abs(fract(farPlane.x/4.52)-.5));
+    float behind=p.y-.32*eye.y;
+    float slat=.76+.24*cos(behind*76.)*(1.-smoothstep(.026,.065,fwidth(behind)));
+    float lit=step(.79,id)*step(behind,5.68+id*.76);
+    float fresnel=pow(1.-max(0.,eye.z),3.);
+    vec3 mirror=mix(vec3(.009,.015,.028)+fin*.021,vec3(.026,.055,.102),sky);
+    outgoingLight=mix(mirror,vec3(.127,.164,.23),fresnel)
+     +vec3(.205,.142,.064)*lit*slat;
+    outgoingLight*=wash*(.67+id*.35)*(.22+.78*d.g);
     `:c===0x131b23?`
     outgoingLight*=.31+.65*d.g;
     outgoingLight+=vec3(.009,.013,.02)*d.b;
     `:`
     float high=smoothstep(2.38,8.,p.y);
-    float reveal=${pier?'(.6+.4*smoothstep(-7.73,-7.34,p.z))':side?'(.38+.62*smoothstep(.0,.79,p.y))':'(.17+.83*d.g)'};
-    outgoingLight=(outgoingLight+vec3(.044,.063,.09)*high)*wash*reveal;
+    float reveal=${pier?'(.6+.4*smoothstep(-7.73,-7.34,p.z))':side?'(.38+.62*smoothstep(.0,.79,p.y))':'(.09+.91*d.g*d.g)'};
+    outgoingLight=(outgoingLight+vec3(.022,.044,.092)*high)*wash*reveal;
+    float spill=exp(-.047*(p.x+3.2)*(p.x+3.2)-.16*(p.y-3.7)*(p.y-3.7));
+    outgoingLight=outgoingLight*vec3(.57,.68,.84)+vec3(.08,.076,.061)*spill*reveal;
     `}
     #include <opaque_fragment>
   `)

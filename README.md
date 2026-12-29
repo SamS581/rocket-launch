@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Across the walkout courtyard • seven matched views](apollo/COURTYARD_BAYS.md)
+
 [The walkout group • five walking comparisons](apollo/TAILORING.md)
 
 [The open van doors • five walking comparisons](apollo/COACH_DOORS.md)

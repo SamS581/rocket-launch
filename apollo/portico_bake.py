@@ -9,12 +9,15 @@ def block(x,y,z,w,h,d):
         v.co=Vector((x+w*v.co.x,y+h*v.co.y,z+d*v.co.z))
 # Relief of a single painted backdrop. The deeper returns shade the panels.
 for x in [-2.26,2.26]:
-    block(x,4,.22,.38,10,.44)
+    block(x,4,.22,.44,10,.51)
 for i in range(-2,3):
-    block(i*.819+.41,4.21,.075,.031,1.45,.15)
-block(0,3.49,.075,4.18,.12,.15)
-block(0,4.93,.06,4.18,.08,.12)
-block(0,7.18,.075,4.18,.07,.15)
+    block(i*.819+.41,5.59,.075,.031,1.45,.15)
+block(0,4.85,.12,4.18,.10,.24)
+block(0,6.33,.1,4.18,.08,.12)
+block(0,5.92,.065,4.12,.052,.13)
+block(0,3.45,.28,4.52,.095,.56)
+for y,h in [(4.16,1.32),(7.93,3.08)]:
+    for x in (-.018,.018):block(x,y,.009,.018,h,.018)
 block(0,9.48,.12,4.52,.2,.24)
 tree=BVHTree.FromBMesh(bm)
 r=random.Random(558)
