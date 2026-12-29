@@ -2,7 +2,7 @@ import {powder} from './powder.js'
 import * as T from 'three'
 
 // Horizontal projection keeps impressions attached across changes in elevation.
-export function regolith(material,random,contacts,renderer,lunarFilm,mare,contactMap,clods,chips){
+export function regolith(material,random,contacts,renderer,lunarFilm,mare,contactMap,clods,chips,horizonLight){
  const dust=powder()
  const sheet=document.createElement('canvas')
  sheet.width=sheet.height=2048
@@ -95,11 +95,12 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare,contac
  material.onBeforeCompile=s=>{
   if(contactMap)s.uniforms.groundOcclusion={value:contactMap}
   if(mare)s.uniforms.mare={value:mare}
+  if(horizonLight)s.uniforms.horizonLight={value:horizonLight}
   s.uniforms.chips={value:chips}
   s.uniforms.clods={value:clods}
   s.uniforms.lunarFilm={value:lunarFilm}
   s.uniforms.tracks={value:map};s.uniforms.walked=visible
-  s.fragmentShader=(contactMap?'uniform sampler2D groundOcclusion;':'')+(mare?'uniform sampler2D mare;':'')+'uniform sampler2D chips; uniform sampler2D clods; uniform sampler2D lunarFilm; uniform sampler2D tracks; uniform float walked;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+  s.fragmentShader=(horizonLight?'uniform sampler2D horizonLight;':'')+(contactMap?'uniform sampler2D groundOcclusion;':'')+(mare?'uniform sampler2D mare;':'')+'uniform sampler2D chips; uniform sampler2D clods; uniform sampler2D lunarFilm; uniform sampler2D tracks; uniform float walked;\n'+s.fragmentShader.replace('#include <map_fragment>',`
    #include <map_fragment>
    vec2 p=vMapUv/.48;
    float streak=texture2D(map,mat2(.061,.049,-.049,.061)*p).g;
@@ -111,6 +112,16 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare,contac
    // Its broad clumps modulate the strength of the finer particles.
    vec2 drift=mat2(.081,-.058,.058,.081)*p;
    float bank=texture2D(lunarFilm,drift+vec2(.31,.09)).r-.502;
+   // Oblique dust projection on the steep flanks, using world height
+   // so the additional grain stays fixed to the rock during a turn.
+   vec3 slopeN=inverseTransformDirection(normalize(vNormal),viewMatrix);
+   float rise=cameraPosition.y-(vec4(vViewPosition,0.)*viewMatrix).y;
+   float flank=smoothstep(.08,.42,1.-slopeN.y);
+   vec2 sideUv=vec2(p.y+.24*p.x,rise-.17*p.x);
+   vec2 frontUv=vec2(p.x-.13*p.y,rise+.23*p.y);
+   float wall=mix(texture2D(lunarFilm,frontUv*.32).r,texture2D(lunarFilm,sideUv*.32).r,
+     smoothstep(-.3,.3,abs(slopeN.x)-abs(slopeN.z)))-.502;
+   closeFilm=mix(closeFilm,wall,flank);
    float relief=closeFilm*(1.2+bank)+.84*wideFilm+.64*bank;
    // Reduce the inherited warm tint of the source dust texture.
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.24,.68,.08))),.62);
@@ -162,6 +173,15 @@ ${contactMap?`
     vec2 local=(p+vec2(7.72,2.65))/12.;
     float ao=texture2D(groundOcclusion,local+.5).r;
     outgoingLight*=mix(ao*ao,1.,smoothstep(.41,.5,max(abs(local.x),abs(local.y))));
+   `:''}
+   ${horizonLight?`
+    float radius=max(abs(p.x),abs(p.y));
+    float daylight=texture2D(horizonLight,p/96.+.5).r;
+    float stretch=smoothstep(9.,32.,radius);
+    float coarse=texture2D(lunarFilm,mat2(.023,.017,-.017,.023)*p,-.65).r-.502;
+    outgoingLight*=mix(1.,clamp(.86+2.9*coarse,.39,1.37),stretch);
+    outgoingLight=mix(outgoingLight,min(outgoingLight,bounce*1.85+outgoingLight*.105),
+      (1.-daylight)*(1.-smoothstep(41.,47.,radius)));
    `:''}
    // Roll off sun-facing rims without flattening the shadowed interiors.
    float peak=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));

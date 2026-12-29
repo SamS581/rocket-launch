@@ -1,0 +1,60 @@
+"""Ground-only daylight visibility on the exhibit's actual nonuniform mesh."""
+from mathutils.bvhtree import BVHTree
+from mathutils import Vector
+import numpy as np
+from pathlib import Path
+import sys
+d=Path(sys.argv[-1])
+v=np.fromfile(d/'field.bin',dtype='<f4').reshape(-1,3)
+n=257
+assert len(v)==n*n
+faces=[]
+for i in range(n*(n-1)):
+    if i%n<n-1:
+        faces.extend(((i,i+n,i+1),(i+n,i+n+1,i+1)))
+tree=BVHTree.FromPolygons(v,faces,all_triangles=True)
+sun=Vector((-31,7.8,3.6)).normalized()
+down=Vector((0,-1,0))
+size=1536
+axis=(np.arange(size)+.5)*96/size-48
+heights=np.empty((size,size),np.float32)
+for j,z in enumerate(axis):
+    for i,x in enumerate(axis):
+        heights[j,i]=tree.ray_cast((x,10,z),down)[0].y
+# Sub-grid regolith breaks the geometric terminator. Use irregular,
+# clustered clods with a longer axis and taper their density near the visitor.
+rng=np.random.default_rng(5952)
+def field(n):
+    u=np.arange(size)*n/size
+    i=u.astype(int)
+    t=u-i
+    r=rng.normal(size=(n+1,n+1))
+    r=r[:,i]*(1-t)+r[:,i+1]*t
+    return r[i]*(1-t[:,None])+r[i+1]*t[:,None]
+outer=np.clip((np.hypot(axis[:,None],axis)-9)/10,0,1)
+patches=np.clip(.53+.28*field(28)+.22*field(61),.08,1)
+heights+=(.003+.013*outer)*patches*(field(390)+.52*field(730))
+for i in range(17500):
+    x,z=rng.integers(12,size-12,2)
+    if rng.random()>patches[z,x]*outer[z,x]:continue
+    r=.8+3.6*rng.random()**3
+    a=rng.uniform(0,6.283)
+    u,w=np.mgrid[-7:8,-7:8]/r
+    radius2=(u*np.cos(a)+w*np.sin(a))**2+1.9*(w*np.cos(a)-u*np.sin(a))**2
+    heights[z-7:z+8,x-7:x+8]+=np.maximum(0,1-radius2)**.66*r*rng.uniform(.017,.054)
+# Sweep the highest sunward obstruction along the oblique light vector.
+# The fine surface exists in the bake only. Live geometry stays unchanged.
+horizon=np.full_like(heights,-100)
+for i in range(size):
+    row=np.arange(size+200)-round(i*sun.z/abs(sun.x))
+    col=np.arange(size+200)
+    valid=(row>=0)&(row<size)
+    row=row[valid]
+    col=col[valid]
+    if i==0: high=np.full(size+200,-100.)
+    high[col]=np.maximum(heights[row,i],high[col]-96/size*sun.y/abs(sun.x))
+    horizon[row,i]=high[col]
+light=np.clip(1-(horizon-heights)/.029,0,1)
+tone=np.clip(.91+.78*np.gradient(heights,axis=1)+.09*patches,0,1)
+pixels=np.rint(255*light*tone).astype(np.uint8)
+pixels.tofile(d/'sun.raw')

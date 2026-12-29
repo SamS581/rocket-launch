@@ -1,9 +1,9 @@
-import {layers} from "./apron_data.js"
+import {buildGround} from './ground.js'
 import {vista} from './vista.js'
 import lunarLight from "./lunar_light.js"
 import {dressed,finishDisplay} from './sheen.js'
-import {renewed,mantle,fans} from './mare.js'
-import {plain,groundSampler} from './plain.js'
+import {renewed,fans} from './mare.js'
+import {groundSampler} from './plain.js'
 import {foldedFlag} from './banner.js'
 import {garment,shoulderPatch} from './garment.js'
 import {field,sites} from './field.js'
@@ -99,60 +99,8 @@ function mesh(geo,material,parent=scene){
  obj.castShadow=true;obj.receiveShadow=!material.userData.exposedCloth;parent.add(obj);return obj
 }
 const mat=(color,r=.8,m=0)=>new T.MeshStandardMaterial({color,roughness:r,metalness:m})
-const craters=[]
-for(let i=0;i<155;i++){
- const a=rand()*Math.PI*2,r=4+rand()**1.7*66
- craters.push([r*Math.cos(a),r*Math.sin(a),Math.min(r*.12,.24+rand()**2*5)])
-}
-// Continuous, non-periodic relief sampled once per vertex. Use the same
-// field for foot height and fragment placement without changing the seed.
-function reliefAt(x,z){
- const i=Math.floor(x),j=Math.floor(z)
- const u=T.MathUtils.smoothstep(x-i,0,1),v=T.MathUtils.smoothstep(z-j,0,1)
- const h=(a,b)=>{
-  let k=Math.imul(a,18739)^Math.imul(b,287117)
-  k=Math.imul(k^(k>>>16),0x45d9f3b)
-  return ((k^(k>>>16))>>>0)/4294967296-.5
- }
- return T.MathUtils.lerp(T.MathUtils.lerp(h(i,j),h(i+1,j),u),T.MathUtils.lerp(h(i,j+1),h(i+1,j+1),u),v)
-}
-const terrain=plain()
-// Contact marks under the four low spots of the static museum mesh.
-const groundMarks=[[-5.54,.56],[-10.86,-.38],[-9.98,-5.8],[-4.51,-4.82]]
-function height(x,z){
- const dist=Math.hypot(x,z)
- const fan=Math.min(1,dist*.057)
- let h=fan*(1.06*reliefAt(.081*x,.081*z)+.44*reliefAt(.265*x,.265*z))
- const broken=reliefAt(1.17*x,1.17*z)
- h+=(.053+.092*fan)*broken+.032*reliefAt(2.76*x,2.76*z)
- for(const [u,v,r] of craters){
-  if(Math.abs(x-u)>r*1.45||Math.abs(z-v)>r*1.45)continue
-  const d=Math.hypot(x-u,z-v)/r*(1+.15*broken)
-  h+=r*(.048*Math.exp(-((d-1)**2)*19)-.18*Math.max(0,1-d*d))
- }
- h+=mantle(x,z)+terrain.relief(x,z,broken)-Math.max(0,dist-65)*.017
- if(dressed&&dist>32){
-  const bearing=Math.atan2(z,x)
-  h+=T.MathUtils.smoothstep(dist,32,72)*(.42*Math.cos(bearing*9)+.31*Math.sin(bearing*13)+.84*reliefAt(x*.044,z*.044))
- }
- for(const [u,v] of groundMarks){
-  const d=(x-u)**2+(z-v)**2
-  if(d<1.44)return T.MathUtils.lerp(-.035+.009*broken,h,T.MathUtils.smoothstep(d,.34,1.44))
- }
- return h
-}
-const ground=new T.PlaneGeometry(2,2,256,256).rotateX(-Math.PI/2)
-const {position,uv}=ground.attributes,colors=[]
-const apron=new Int16Array(Uint8Array.from(atob(layers),c=>c.charCodeAt(0)).buffer)
-function expand(u){return u*19+u**3*28+u**15*97}
-for(let i=0;i<position.count;i++){
- const x=expand(position.getX(i)),z=expand(position.getZ(i))
- const h=height(x,z),fine=(rand()-.5)*.017
- position.setXYZ(i,x,h+fine+(renewed?apron[2*i]*.001:0),z);uv.setXY(i,x*.48,z*.48)
- const gray=(renewed?apron[2*i+1]*.001:1)*(.70+.28*reliefAt(.46*x,.46*z)+.18*rand()+.18*reliefAt(2.1*x,2.1*z))
- colors.push(.975*gray,gray,gray*1.04)
-}
-ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));ground.computeVertexNormals()
+const {ground,position,height,groundMarks,reliefAt,terrain}=buildGround(rand,dressed)
+const horizonLight=renewed&&dressed?map('sunlit.jpg'):null
 const soil=new T.MeshStandardMaterial({map:map('dust.jpg',true),normalMap:map('grain.jpg'),normalScale:new T.Vector2(1.12,1.12),roughness:1,vertexColors:true})
 // Share positions and normals across tiles. Each tile now has a local bound,
 // so behind-camera terrain can be skipped without changing surface resolution.
@@ -172,7 +120,7 @@ for(let row=0;row<cells;row+=tile)for(let col=0;col<cells;col+=tile){
  patch.setIndex(ids)
  patch.boundingBox=bounds
  patch.boundingSphere=bounds.getBoundingSphere(new T.Sphere())
- mesh(patch,soil)
+ mesh(patch,soil).castShadow=!horizonLight
 }
 const buckets=new Map()
 function add(geometry,material,x,y,z,rx=0,ry=0,rz=0){
@@ -224,11 +172,18 @@ if(renewed){
  // Use the same NASA soil contrast on the chipped faces and in the dust.
  stoneFinish.bumpScale=.005
  stoneFinish.onBeforeCompile=s=>{
+  if(horizonLight){
+   s.uniforms.horizonLight={value:horizonLight}
+   s.fragmentShader="uniform sampler2D horizonLight;\n"+s.fragmentShader
+  }
   s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
    float fleck=texture2D(bumpMap,vBumpMapUv*.41).r-.502;
    float grit=texture2D(bumpMap,vBumpMapUv*1.7).r-.502;
    float mineral=clamp(1.+3.1*fleck+1.9*grit,.41,1.82);
    outgoingLight=(outgoingLight+diffuseColor.rgb*.098)*mineral;
+   ${horizonLight?`vec3 here=cameraPosition-(vec4(vViewPosition,0.)*viewMatrix).xyz;
+   float lit=texture2D(horizonLight,here.xz/96.+.5,1.).r;
+   outgoingLight*=mix(.22,1.,smoothstep(.13,.85,lit));`:""}
    #include <opaque_fragment>
   `)
  }
@@ -253,7 +208,7 @@ if(renewed){
 }else batch()
 const landscape=new Set(scene.children)
 const clods=map("clods.jpg")
-const prints=regolith(soil,rand,contacts,renderer,lunarFilm,renewed?map("mare.jpg"):null,dressed?map("underfoot.jpg"):null,clods,map("chips.jpg"))
+const prints=regolith(soil,rand,contacts,renderer,lunarFilm,renewed?map("mare.jpg"):null,dressed?map("underfoot.jpg"):null,clods,map("chips.jpg"),horizonLight)
 const foil=mat(0xb3aba0,.35,.36),white=mat(0xb4b3ae),trim=mat(0x989792),black=mat(0x26272a),blue=mat(0x4a5364)
 function box(m,x,y,z,w,h,d,r=.015,rx=0,ry=0,rz=0){
  add(new RoundedBoxGeometry(w,h,d,1,r),m,x,y,z,rx,ry,rz)
