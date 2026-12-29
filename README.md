@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Seated visitor study • six walking comparisons](apollo/TAILORING.md)
+
 [Preparation-room materials • four walking comparisons](apollo/GATHERS.md)
 
 [Morning over the marsh • five walking comparisons](apollo/ESTUARY.md)

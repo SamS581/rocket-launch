@@ -1,8 +1,10 @@
+import {tailor} from './tailoring.js'
 import * as T from 'three'
 
 // A static, faceless clothing stand after NASA KSC-69PC-365.
 // Local coordinates are relative to the existing chair.
 export function recliner({solid,box,contact,compact=false,customHead=false},x,z){
+ const seated=customHead&&!compact
  const canvas=0xe9e6dd,glove=compact?0x343338:0x191b29,welt=0xbab4a4,boot=compact?0xb08a46:0xd4a72f
  function oval(color,u,y,v,w,h,d,tilt=0){
   solid(new T.SphereGeometry(1,compact||customHead?12:18,compact||customHead?8:12).scale(w,h,d),color,x+u,y,z+v,tilt)
@@ -36,9 +38,11 @@ export function recliner({solid,box,contact,compact=false,customHead=false},x,z)
     const fold=customHead&&!compact
      ?.61*grain+.21*Math.cos(.27*j+4*u+Math.sin(7*u))-.31*Math.exp(-((Math.sin(.31*j+1.3*Math.cos(u*3)+.22*Math.sin(j*.58))*4)**2))
      :dart
-    const radius=T.MathUtils.lerp(r,r2,f)*(1+fold*T.MathUtils.lerp(k,k2,f))
+    const tuck=seated?Math.sin(2.1*j/4+2.3*Math.sin(2*u+t*4)+Math.cos(5*u+1.2*t)+Math.sin(3*u-j*.086)):0
+    const crease=seated?(.53*tuck-.86*Math.exp(-((tuck+.68)**2)*17))*(.24+.76*Math.sin(t*3.1)**2):0
+    const radius=T.MathUtils.lerp(r,r2,f)*(1+(fold+crease*.62)*T.MathUtils.lerp(k,k2,f))
     const q=p.clone().addScaledVector(across,radius*Math.cos(u)).addScaledVector(up,depth*radius*Math.sin(u))
-    const ambient=(.96+.38*(customHead&&!compact?fold:grain))*(.67+.33*T.MathUtils.smoothstep(q.z,-.21,.08))
+    const ambient=(.96+.38*(customHead&&!compact?fold+crease*.62:grain))*(.67+.33*T.MathUtils.smoothstep(q.z,-.21,.08))
     // Cool occluded fabric under the sleeves and between the legs.
     const gap=Math.abs(q.x)
     const cavity=Math.exp(-44*gap)*T.MathUtils.smoothstep(q.z,.12,.4)
@@ -98,7 +102,7 @@ export function recliner({solid,box,contact,compact=false,customHead=false},x,z)
   box(ivory,side+s*.019,1.239,z+.398,.034,.145,.209,.015)
   box(0xd3cfc3,side+s*.037,1.275,z+.398,.018,.06,.214,.008)
   seam([[s*.271,1.279,.493],[s*.315,1.183,.589],[s*.327,1.046,.679],[s*.302,.853,.725]],.005,welt)
-  for(const i of [-1,0,1]){
+  if(!seated)for(const i of [-1,0,1]){
    const dx=.383*s+.028*i
    seam([[dx,1.512,.408],[dx,1.512,.456],[dx,1.485,.503]],.003,0x393b48)
   }
@@ -125,6 +129,7 @@ export function recliner({solid,box,contact,compact=false,customHead=false},x,z)
   sleeve([[.173*s,1.696,-.102,.097,.052],[.282*s,1.684,-.057,.124,.07],
    [.34*s,1.547,.006,.107,.142],[a,1.502,.113,.103,.137],
    [a,1.501,.234,.092,.1],[a,1.487,.357,.076,.048]])
+  if(seated){tailor(s,solid,seam,oval);continue}
   for(const [b,c] of [[.348,0x706667],[.365,s<0?0x89352b:0x283857],[.383,0xb2a69c]])
    oval(c,a,1.486,b,.079,.077,.017)
   oval(glove,a,1.46,.436,.067,.053,.088,.3)

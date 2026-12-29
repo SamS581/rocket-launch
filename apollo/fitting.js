@@ -22,6 +22,10 @@ export function fitting(contact=()=>{}){
     a+=side*knee*(.027+.018*side+Math.max(d-.75,0)*.33)
     d+=knee*side*.018+arm*.046*side
     b-=arm*.018*T.MathUtils.smoothstep(d,.38,.53)
+    const lean=T.MathUtils.smoothstep(b,1.32,1.87)
+    d-=.061*lean
+    a-=.019*lean
+    a+=side*.019*T.MathUtils.smoothstep(b,1.46,1.65)*T.MathUtils.smoothstep(Math.abs(a),.21,.32)
     p.setXYZ(i,a,b,d)
    }
    tones.push(c.r*(t?.getX(i)??1),c.g*(t?.getY(i)??1),c.b*(t?.getZ(i)??1))
@@ -104,6 +108,6 @@ export function fitting(contact=()=>{}){
   oval(ink,s*.05,-.06,.131,.014,.009,.008)
  }
  const skull=mergeGeometries(head)
- skull.rotateY(.06).rotateX(-.135).translate(.005,1.979,-.113)
+ skull.rotateZ(.058).rotateY(.19).rotateX(-.14).translate(-.014,1.973,-.174)
  return [mergeGeometries(body),skull]
 }
