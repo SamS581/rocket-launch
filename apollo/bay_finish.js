@@ -45,7 +45,14 @@ export function bayFinish({box}){
   }
  }
  for(const z of [9.2,12.75]){
-  for(let j=-5;j<=5;j++)box(enamel,0,3.389,z+j*.184,1.228,.062,.014)
+  // Recessed fluorescent eggcrate with a rolled satin fascia.
+  for(const side of [-1,1]){
+   box(steel,.588*side,3.355,z,.063,.055,1.894,.012)
+   box(enamel,0,3.374,z+side*.924,1.23,.124,.062,.014)
+   box(shadow,0,3.327,z+side*.881,1.137,.012,.019)
+  }
+  for(let j=-5;j<=5;j++)box(enamel,0,3.38,z+j*.164,1.124,.036,.012)
+  for(let j=-2;j<=2;j++)box(steel,j*.222,3.371,z,.01,.023,1.764)
  }
  box(shadow,0,3.042,7.969,2.688,.096,.24)
  box(steel,0,3.057,8.09,2.75,.058,.048)

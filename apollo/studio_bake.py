@@ -52,3 +52,30 @@ for i in range(count):
    direct+=w*2.23/(1.3+length*length)/6
  values.append(round(min(1,((indirect+direct)*.91)**.5)*255))
 out.write_text('export default "'+base64.b64encode(values).decode()+'"\n')
+
+# Texture-space contact light on the actual room shell. Three horizontal bands
+# in a single linear atlas, sampled at texel centers in atelier.js.
+atlas=bytearray()
+for side in (0,-1,1):
+ for j in range(144):
+  z=14.8-7*(j+.5)/144
+  for k in range(96):
+   t=(k+.5)/96
+   p=Vector((2.289*side,.749+2.328*t,z)) if side else Vector((4.9*t-2.45,.559,z))
+   n=Vector((-side,0,0)) if side else Vector((0,1,0))
+   occlusion=0
+   for ray in samples:
+    if ray.dot(n)<0:continue
+    hit=tree.ray_cast(p,ray,1.1)[3]
+    if hit!=None:occlusion+=ray.dot(n)*(1-hit/1.1)
+   visible=energy=0
+   for lamp in lights:
+    ray=lamp-p
+    length=ray.length
+    ray.normalize()
+    w=max(0,n.dot(ray))/(1+length*length)
+    energy+=w
+    if tree.ray_cast(p,ray,length)[3] is None:visible+=w
+   gain=(.47+.53*visible/energy)*(1-.67*occlusion/9)
+   atlas.append(round(255*max(.16,min(1,gain))))
+out.with_name('bay_contact.js').write_text('export default "'+base64.b64encode(atlas).decode()+'"\n')

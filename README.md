@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Preparation room upholstery and lighting • four matched views](apollo/UPHOLSTERY.md)
+
 [Broken stone and ground contact • walking comparisons](apollo/SHARDS.md)
 
 [Crater daylight • walking comparisons and Blender bake](apollo/HOLLOW.md)

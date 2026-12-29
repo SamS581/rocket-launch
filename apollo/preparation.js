@@ -17,13 +17,19 @@ export function preparation({box,rod,solid,room}){
   function shape(a,b,c){
    const u=2*a/w,v=2*b/h
    const soft=(1-u*u)*(1-v*v)
-   const ripple=(18+3*Math.sin(seed))*v+seed+u*3+6*v*u*u+3*Math.sin(4*u+seed)+v*u*8
-   const folds=(.012*Math.sin(ripple)+.006*Math.sin(1.83*ripple))*(.09+.91*u*u)
-    +.007*Math.sin(26*u+8*v+seed)*v**4
-   const dent=.061*Math.exp(-6*u*u-3*(v+.16)**2)
-   const depth=c+(c>0?1:-.2)*(.068*soft-dent+folds)*Math.min(1,Math.abs(c)*2/d)
-   return [x+a*(1-.045*v**8)+.007*Math.sin(4*v+seed)*u*u,
-    y+b*(1-.064*u**8)*Math.cos(angle)-depth*Math.sin(angle)+.009*Math.sin(3*u+seed),
+   // Seams constrain the stuffing. Unequal pulls fan into a shallow hollow.
+   const left=u<0?-1:1
+   const reach=Math.abs(u)
+   const low=Math.sin(seed+left)*.13-.09
+   const fan=(v-low)/(reach+.56)
+   const line=(a,b)=>Math.exp(-((fan-a)**2)/b)
+   const pinch=.018*line(.41,.004)+.013*line(.12,.006)+.021*line(-.22,.005)+.011*line(-.43,.009)
+   const folds=(.005*Math.sin(22*fan+seed)-pinch)*reach**1.55
+    +.005*Math.cos(19*u+2*v+seed)*v**6
+   const dent=.072*Math.exp(-8*(u+.07*Math.sin(seed))**2-3*(v+.07)**2)
+   const depth=c+(c>0?1:-.2)*(.103*soft-dent+folds+.019*u*u*(1-v*v))*Math.min(1,Math.abs(c)*2/d)
+   return [x+a*(1-.082*v**6+.025*v)+.008*Math.sin(3*v+seed)*u*u,
+    y+b*(1-.095*u**6)*Math.cos(angle)-depth*Math.sin(angle)+.015*Math.sin(3*u+seed)-.013*soft,
     z+b*Math.sin(angle)+depth*Math.cos(angle)]
   }
   const center=new T.Vector3(),q=new T.Vector3()
@@ -41,7 +47,7 @@ export function preparation({box,rod,solid,room}){
    for(let i=0;i<22;i++)edge.push(shape(sign*(i/11-1)*(w/2-.036),sign*(h/2-.036),d/2+.003))
    for(let i=0;i<34;i++)edge.push(shape(sign*(w/2-.036),sign*(1-i/17)*(h/2-.036),d/2+.003))
   }
-  seam(edge,.0055)
+  seam(edge,.0042,0x78624d)
  }
  // Soft contact shadows under the chair base, upholstery and loose gloves.
  const shade=document.createElement('canvas');shade.width=shade.height=128
@@ -86,7 +92,7 @@ export function preparation({box,rod,solid,room}){
     else sitter(room,x,z,contact)
    }
    cushion(x,1.464,z-.318,.736,.616,.133,-.25,z*s)
-   cushion(x,1.967,z-.44,.782,.439,.146,-.25,z*s+1)
+   cushion(x,1.987,z-.44,.816,.495,.146,-.25,z*s+1)
    for(const t of [-1,1]){
     const a=x+.414*t
     // Narrow tubular edge catches the overhead strip lights.
@@ -94,9 +100,36 @@ export function preparation({box,rod,solid,room}){
     rod(steel,a,.834,z-.36,.021,.36)
     rod(seal,a,.636,z-.36,.029,.058)
     box(steel,a,1.271,z,.106,.02,.77,.008)
-    box(vinyl,a,1.074,z,.119,.548,.795,.04)
-    box(cloth,a,1.347,z+.036,.175,.115,.907,.049)
-    seam([[a-.067,1.34,z-.35],[a-.076,1.34,z+.41],[a,1.34,z+.485],[a+.076,1.34,z+.41],[a+.067,1.34,z-.35],[a,1.34,z-.41]])
+    const cheek=new RoundedBoxGeometry(.138,.566,.84,3,.038)
+    const cp=cheek.attributes.position
+    for(let k=0;k<cp.count;k++){
+     const u=cp.getZ(k)/.475,b=cp.getY(k)
+     cp.setY(k,b+(.057*u*u-.051*u)*(b/.566+.5))
+    }
+    cheek.computeVertexNormals()
+    solid(cheek,vinyl,a,1.074,z)
+    for(const foot of [-.36,.371]){
+     rod(seal,a,.573,z+foot,.033,.032)
+     rod(steel,a,.593,z+foot,.026,.017)
+    }
+    // Rolled, padded arm with a rising rear and a turned-under nose.
+    const arm=new RoundedBoxGeometry(.177,.144,.949,3,.068)
+    const ap=arm.attributes.position
+    for(let k=0;k<ap.count;k++){
+     const u=ap.getZ(k)/.475,b=ap.getY(k)
+     ap.setXYZ(k,ap.getX(k)*(1+.08*u),b+.057*u*u-.051*u+.005*Math.sin(15*u+t)*b/.072,ap.getZ(k))
+    }
+    arm.computeVertexNormals()
+    solid(arm,cloth,a,1.326,z+.032)
+    const cord=[]
+    for(let k=0;k<80;k++){
+     const angle=k*Math.PI/40
+     const end=Math.sin(angle),side=Math.cos(angle)
+     const u=Math.sign(end)*Math.abs(end)**.32
+     const w=Math.sign(side)*Math.min(.088,.02+Math.sqrt(Math.max(0,.068**2-Math.max(0,.475*Math.abs(u)-.4065)**2)))
+     cord.push([a+w*(1+.08*u),1.326+.057*u*u-.051*u,z+.032+.475*u])
+    }
+    seam(cord,.0035,0x917c63)
     rod(steel,a,.784,z+.371,.023,.425)
     rod(steel,a,.815,z+.366,.026,.217,Math.PI/2)
     box(steel,x+t*.284,.83,z+.472,.027,.044,.297,.008)

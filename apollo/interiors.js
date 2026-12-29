@@ -47,7 +47,18 @@ export function interior({room,box,rod,solid,sign},pad){
  for(const dz of [1.4,4.95]){
   const z=end+dz
   box(steel,0,floor+2.95,z,1.24,.09,1.84)
-  for(let i=-2;i<=2;i++){
+  if(!pad){
+   const lens=new T.Mesh(new T.PlaneGeometry(1.13,1.76,24,12),new T.MeshBasicMaterial({vertexColors:true}))
+   const p=lens.geometry.attributes.position,colors=[]
+   for(let j=0;j<p.count;j++){
+    const x=p.getX(j),y=p.getY(j)
+    const value=(1.8-.59*Math.cos(x*28.27))*(1-.42*(y/.88)**8)
+    colors.push(value,value*.966,value*.84)
+   }
+   lens.geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+   lens.rotation.x=Math.PI/2;lens.position.set(0,3.414,z)
+   room.add(lens)
+  }else for(let i=-2;i<=2;i++){
    const tube=new T.Mesh(new T.BoxGeometry(.135,.035,1.72),new T.MeshBasicMaterial({color:0xfff9df}))
    tube.position.set(.222*i,floor+2.89,z);room.add(tube)
   }
