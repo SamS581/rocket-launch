@@ -1,3 +1,4 @@
+import {attendant} from './attendant.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 
@@ -164,7 +165,7 @@ export function witnesses(solid){
    oval(0x586575,lean,1.62,.329,.034,.034,.009)
   }
  }
- person(-2.05,1.87,.67,.995,cream,cream,0x945e44,0x342a25,'staff')
+ attendant(solid)
  person(-2.91,1.72,.88,.958,0x89735a,0x353638,0x784d39,0x292220,'press')
  person(-3.56,1.99,1.2,1.024,0x84969e,0x302e2b,0xa97554,0x4a3930,'fold')
  person(-3.14,2.62,1.12,.973,0x61574e,0x514943,0x63402e,0x211b18,'watch')

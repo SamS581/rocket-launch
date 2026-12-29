@@ -1,3 +1,4 @@
+import {texture as twill} from './relief.js'
 import {portico,finishFront} from './portico.js'
 import {useStudio} from './studio.js'
 import {roomLight} from './room_light.js'
@@ -183,6 +184,21 @@ export function departure(pad=false,ride=false){
   const o=new T.Mesh(mergeGeometries(list),new T.MeshStandardMaterial({color,roughness:color===chrome?.35:.74,metalness:color===chrome?.37:0}))
   if(frontage&&list[0].userData.outside)finishFront(o.material,color,frontage)
   if(color===0xfffffe){o.material.vertexColors=true;o.material.roughness=.92}
+  if(color===0xfffffd){
+   const m=o.material
+   m.vertexColors=true
+   m.roughness=.93
+   m.bumpMap=twill(39956,true)
+   m.bumpScale=.00035
+   m.onBeforeCompile=s=>{
+    s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`
+     #include <color_fragment>
+     float fabric=smoothstep(.075,.29,diffuseColor.b);
+     float yarn=texture2D(bumpMap,vBumpMapUv).r;
+     diffuseColor.rgb*=1.+fabric*(yarn-.52)*.36;
+    `)
+   }
+  }
   if(color===0xb8ae96||color===0x76513c){
    o.material.vertexColors=true
    o.material.roughness=color===0xb8ae96?.95:.48
@@ -389,7 +405,7 @@ export function departure(pad=false,ride=false){
   o.castShadow=true
   // The hard roof spotlight cuts diagonally through the upholstered seats.
   // Use their baked cushion contacts and diffuse cabin light instead.
-  o.receiveShadow=color!==0x76513c
+  o.receiveShadow=color!==0x76513c&&color!==0xfffffd
   room.add(o)
  }
  room.add(new T.HemisphereLight(0xd6e7ff,0xb09884,1.04))
