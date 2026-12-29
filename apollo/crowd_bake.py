@@ -111,7 +111,7 @@ def spectator(role):
     suit,photo=role==0,role==1
     skin=['a06b4d','b87c55','c48b69'][role]
     hair=['51463c','2b241d','593e32'][role]
-    shirt=['66584d','b79667','8fa8b3'][role]
+    shirt=['66584d','b79667','c0ced0'][role]
     pants=['4a423c','39393c','393334'][role]
     shift=[-.036,.032,.05][role]
     width=[1.06,.96,1][role]
@@ -134,11 +134,29 @@ def spectator(role):
             f=sin(5*a+3*t)*.003+.005*sin(78*y+3*cos(a)+role)*(exp(-((y-.47)/.08)**2)+exp(-((y-.146)/.081)**2))
             return point((foot*(1-t)+(.092*s+shift*.39)*t+(w+f)*cos(a),y,step*(1-t)+.049*sin(pi*t)+(d+f)*sin(a)),pants,.95+f*9)
         shell(20,30,leg)
-    def jacket(t,a):
+    def cloth(t,a):
         y,w,d=interp([(.78 if suit else .94,.209,.155),(.94,.201,.141),(.999,.191,.129),(1.05,.20,.143),(1.18,.189,.137),(1.34,.21,.154),(1.418,.207,.13),(1.46,.162,.091),(1.485,.067,.063)],t)
         f=.004*cos(7*a+t*4)+.004*sin(85*y+4*sin(a)+role)*exp(-((y-1.04)/.096)**2)
-        return point((shift*(.39+.61*t)+(w+f)*width*cos(a),y,(d+f)*sin(a)),shirt,.98+f*11)
-    shell(36,33,jacket)
+        # Bias creases from raised arms and compressed shirttails.
+        pull=sin(47*y+7*cos(a)+role)+.54*sin(94*y+9*cos(a))
+        f+=.005*pull*exp(-((y-1.135)/.138)**2)+.003*cos(13*a+9*t)
+        return V((shift*(.39+.61*t)+(w+f)*width*cos(a),y,(d+f)*sin(a))),f
+    def jacket(t,a):
+        p,f=cloth(t,a)
+        return point(p,shirt,.96+f*13)
+    shell(48,41,jacket)
+    if not suit:
+        def seam(a,lo,hi,c,r):
+            cord([cloth(lo+(hi-lo)*j/24,a)[0]+V((0,0,.003)) for j in range(25)],c,r)
+        if not photo:
+            for k in range(-8,9):
+                seam(pi/2+.153*k,.092,.86,'495e68',.0024)
+        for s in [-1,1]:
+            seam(pi/2+s*.081,.1,.837,'816748' if photo else '899ca0',.0022)
+        # A folded pocket lip follows the curved front.
+        cord([cloth(.613,.82+j*.05)[0]+V((0,0,.006)) for j in range(11)],shirt,.006)
+        for a in [.82,1.32]:
+            seam(a,.456,.611,shirt,.003)
     shell(24,4,lambda t,a:point((shift+.084*cos(a),1.445+.056*t,.079*sin(a)),shirt))
     if not suit:
         shell(28,4,lambda t,a:point((shift*.4+.204*cos(a),.92+.047*t,.146*sin(a)),'332823'))
@@ -162,12 +180,21 @@ def spectator(role):
         if not suit:
             tube(path[:12],rads[:12],shirt,18,.035)
             tube(path[10:13],[.078,.08,.076],shirt,18,.01)
-            path=path[11:];rads=[.06]*len(path)
-        for j in range(1,16):
-            path.append(elbow.lerp(wrist,j/15))
-            rads.append(.066-.014*j/15 if suit else .061-.028*(j/15)**1.5)
-        tube(path,rads,shirt if suit else skin,18,.045 if suit else .003)
-        ball(elbow,(.066,.066,.066) if suit else (.058,.058,.058),shirt if suit else skin)
+            path=path[10:];rads=[.056]*len(path)
+        # Continuous rounded bend, with forearm muscle tapering into wrist.
+        start=path[-7]
+        end=elbow.lerp(wrist,.33)
+        path=path[:-7]
+        rads=rads[:-7]
+        for j in range(12):
+            t=j/11
+            path.append(start.lerp(elbow,t).lerp(elbow.lerp(end,t),t))
+            rads.append(.066 if suit else .052+.004*cos(pi*t))
+        for j in range(1,15):
+            t=j/14
+            path.append(end.lerp(wrist,t))
+            rads.append(.066-.018*t if suit else .048+.006*sin(pi*t)-.018*t)
+        tube(path,rads,shirt if suit else skin,20,.052 if suit else .002)
         if suit:tube([wrist,wrist.lerp(elbow,.07)],[.047,.048],'dcd6c9')
         if photo:
             cord([(neck,1.47,.071),(shift+.171*s,1.28,.132),(shift+.139*s,1.246,.198),(shift+.109*s,1.47,.194),(shift+.097*s,1.629,.226)],'493e31',.009)
@@ -182,9 +209,17 @@ def spectator(role):
         box(shift,1.625,.212,.179,.105,.075,'272321')
         box(shift,1.666,.214,.18,.019,.079,'9d9993')
         box(shift+.025,1.684,.198,.053,.024,.043,'302e2a')
-        for z,c,r in [(.24,'191919',.048),(.291,'494644',.049),(.302,'171517',.047),(.316,'383e49',.038)]:
-            tube([(shift,1.617,z),(shift,1.617,z+.021)],[r,r],c,24)
-        ball((shift,1.617,.328),(.036,.036,.011),'263340')
+        box(shift,1.576,.216,.175,.009,.077,'aca596')
+        for s in [-1,1]:
+            ball((shift+s*.063,1.678,.212),(.016,.009,.017),'98958b')
+        # Stepped profile, inset blue glass and two reflected light spots.
+        for z,end,c,r in [(.247,.265,'988f7e',.048),(.263,.302,'232222',.045),
+                          (.300,.309,'a8a69e',.046),(.307,.342,'15171c',.042)]:
+            tube([(shift,1.617,z),(shift,1.617,end),(shift,1.617,end+.001)],[r,r,r-.007],c,24)
+        ball((shift,1.617,.333),(.036,.036,.009),'344b60')
+        ball((shift-.009,1.626,.341),(.017,.014,.002),'101726')
+        ball((shift-.014,1.633,.344),(.008,.004,.001),'c8d8d8',n=9)
+        ball((shift+.014,1.609,.344),(.004,.003,.001),'669198',n=8)
 
 # Bake separately so each figure has an independent local shadow direction.
 import bpy
@@ -206,7 +241,7 @@ for role in range(3):
     obj=bpy.data.objects.new('Attendant',mesh)
     bpy.context.collection.objects.link(obj)
     mod=obj.modifiers.new('Reduce','DECIMATE')
-    mod.ratio=[.34,.31,.295][role]
+    mod.ratio=[.39,.39,.39][role]
     bpy.context.view_layer.update()
     bm=bmesh.new()
     bm.from_object(obj,bpy.context.evaluated_depsgraph_get())

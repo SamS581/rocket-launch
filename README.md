@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[The walkout group • five walking comparisons](apollo/TAILORING.md)
+
 [The open van doors • five walking comparisons](apollo/COACH_DOORS.md)
 
 [Light in the preparation room • six walking comparisons](apollo/RETURN_LIGHT.md)
