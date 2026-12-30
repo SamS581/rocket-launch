@@ -22,6 +22,37 @@ function reliefAt(x,z){
  }
  return T.MathUtils.lerp(T.MathUtils.lerp(h(i,j),h(i+1,j),u),T.MathUtils.lerp(h(i,j+1),h(i+1,j+1),u),v)
 }
+// Broad worn bowls in the middle distance. Keep this stream separate
+// from nearby stone placement and avoid scanning all bowls per vertex.
+const cells=new Map()
+let state=5875
+const rollDice=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296)
+const key=(i,j)=>i*128+j
+for(let i=0;i<128;i++){
+ const a=rollDice()*Math.PI*2,d=14+rollDice()**1.45*49
+ const x=d*Math.cos(a),z=d*Math.sin(a),r=1.1+d*.108*rollDice()**2
+ const bowl={x,z,r,shear:.54*(rollDice()-.5),depth:.038+.081*rollDice(),wear:rollDice()}
+ for(let u=Math.floor((x-2*r)/8);u<=Math.floor((x+2*r)/8);u++)
+  for(let v=Math.floor((z-2*r)/8);v<=Math.floor((z+2*r)/8);v++){
+   const id=key(u,v)
+   if(!cells.has(id))cells.set(id,[])
+   cells.get(id).push(bowl)
+  }
+}
+function basin(x,z){
+ const group=cells.get(key(Math.floor(x/8),Math.floor(z/8)))
+ if(!group)return 0
+ let relief=0
+ for(const b of group){
+  const u=(x-b.x)/b.r,v=(z-b.z)/b.r
+  const radius=Math.hypot(u+b.shear*v,v)
+  if(radius>1.65)continue
+  const t=radius*(1+.18*reliefAt(.65*x,.65*z))
+  const rim=Math.exp(-18*(t-1)**2)*Math.max(0,.68+.29*u-.36*v+.66*reliefAt(x,z))
+  relief+=b.r*b.depth*(rim*(.15+.24*b.wear)-Math.max(0,1-t*t)**1.6)
+ }
+ return relief
+}
 const terrain=plain()
 // Contact marks under the four low spots of the static museum mesh.
 const groundMarks=[[-5.54,.56],[-10.86,-.38],[-9.98,-5.8],[-4.51,-4.82]]
@@ -44,7 +75,7 @@ function height(x,z){
   // Broaden the transition to a quiet, shallow distant plain.
   const far=T.MathUtils.smoothstep(dist,10.25,16.5)
   const roll=.34*reliefAt(.029*x+15,.029*z-7)+.12*reliefAt(.117*x,.117*z)
-  h=T.MathUtils.lerp(h,.22*h+roll*.82-.005*Math.max(0,dist-52),far)
+  h=T.MathUtils.lerp(h,.22*h+roll*.72+basin(x,z)-.005*Math.max(0,dist-52),far)
  }else if(dressed&&dist>32){
   const bearing=Math.atan2(z,x)
   h+=T.MathUtils.smoothstep(dist,32,72)*(.42*Math.cos(bearing*9)+.31*Math.sin(bearing*13)+.84*reliefAt(x*.044,z*.044))

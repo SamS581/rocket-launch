@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Between the stones and the skyline • matched lunar walk](apollo/MIDDLE_DISTANCE.md)
+
 [Across the walkout apron • matched walking views](apollo/ARCADE.md)
 
 [The plain beyond the footprints • five matched views](apollo/DUST_BEDS.md)
