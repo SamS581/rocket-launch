@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[The grain of the lunar plain • five walking comparisons](apollo/FILM_GRAIN.md)
+
 [Between the stones and the skyline • matched lunar walk](apollo/MIDDLE_DISTANCE.md)
 
 [Across the walkout apron • matched walking views](apollo/ARCADE.md)

@@ -5,6 +5,7 @@ files={}
 for directory in ['archive','assets']:
  for path in sorted(Path(directory).glob('*')):
   if path.suffix not in ('.jpg','.glb'): continue
+  if path.name=='grain.jpg': continue  # retired standalone soil normal map
   key=path.stem if directory=='archive' else path.name
   mime='image/jpeg' if path.suffix=='.jpg' else 'model/gltf-binary'
   raw=path.read_bytes()

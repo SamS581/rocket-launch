@@ -128,7 +128,8 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare,contac
    float streak=texture2D(map,mat2(.061,.049,-.049,.061)*p).g;
    // Two ground-space scales keep soil detail stable under translations.
    vec2 grainUv=mat2(.441,.31,-.31,.441)*p+vec2(.2,.13);
-   float closeFilm=texture2D(lunarFilm,grainUv,-.5).r-.502;
+   vec3 fineFilm=texture2D(lunarFilm,grainUv,-.5).rgb-.502;
+   float closeFilm=fineFilm.r;
    float wideFilm=texture2D(lunarFilm,p*.162).r-.502;
    // The baked density field breaks up the photographic repeat.
    // Its broad clumps modulate the strength of the finer particles.
@@ -143,7 +144,7 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare,contac
    float wall=texture2D(lunarFilm,mix(frontUv,sideUv,smoothstep(-.3,.3,
      abs(slopeN.x)-abs(slopeN.z)))*.32).r-.502;
    closeFilm=mix(closeFilm,wall,flank);
-   float relief=closeFilm*(1.66+bank)+.89*wideFilm+.42*bank;
+   float relief=closeFilm*(2.04+bank)+.76*wideFilm+.42*bank;
    // Reduce the inherited warm tint of the source dust texture.
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.24,.68,.08))),.62);
    diffuseColor.rgb*=clamp(1.+(1.8+.4*broken)*relief,.29,1.85);
@@ -159,8 +160,10 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare,contac
     #include <normal_fragment_maps>
     vec2 slope=(printData.gb-vec2(128./255.))*2.;
     // Ground-space slopes stay fixed when the viewer turns or resizes.
-    normal=mix(normalize(vNormal),normal,.41+.52*strength);
-    vec2 face=(reliefDust.gb-.5)*.46*strength;
+    // Rotate the scan gradients back from grainUv into the ground plane.
+    vec2 fines=mat2(.818,-.575,.575,.818)*fineFilm.gb;
+    float powder=(.37+.53*strength)*(1.-flank);
+    vec2 face=(reliefDust.gb-.5)*.37*strength+fines*powder;
     normal=normalize(normal-mat3(viewMatrix)*vec3(slope.x*.86*walked+face.x,0.,slope.y*.86*walked+face.y));
   `).replace('#include <opaque_fragment>',`
    // Stylized mixture of diffuse and single scattering on dusty ground.

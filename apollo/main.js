@@ -103,7 +103,7 @@ function mesh(geo,material,parent=scene){
 const mat=(color,r=.8,m=0)=>new T.MeshStandardMaterial({color,roughness:r,metalness:m})
 const {ground,position,height,groundMarks,reliefAt,terrain}=buildGround(rand,dressed)
 const horizonLight=renewed&&dressed?map('sunlit.jpg'):null
-const soil=new T.MeshStandardMaterial({map:map('dust.jpg',true),normalMap:map('grain.jpg'),normalScale:new T.Vector2(1.12,1.12),roughness:1,vertexColors:true})
+const soil=new T.MeshStandardMaterial({map:map('dust.jpg',true),roughness:1,vertexColors:true})
 // Share positions and normals across tiles. Each tile now has a local bound,
 // so behind-camera terrain can be skipped without changing surface resolution.
 const cells=ground.parameters.widthSegments
