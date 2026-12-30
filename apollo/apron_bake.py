@@ -57,12 +57,32 @@ edge=np.exp(-((fill-.38)/.13)**2)
 h+=mask*edge*(.069+.024*deposits)
 tint+=.075*edge
 rng.bit_generator.state=sky_state
-# Low, broad far banks interrupt the previously straight mesh edge.
-far=fade(32,62)*(1-fade(87,125))
-h+=far*(.43*band(19)+.16*band(8)+.045*band(3))
-for cx,cz,r in [(-59,17,19),(27,-54,16),(6,69,23),(60,35,15)]:
-    d=np.hypot((x-cx)*.81,z-cz)/r+.037*deposits
-    h+=far*(.52*np.exp(-14*(d-1)**2)-.68*np.maximum(0,1-d*d))
+# Staggered, partly buried arcs on the distant plain. Preserve the
+# walking patch and let gaps expose a second, more subdued bank.
+outer=fade(21,26)*(1-fade(83,121))
+far=fade(33,62)*(1-fade(87,125))
+h+=far*(.55*band(19)+.18*band(8)+.05*band(3)+.22)
+shelf=np.zeros_like(h)
+for cx,cz,r,aspect in [(-42,13,15,.91),(-20,-40,12,1.24),(30,-31,14,.84),
+                       (41,12,13,1.1),(4,41,11,.82),(-33,46,18,1.12),
+                       (-74,-17,22,.89),(25,-67,21,1.18),(51,56,23,.93)]:
+    a=np.arctan2(z-cz,(x-cx)*aspect)
+    d=np.hypot((x-cx)*aspect,z-cz)/r+.022*deposits+.061*np.sin(3*a+cz)
+    crest=np.clip(.76+.32*np.sin(4*a+cx)+.17*sweep,.16,1.18)
+    ridge=np.exp(-np.square((d-1)/np.where(d<1,.19,.34)))
+    shelf+=r*(.024*crest*ridge-.041*np.maximum(0,1-d*d)**2)
+    tint+=outer*(.12*ridge*crest-.16*np.clip(1-d,0,1))
+# Broken patches of small raised margins in the middle ground.
+for i in range(68):
+    ang=rng.uniform(-np.pi,np.pi)
+    radius=rng.uniform(24,43)
+    size=rng.uniform(1.3,4.6)
+    d=np.hypot(x-radius*np.cos(ang),z-radius*np.sin(ang))/size+.082*chips
+    shelf+=size*(.042*np.exp(-15*(d-1)**2)-.099*np.maximum(0,1-d*d))
+h+=outer*(shelf+.043*deposits+.015*chips)
+# Preserve directional contrast beyond the high resolution light map.
+dz,dx=np.gradient(h,axis,axis)
+tint*=1+outer*np.clip(2.6*dx-.31*dz,-.53,.24)
 vertices=np.stack([x,h,z],axis=-1).reshape(-1,3)
 faces=[(i,i+n,i+n+1,i+1) for i in range(n*(n-1)) if i%n<n-1]
 tree=BVHTree.FromPolygons(vertices,faces)
