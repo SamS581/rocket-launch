@@ -18,26 +18,43 @@ export function coach({room,solid,rod,box,ride}){
  room.add(new T.Mesh(roof,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})))
  if(!ride)doorPainting(room)
  function curtain(x,y,z,w,h,angle,folds,phase){
-  const g=new T.PlaneGeometry(1,1,folds*9,16)
+  // Denser rows around the doubled hems and the edge of the tie.
+  const levels=[0,.013,.042,.05,.09,.17,.25,.33,.37,.4,.44,.475,.53,.63,.75,.87,.92,.94,.95,.985,1]
+  const tied=w<.27,wide=w>1
+  const g=new T.PlaneGeometry(1,1,folds*10,levels.length-1)
   const p=g.attributes.position,colors=[]
+  const seed=phase+2.35*z+1.37*x
+  const {sin,cos,exp,PI}=Math
   for(let i=0;i<p.count;i++){
-   const u=g.attributes.uv.getX(i),v=g.attributes.uv.getY(i)
-   const a=u*folds*6.283+.43*Math.sin(13*u+phase)+.36*Math.cos(6*v+phase+u*7)
-   const crease=Math.cos(a)+.19*Math.sin(a*2+v)
-   const tied=w<.27?Math.exp(-((v-.42)**2)*24):0
-   const tuck=.91-.39*tied+.09*Math.cos(6.28*v)+.035*Math.sin(3*v+phase)
-   const hem=v<.051||v>.949
-   p.setXYZ(i,(u-.5)*w*tuck+.012*Math.sin(4*v+phase)*Math.sin(v*Math.PI),
-    (v-.5)*h+.008*Math.sin(17*u+phase)*(1-v),.022*crease*(1-.49*tied)+.008*Math.cos(8*u+v*4)+(hem?.004:0))
-   const shade=(.68+.38*crease)*(hem?.78:1)*(1-.38*v**6-.21*(1-v)**5)
-   colors.push(shade,shade,shade)
+   const u=g.attributes.uv.getX(i)
+   const v=levels[Math.round(g.attributes.uv.getY(i)*(levels.length-1))]
+   const hang=1-v
+   const band=tied?exp(-((v-.42)**2)*21):0
+   const press=tied?exp(-((v-.42)**2)*245):0
+   const bow=sin(v*PI)
+   const pull=sin(9*u+seed)+.45*sin(19*u-1.3*seed)
+   // Each row drapes away from the fixed gathers along the top.
+   const a=2*PI*folds*u+.68*pull+.69*hang*sin(u*14+seed)+.24*bow*sin(8*v+seed+11*u)
+   const ridge=cos(a)+.24*sin(a*2+.36*pull)-.09*cos(a*3)
+   const strain=sin(53*v+3*sin(a)+11*u)*press
+   const broad=sin(11*u+seed+1.7*v)
+   const width=tied?1-.37*band-.065*press:wide?.99-.038*bow:1-.08*bow
+   const side=(u-.5)*w*width+.012*bow*sin(seed+.7*v)*(1-band)
+   const seam=v===.05||v===.94
+   const hem=v<.05||v>.94
+   const sag=(.005*ridge+.012*broad+.004*pull)*hang**2
+   const depth=(wide?.031:.023)*ridge*(1-.56*band)+.012*broad+.003*strain
+   p.setXYZ(i,side,(v-.5)*h+sag-.006*bow*pull,depth+(hem?.002:0))
+   const shade=(.78+.22*ridge+.07*broad-.065*strain)*(seam?.61:hem?.81:1)
+    *(1-.35*v**8-.29*hang**7-.33*press)
+   colors.push(shade,shade*.954,shade*.84)
   }
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals()
   solid(g,satin,x,y,z,0,angle)
  }
  function bolster(s,z,back){
   const w=back?.155:.58,h=back?.56:.152,d=1.37
-  const g=new T.BoxGeometry(w,h,d,back?4:12,back?12:4,78)
+  const g=new T.BoxGeometry(w,h,d,back?4:16,back?22:4,84)
   const p=g.attributes.position,limit=new T.Vector3(w/2-.051,h/2-.051,d/2-.051)
   const min=limit.clone().negate(),v=new T.Vector3(),q=v.clone(),colors=[]
   for(let i=0;i<p.count;i++){
@@ -45,8 +62,16 @@ export function coach({room,solid,rod,box,ride}){
    v.sub(q).setLength(.051).add(q)
    const t=back?v.y/h:v.x/w,face=back?-s*v.x/w:v.y/h
    const u=v.z/.18,groove=Math.exp(-6*Math.cos(Math.PI*u)**2)
-   const tuck=Math.exp(-48*t*t-14*Math.sin(Math.PI*u)**2)
-   const depth=(.028-.023*groove-.018*tuck+.003*Math.cos(u*16+7*t)+.004*Math.cos(t*7))*
+   // Pull the back pad into the five fasteners. Short diagonal
+   // creases run from each depression into its padded channel.
+   const dy=t-.016
+   const dz=u-Math.round(u)
+   const radial=dy*dy*9+dz*dz
+   const tuft=back&&Math.abs(u)<2.5
+   const tuck=tuft?Math.exp(-19*radial):0
+   const pinch=tuft?Math.exp(-6*radial-72*(Math.abs(dz)-2.3*Math.abs(dy))**2):0
+   const billow=Math.sin(13*t+z*8+s*2+u*5)*Math.cos(3*t+u*2)
+   const depth=(.029-.026*groove-.027*tuck-.008*pinch+.004*billow+.003*Math.cos(u*16+7*t)+.004*Math.cos(t*7))*
     T.MathUtils.smoothstep(face,.18,.5)*(1-4*t*t)
    if(back)v.x-=s*(depth-.071*v.y)
    else v.y+=depth
@@ -54,7 +79,7 @@ export function coach({room,solid,rod,box,ride}){
    const occupied=Math.exp(-(((v.z+z+(s>0?3.52:2.79))/.51)**2))
    const bag=Math.exp(-(((v.z+z+(s>0?.58:3.66))/.34)**2))
    const occlusion=1-(.72*occupied+.49*bag)*(back?.7-t:.86)
-   const shade=occlusion*(.99-.32*groove-.38*tuck)*(back?.71+.28*(t+.5):.93-.34*s*t)
+   const shade=occlusion*(.99-.42*groove-.36*tuck-.19*pinch+.042*billow)*(back?.71+.28*(t+.5):.93-.34*s*t)
    colors.push(shade,shade,shade)
   }
   g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals()
@@ -72,7 +97,7 @@ export function coach({room,solid,rod,box,ride}){
    box(steel,s*.945,2.467,end,.115,.097,.026,.009)
    box(0x997554,s*.548,2.566,end,.83,.006,.009)
   }
-  curtain(s*.54,1.99,-4.412+s*.018,1.19,.74,0,12,s)
+  curtain(s*.534,1.99,-4.385+s*.041,1.15,.74,0,9,s)
   if(!ride){
    curtain(s*1.63,2.025,.83,.299,.88,-s*.22,6,s)
    for(let j=0;j<7;j++){
@@ -85,12 +110,12 @@ export function coach({room,solid,rod,box,ride}){
   for(let j=0;j<3;j++){
    const z=-.49-1.43*j
    for(const k of [-1,1]){
-    curtain(s*.971,2.04,z+k*.53,.261,.646,-s*Math.PI/2,4,k+j)
+    curtain(s*.955,2.04,z+k*.53,.261,.646,-s*Math.PI/2,4,k+j)
     const band=new T.CylinderGeometry(1,1,.048,16,1,true).scale(.049,1,.083)
-    solid(band,0x997554,s*.971,1.988,z+k*.53)
+    solid(band,0x997554,s*.955,1.988,z+k*.53)
     for(const y of [1.967,2.009]){
      const rim=new T.TorusGeometry(1,.035,5,16).scale(.049,.083,.075)
-     solid(rim,welt,s*.971,y,z+k*.53,Math.PI/2)
+     solid(rim,welt,s*.955,y,z+k*.53,Math.PI/2)
     }
    }
    if(j<2){
@@ -128,6 +153,8 @@ export function coach({room,solid,rod,box,ride}){
     box(0x292827,s*1.031,y,z,.074,.045,1.394,.009)
     box(steel,s*.994,y+.009,z,.023,.014,1.376,.004)
    }
+   // Continuous dark backing prevents the pale wall showing at joins.
+   box(0x483328,s*1.036,1.436,z,.074,.472,1.432)
    bolster(s,z,true);bolster(s,z,false)
    // Continuous welt around the front and both rolled corners.
    const lip=[[-.68,.91],[-.67,.63],[-.648,.57],[-.58,.556],[.58,.556],[.648,.57],[.67,.63],[.68,.91]]

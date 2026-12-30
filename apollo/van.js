@@ -368,11 +368,26 @@ export function departure(pad=false,ride=false){
        float along=abs(mod(hit.y+1.16,1.5)-.75);
        float gloss=exp(-2.2*hit.x*hit.x-3.7*along*along)*smoothstep(.13,.65,ray.y);
        float joint=1.-smoothstep(.59,.71,dist);
-       outgoingLight*=.56+.29*joint;
-       outgoingLight+=diffuseColor.rgb*(vec3(.37,.44,.57)*sky+vec3(.85,.75,.64)*gloss);
+       float section=mod(loc.z+1.205,1.43)-.715;
+       float tuck=abs(mod(section+.09,.18)-.09);
+       float channel=1.-smoothstep(.0,.016,.09-tuck);
+       float button=length(vec2(tuck,loc.y-1.445));
+       float pull=(1.-smoothstep(.011,.045,button))*(1.-smoothstep(.40,.46,dist));
+       float shade=1.-.47*pull-.25*channel;
+       float edgeLight=pow(1.-clamp(abs(dot(n,normalize(cameraPosition-loc))),0.,1.),4.);
+       outgoingLight*=shade*(.54+.28*joint);
+       outgoingLight+=vec3(.088,.062,.043)*edgeLight*shade;
+       outgoingLight+=diffuseColor.rgb*(vec3(.37,.44,.57)*sky+vec3(1.13,.96,.85)*gloss)*shade;
       `:`
        float edge=1.-smoothstep(.23,.34,abs(loc.y-2.04));
-       outgoingLight+=diffuseColor.rgb*edge*(.24+sky*.4)*vec3(.87,.94,1.);
+       // Daylight through the cloth is diffuse. Deep creases and the
+       // doubled tape transmit less light than the open folds.
+       float sidePanel=smoothstep(-4.39,-4.12,loc.z);
+       float lightGap=1.-smoothstep(.25,.99,abs(loc.x));
+       float passLight=mix(lightGap*.54+.29,.28+sky*.72,sidePanel);
+       float sheen=pow(1.-abs(dot(n,normalize(cameraPosition-loc))),3.);
+       outgoingLight*=.71;
+       outgoingLight+=diffuseColor.rgb*(vec3(.61,.66,.73)*edge*passLight+vec3(.19,.15,.11)*sheen);
       `}
       #include <opaque_fragment>
      `)
