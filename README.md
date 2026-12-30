@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[From the aisle to the apron • ten matched views](apollo/OPEN_STEPS.md)
+
 [Inside the transfer van • matched walking views](apollo/DRAPES.md)
 
 [Sheltered walkout • seven matched views](apollo/SHELTER.md)

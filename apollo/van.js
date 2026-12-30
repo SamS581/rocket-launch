@@ -79,7 +79,7 @@ export function departure(pad=false,ride=false){
   box(0x898a85,1.35*s,.2,6.21,.17,.31,2.5)
   for(let j=0;j<3;j++){
    const z=5.1+1.11*j
-   rod(0xd5dad8,s*1.35,.72+j*.13,z,.032,1.19+.26*j)
+   rod(0xd5dad8,s*1.35,.832+j*.13,z,.028,.956+.26*j)
    rod(0x737a79,s*1.35,.37,z,.069,.092)
    rod(0xa0a6a7,s*1.35,.421,z,.051,.021)
   }

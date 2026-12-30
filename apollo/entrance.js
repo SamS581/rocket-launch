@@ -5,19 +5,19 @@ export function entrance({box,rod}){
  const trim=0x89949c,dark=0x374656
  for(const side of [-1,1]){
   const wall=(c,x,y,z,w,h,d,r)=>box(c,side*x,y,z,w,h,d,r)
-  wall(plaster,1.784,2.24,6.32,.586,4.45,2.79,.024)
-  wall(dark,1.785,.111,6.32,.61,.14,2.807,.011)
+  wall(plaster,1.784,2.24,7.04,.586,4.45,1.35,.024)
+  wall(dark,1.785,.111,7.04,.61,.14,1.367,.011)
   wall(plaster,2.65,2.24,6.98,1.21,4.45,1.24,.017)
   wall(trim,1.481,2.27,7.21,.019,4.32,.049)
   // Flush metal handrail brackets and a shadow gap above the stair string.
-  for(let j=0;j<3;j++){
-   const z=5.1+1.11*j,y=1.57+(z-6.21)*.234
+  {
+   const z=7.32,y=1.57+(z-6.21)*.234
    rod(trim,side*1.426,y,z,.023,.154,0,Math.PI/2)
    rod(dark,side*1.488,y,z,.062,.018,0,Math.PI/2)
   }
   wall(dark,1.42,3.047,7.26,.157,.064,.088)
-  wall(trim,1.478,3.61,5.43,.035,.33,.28,.012)
-  wall(0xfef2ce,1.453,3.61,5.43,.037,.271,.241,.015)
+  wall(trim,1.478,3.61,6.62,.035,.33,.28,.012)
+  wall(0xfef2ce,1.453,3.61,6.62,.037,.271,.241,.015)
  }
  box(plaster,0,3.77,7.364,3.04,1.39,.19)
  box(dark,0,3.08,7.255,3.01,.044,.041)
@@ -47,7 +47,7 @@ export function recess(material,color,map){
    ${color===plaster?`
     float back=smoothstep(6.5,7.33,p.z);
     float rim=smoothstep(.0,.26,abs(x-1.49)+abs(p.z-7.27));
-    float pool=length((p.zy-vec2(5.43,3.61))*vec2(1.25,.93));
+    float pool=length((p.zy-vec2(6.62,3.61))*vec2(1.25,.93));
     float rail=abs(y-1.10);
     float shade=(.35+.65*smoothstep(-.05,.44,y))*(.53+.47*rim);
     shade*=.68+.32*smoothstep(0.,.23,rail);
@@ -59,7 +59,7 @@ export function recess(material,color,map){
     float post=abs(mod(p.z-5.1+.555,1.11)-.555);
     float railShadow=exp(-distanceRail*15.)+.42*exp(-post*14.)*(1.-smoothstep(1.28,1.58,projected));
     shade*=1.-.42*inner*min(1.,railShadow);
-    float corner=smoothstep(4.93,5.13,p.z);
+    float corner=smoothstep(6.365,6.55,p.z);
     shade*=1.-.31*corner*smoothstep(1.95,2.15,x);
     float wash=texture2D(stone,vec2((p.x+p.z)*.225,p.y*.13)).b;
     shade*=.82+.34*wash;

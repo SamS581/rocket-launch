@@ -1,3 +1,4 @@
+import {portal} from './portal.js'
 import {useStudio,placeStudio} from './studio.js'
 import {baked,lining} from './atelier.js'
 import {whiteRoom} from './white_room.js'
@@ -48,6 +49,7 @@ export function interior({room,box,rod,solid,sign},pad){
   }
  }
  if(!pad){
+  portal(room,box)
   if(useStudio)placeStudio(room)
   else preparation({room,box,rod,solid})
  }

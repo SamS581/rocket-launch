@@ -77,6 +77,9 @@ export function floorFinish(shader){
   float wear=.87+.024*sin(q.x*72.+sin(q.y*23.))+.12*fleck;
   float spill=(1.-smoothstep(7.83,10.44,q.y))*(1.-smoothstep(.74,1.6,abs(q.x)));
   outgoingLight+=wear*(vec3(.093,.087,.073)*panel+vec3(.036,.058,.092)*spill);
+  vec2 offset=vec2(abs(q.x)-1.235,q.y-8.055);
+  float gap=length(offset-vec2(q.x>0.?.07:-.025,.999)*clamp(dot(offset,vec2(q.x>0.?.07:-.025,.999)),0.,1.226));
+  outgoingLight*=1.-.37*exp(-gap*14.)-.24*exp(-gap*3.4);
   #include <opaque_fragment>
  `)
 }
