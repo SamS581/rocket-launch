@@ -80,6 +80,23 @@ for i in range(68):
     d=np.hypot(x-radius*np.cos(ang),z-radius*np.sin(ang))/size+.082*chips
     shelf+=size*(.042*np.exp(-15*(d-1)**2)-.099*np.maximum(0,1-d*d))
 h+=outer*(shelf+.043*deposits+.015*chips)
+# Interlocking shallow hollows between the close field and far banks.
+# Break their outlines with the same deposition field as the older rims.
+# Heights are original scenic estimates, independent of geographic location.
+zone=fade(11,16)*(1-fade(42,58))
+plain=band(5.7)
+h*=1-zone*np.clip(.42+.21*plain,.07,.76)
+for cx,cz,r,angle in [(-21,8,5.9,.37),(-28,-4,8,-.47),(-19,22,4.7,1.1),
+                       (6,22,6.7,-.2),(18,7,6.3,.6),(21,-12,8.7,1.7),
+                       (2,-22,9,.7),(-13,-17,5,.12),(-34,18,8.2,-.8)]:
+    u,v=(x-cx)/r,(z-cz)/r
+    a,b=u*np.cos(angle)+v*np.sin(angle),v*np.cos(angle)-u*np.sin(angle)
+    d=np.hypot(a,1.23*b)+.032*deposits+.011*chips
+    wall=np.exp(-((d-1)/np.where(d<1,.19,.44))**2)
+    crest=np.clip(.62+.46*a-.29*b+.26*plain+.16*deposits,.07,1.15)
+    bowl=np.maximum(0,1-d*d)**1.55
+    h+=zone*r*(.029*wall*crest-.065*bowl)
+    tint+=zone*(.14*crest*wall-.13*bowl)
 # Preserve directional contrast beyond the high resolution light map.
 dz,dx=np.gradient(h,axis,axis)
 tint*=1+outer*np.clip(2.6*dx-.31*dz,-.53,.24)

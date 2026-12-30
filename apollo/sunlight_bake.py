@@ -67,5 +67,10 @@ for i in range(size):
     horizon[row,i]=high[col]
 light=np.clip(1-(horizon-heights)/.029,0,1)
 tone=np.clip(.91+.78*np.gradient(heights,axis=1)+.09*patches,0,1)
+# Store directional relief and visibility together outside the walking core.
+dz,dx=np.gradient(heights,96/size)
+slope=np.clip(.70+.91*dx-.106*dz+.067*(patches-.5),.26,1.)
+weight=np.clip((np.maximum(abs(axis[:,None]),abs(axis))-9)/6,0,1)
+tone=tone*(1-weight)+weight*slope
 pixels=np.rint(255*light*tone).astype(np.uint8)
 pixels.tofile(d/'sun.raw')

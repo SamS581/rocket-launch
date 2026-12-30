@@ -195,6 +195,9 @@ ${contactMap?`
    ${horizonLight?`
     float radius=max(abs(p.x),abs(p.y));
     float daylight=texture2D(horizonLight,p/96.+.5).r;
+    float basinWeight=smoothstep(9.,15.,radius)*(1.-smoothstep(39.,47.,radius));
+    outgoingLight*=mix(1.,clamp(.23+1.08*daylight,.57,1.29),basinWeight);
+    daylight=mix(daylight,smoothstep(.02,.39,daylight),basinWeight);
     float stretch=smoothstep(9.,32.,radius);
     float coarse=.72*wideFilm+.36*closeFilm;
     outgoingLight*=mix(1.,clamp(.68+1.9*coarse,.34,1.22),stretch);
