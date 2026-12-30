@@ -1,3 +1,4 @@
+import waxMap from './wax_map.js'
 import contact from './bay_contact.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -46,13 +47,18 @@ export function lining(room){
  const atlas=new T.DataTexture(Uint8Array.from(atob(contact),c=>c.charCodeAt(0)),96,432,T.RedFormat)
  atlas.magFilter=atlas.minFilter=T.LinearFilter
  atlas.needsUpdate=true
+ const slices=new T.TextureLoader().load(waxMap)
+ slices.flipY=false
+ slices.generateMipmaps=false
+ slices.minFilter=T.LinearFilter
  function shellLight(shader){
+  shader.uniforms.slices={value:slices}
   shader.uniforms.bayLight={value:atlas}
   shader.vertexShader='varying vec3 roomPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    roomPoint=position;
   `)
-  shader.fragmentShader='uniform sampler2D bayLight; varying vec3 roomPoint;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+  shader.fragmentShader='uniform sampler2D slices,bayLight; varying vec3 roomPoint;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
    bool floorTile=roomPoint.y<.65;
    float band=floorTile?0.:(roomPoint.x<0.?1.:2.);
    float u=floorTile?.5+roomPoint.x/4.9:(roomPoint.y-.749)/2.328;
@@ -61,16 +67,22 @@ export function lining(room){
    outgoingLight*=mix(vec3(.86,.91,1.),vec3(1.),occlusion)*(.14+.86*occlusion);
    float row=min(abs(roomPoint.z-9.2),abs(roomPoint.z-12.75));
    float pool=exp(-row*row*.69);
-   float spill=1.-smoothstep(8.,10.45,roomPoint.z);
-   outgoingLight*=floorTile?vec3(1.03+.32*pool):vec3(1.26+.33*pool+.20*smoothstep(1.5,2.8,roomPoint.y));
-   outgoingLight+=vec3(.022,.041,.078)*spill*occlusion;
+   float spill=1.-smoothstep(8.,11.45,roomPoint.z);
+   outgoingLight*=floorTile?vec3(1.03+.32*pool):mix(vec3(.79,.82,.91),vec3(1.33,1.30,1.23),smoothstep(.8,2.85,roomPoint.y))*(.89+.46*pool);
+   outgoingLight+=vec3(.011,.023,.042)*spill*occlusion;
    if(!floorTile){
     // Broad reflections of frosted ceiling lenses in semi-gloss panels.
     vec3 incident=roomPoint-cameraPosition;
     vec2 mirror=roomPoint.yz+incident.yz*2.3/max(.2,abs(incident.x));
+    // Indirect shadow behind the chair backs, under the rail and
+    // at the ceiling reveal, independent of viewing direction.
+    float back=min(abs(roomPoint.z-9.73),abs(roomPoint.z-12.43));
+    float penumbra=exp(-2.3*back*back-2.8*pow(abs(roomPoint.y-1.54),2.));
+    float trimShadow=exp(-19.*abs(roomPoint.y-1.32))+exp(-14.*abs(roomPoint.y-3.07));
+    outgoingLight*=1.-.34*penumbra-.41*trimShadow;
     float dy=(mirror.x-3.41)*1.55;
     float dz=max(0.,min(abs(mirror.y-9.2),abs(mirror.y-12.75))-.73);
-    outgoingLight+=vec3(.19,.18,.156)*exp(-dy*dy-dz*dz)*occlusion;
+    outgoingLight+=vec3(.31,.30,.27)*exp(-dy*dy-dz*dz)*occlusion;
    }
    #include <opaque_fragment>
   `)
@@ -134,27 +146,36 @@ export function lining(room){
    vec2 q=vec2((vMapUv.x-.5)*4.9,11.3-(vMapUv.y-.5)*7.);
    vec2 hit=q+(q-cameraPosition.xz)*2.88/max(.3,cameraPosition.y-.557);
    float along=min(abs(hit.y-9.2),abs(hit.y-12.75));
-   // Approximate blurred reflections on brown wax. Project the live
-   // sightline into the seat and trolley rows at four different heights.
+   // Sample the static layers from the floor upwards along the reflected
+   // eye ray. Fade layers before reaching their atlas borders.
    vec2 slope=(q-cameraPosition.xz)/max(.3,cameraPosition.y-.557);
-   float returnLight=0.;
-   for(int j=0;j<4;j++){
-    float h=.32+float(j)*.34;
-    vec2 xy=q+slope*h;
-    float dz=min(abs(xy.y-10.),abs(xy.y-12.7));
-    float dx=abs(abs(xy.x)-1.56);
-    float blur=.09+.21*h;
-    float body=1.-smoothstep(.33-blur,.48+blur,dx);
-    float chair=1.-smoothstep(.34-blur,.57+blur,dz);
-    float cart=1.-smoothstep(.17,.53,abs(xy.y-11.35));
-    returnLight+=body*(chair*.24+cart*.09);
+   float through=1.,bounce=0.;
+   for(int j=0;j<18;j++){
+    float layer=float(j);
+    vec2 xy=q+slope*(.043+.1*layer);
+    vec2 st=vec2(.5+xy.x*39./192.,(xy.y-7.8)*36./256.);
+    if(any(lessThan(st,vec2(.005)))||any(greaterThan(st,vec2(.995))))break;
+    vec2 tile=vec2(mod(layer,3.),floor(layer/3.));
+    float density=texture2D(slices,(st+tile)/vec2(3.,6.)).r;
+    float opacity=min(1.,density*2.45);
+    bounce+=through*max(0.,density-.165*opacity);
+    through*=1.-opacity;
    }
    float fresnel=smoothstep(.24,2.4,length(slope));
-   float mottled=.83+.31*texture2D(map,vMapUv*1.0).r;
-   outgoingLight+=vec3(.119,.105,.088)*returnLight*(.27+.73*fresnel)*mottled*occlusion;
-   float outside=(1.-smoothstep(.66,1.62,abs(q.x+slope.x*1.15)))*(1.-smoothstep(7.6,9.35,q.y+slope.y*1.15));
-   outgoingLight+=vec3(.025,.044,.071)*outside*occlusion;
-   outgoingLight+=vec3(.14,.133,.125)*occlusion*(1.-smoothstep(.21,1.34,abs(hit.x)))*(1.-smoothstep(.34,1.64,along));
+   float mottled=.83+.31*texture2D(map,vMapUv).r;
+   outgoingLight*=.52+.36*through;
+   outgoingLight+=vec3(.32,.30,.28)*bounce*(.4+.6*fresnel)*mottled*(.3+.7*occlusion);
+   // Project the opening onto the wax. Near the sill the dark frame
+   // interrupts the cooler light reflected from the apron.
+   float rise=(q.y-7.85)/max(.04,-slope.y);
+   float across=abs(q.x+slope.x*rise);
+   float blur=.08+.21*max(0.,rise);
+   float aperture=(1.-smoothstep(1.22-blur,1.22+blur,across))*
+                   (1.-smoothstep(1.85,2.98,rise))*smoothstep(.0,.26,rise);
+   float rail=smoothstep(.31,.88,rise)*(1.-smoothstep(.88,1.38,rise));
+   float glass=.38+.62*(1.-smoothstep(.35,1.03,across));
+   outgoingLight+=vec3(.078,.102,.142)*through*occlusion*aperture*glass*(1.-.66*rail);
+   outgoingLight+=vec3(.24,.233,.225)*through*occlusion*(1.-smoothstep(.32,1.04,abs(hit.x)))*(1.-smoothstep(.51,1.34,along));
    #include <opaque_fragment>
   `)
  }

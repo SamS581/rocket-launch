@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Light across the preparation room • six matched views](apollo/WAX.md)
+
 [The far banks • matched lunar views](apollo/FAR_BANKS.md)
 
 [Tracks in the dust • matched walks and reset test](apollo/IMPRESSIONS.md)
