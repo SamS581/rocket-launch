@@ -74,9 +74,9 @@ export function tower(scene){
   parent.add(obj)
  }
  scene.background=new T.Color(0xffc18f)
- scene.fog=new T.FogExp2(0xb4c8d6,.0074)
+ scene.fog=new T.FogExp2(0xb4c8d6,.0057)
  scene.add(morning())
- const floor=new T.Mesh(new T.PlaneGeometry(550,550),new T.ShaderMaterial({
+ const floor=new T.Mesh(new T.PlaneGeometry(800,800),new T.ShaderMaterial({
   vertexShader:`varying vec3 p;void main(){
    p=(modelMatrix*vec4(position,1.)).xyz;
    gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
@@ -87,10 +87,10 @@ export function tower(scene){
    float swell=sin(p.z*1.7+sin(p.x*.83)+sin(p.z*.65));
    float ripple=sin(p.x*8.+p.z*2.+swell*2.);
    float sun=max(0.,d.x)*exp(-17.*abs(d.z+.25+.13*(r-.5)+.024*swell));
-   vec3 lake=mix(vec3(.015,.052,.077),vec3(.065,.15,.21),smoothstep(.5,.99,1.+d.y));
+   vec3 lake=mix(vec3(.008,.032,.048),vec3(.055,.14,.21),smoothstep(.5,.99,1.+d.y));
    lake=lake*(.85+.15*r+.06*ripple+.04*swell)+vec3(1.,.74,.43)*sun*(.075+1.48*pow(r,5.));
    vec3 haze=mix(vec3(.53,.61,.67),vec3(.95,.64,.36),exp(-2.*distance(d,normalize(vec3(1.,.19,-.26)))));
-   gl_FragColor=vec4(mix(haze,lake,exp(-.000074*dot(p-cameraPosition,p-cameraPosition))),1.);
+   gl_FragColor=vec4(mix(haze,lake,exp(-.000039*dot(p-cameraPosition,p-cameraPosition))*(1.-smoothstep(185.,280.,distance(p,cameraPosition)))),1.);
    #include <colorspace_fragment>
   }`
  }))

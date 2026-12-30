@@ -1,3 +1,4 @@
+import {heath} from './heath.js'
 import * as T from 'three'
 
 // Compressed scenic painting after NASA S69-39961 and S69-39959.
@@ -87,6 +88,7 @@ export function cape(bank,rnd,slab){
   }
   p.needsUpdate=true
   c.putImageData(frame,0,0)
+  heath(bank,data,rnd,c,roads,tex)
   tex.needsUpdate=true
  }
  wetland.src=window.assets?.['estuary.jpg']||'assets/estuary.jpg'

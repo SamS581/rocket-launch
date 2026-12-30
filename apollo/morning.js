@@ -43,6 +43,7 @@ export function morning(){
    vec3 cloudColor=mix(vec3(.39,.42,.49),vec3(1.,.93,.83),smoothstep(.52,.74,low));
    light=mix(light,cloudColor,smoothstep(.005,.09,h)*min(.92,cloud+veil));
    light+=vec3(1.,.65,.3)*.017/(a*a+.0014);
+   light=mix(light,haze,smoothstep(.0,.084,-r.y));
    gl_FragColor=vec4(light,1.);
    #include <colorspace_fragment>
   }`
