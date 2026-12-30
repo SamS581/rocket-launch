@@ -42,39 +42,24 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare,contac
   return t
  }
  const map=packed(2048),stampMap=packed(64)
+ // Read the staged contact field once. Both static marks and later
+ // visitor impressions alter this same top-down source in place.
+ let tone
  function update(texture,left,top){
   const {width:n,data:dst}=texture.image
-  const src=ctx.getImageData(left-1,top-1,n+2,n+2).data,stride=(n+2)*4
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
-   const i=(y+1)*stride+(x+1)*4,j=((n-1-y)*n+x)*4
-   dst[j]=src[i]
+   const j=((n-1-y)*n+x)*4
+   dst[j]=tone[(y+top)*2048+x+left]
    dust.pack(dst,j,x+left,y+top)
   }
   texture.needsUpdate=true
  }
  function stamp(x,z,a,dynamic=false){
-  dust.press(x,z,a)
-  ctx.save();ctx.translate(x,z);ctx.rotate(-a)
-  ctx.fillStyle='rgba(44,44,44,.34)'
-  ctx.beginPath();ctx.ellipse(0,0,.119,.206,0,0,Math.PI*2);ctx.fill()
-  ctx.beginPath();ctx.roundRect(-.078,-.16,.156,.32,.056)
-  ctx.fillStyle='#575757';ctx.fill()
-  ctx.strokeStyle='#a9a9a9';ctx.lineWidth=.012;ctx.stroke();ctx.clip()
-  for(let i=-4;i<=4;i++){
-   ctx.fillStyle='#c6c6c6';ctx.fillRect(-.07,i*.032,.14,.013)
-   ctx.fillStyle='#232323';ctx.fillRect(-.07,i*.032+.013,.14,.009)
-  }
-  ctx.restore()
-  // Crumbled rims preserve the same pattern when viewed from another angle.
-  for(let k=0;k<52;k++){
-   const t=k*2.4,r=.93+.16*Math.sin(193*k+x)
-   const dx=r*.083*Math.cos(t),dz=r*.17*Math.sin(t)
-   ctx.fillStyle=k%3?'rgba(66,66,66,.44)':'rgba(187,187,187,.75)'
-   ctx.fillRect(x+dx*Math.cos(a)+dz*Math.sin(a),z-dx*Math.sin(a)+dz*Math.cos(a),.011,.014)
-  }
+  dust.press(x,z,a,tone)
   if(dynamic){
    // Upload only the disturbed area. Source canvas is top-down, GPU UVs bottom-up.
-   const left=Math.round(1024+84*x)-32,top=Math.round(1024-84*z)-32
+   const left=T.MathUtils.clamp(Math.round(1024+84*x)-32,0,1984)
+   const top=T.MathUtils.clamp(Math.round(1024-84*z)-32,0,1984)
    update(stampMap,left,top)
    renderer.copyTextureToTexture(stampMap,map,null,new T.Vector2(left,2048-top-64))
   }
@@ -106,6 +91,9 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare,contac
    }
   }
  }
+ const source=ctx.getImageData(0,0,2048,2048).data
+ tone=new Uint8ClampedArray(2048*2048)
+ for(let i=0;i<tone.length;i++)tone[i]=source[4*i]
  for(const step of steps)stamp(...step)
  update(map,0,0)
  const visible={value:1}
@@ -234,7 +222,7 @@ ${contactMap?`
     if(d<.48)return
     if(d<1 && Math.max(Math.abs(x),Math.abs(z))<11.8){
      side=-side
-     stamp(x+.12*side*Math.cos(yaw),z-.12*side*Math.sin(yaw),yaw+.1*side,true)
+     stamp(x+.12*side*Math.cos(yaw),z-.12*side*Math.sin(yaw),yaw+Math.PI+.1*side,true)
     }
    }
    lastX=x;lastZ=z

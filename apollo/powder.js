@@ -16,19 +16,34 @@ export function powder(){
     h[y*n+x]+=depth*(.22*Math.max(0,1-2*Math.abs(d-.91))-v*v)*(.8+.4*rnd())
    }
  }
- function press(x,z,a){
-  const cx=1024+x*84,cy=1024-z*84,c=Math.cos(a),s=Math.sin(a)
-  for(let y=Math.floor(cy)-18;y<=cy+18;y++)for(let u=Math.floor(cx)-18;u<=cx+18;u++){
-   const w=(u-cx)*c-(y-cy)*s,t=(u-cx)*s+(y-cy)*c
-   const edge=Math.hypot(Math.max(0,Math.abs(w)-2),Math.max(0,Math.abs(t)-8.7))-4.9+.8*(rnd()-.5)
+ // One signed footprint for contact tone, surface slopes and shadows.
+ // Invert the ground projection once. Canvas Y runs opposite world Z.
+ function press(x,z,a,tone){
+  const cx=n/2+x*84,cy=n/2-z*84,c=Math.cos(a),s=Math.sin(a)
+  const pressure=.68+.32*rnd(),lean=.36*(rnd()-.5),twist=rnd()-.5
+  const drag=rnd()**3,phase=6.28*rnd()
+  for(let y=Math.floor(cy)-20;y<=cy+20;y++)for(let u=Math.floor(cx)-20;u<=cx+20;u++){
+   if(y<0||y>=n||u<0||u>=n)continue
+   const dx=u+.5-cx,dy=y+.5-cy
+   const w=dx*c+dy*s,t=dx*s-dy*c
+   const toe=Math.min(1,Math.max(0,(t+7)/13))
+   const across=w-.42*Math.sin(t*.26+phase)
+   const end=Math.max(0,Math.abs(t)-8.35)
+   const edge=Math.hypot(Math.max(0,Math.abs(across)-1.4),end)-4.86-.92*toe
+   if(edge>4)continue
    const k=y*n+u
-   if(edge>2.4)continue
-   if(edge>=0){
-    h[k]+=Math.max(0,1-edge*.47)*(14+38*rnd())
-   }else{
-    const rib=Math.cos(2.29*t+.07*w)
-    h[k]=Math.min(128,h[k])*.22+43+18*rib+10*rnd()
-   }
+   const q=edge+.84*(rnd()-.5)+.28*Math.sin(1.52*t+phase)
+   const force=Math.min(1,pressure+lean*w*.13+twist*t*.045)
+   const scuff=drag*toe*toe
+   const rim=Math.max(0,1-Math.abs(q-.65)/2.25)
+   const pushed=rim*force*(.28+.95*rnd())*(1+scuff)
+   const inside=Math.max(0,Math.min(1,.48-q))
+   const rib=Math.cos(2.12*(t+.052*w+.17*Math.sin(.56*w+phase)))
+   const relief=rib*(1-scuff)*Math.min(1,Math.max(0,-q-.28))
+   const depth=force*(46-23*relief+12*rnd())
+   h[k]+=pushed*47-inside*(depth+.62*(h[k]-128))
+   const compact=94+56*relief+16*rnd()
+   tone[k]+=inside*force*(compact-tone[k])+pushed*38
   }
  }
  function pack(dst,j,x,y){
