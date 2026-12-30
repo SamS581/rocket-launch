@@ -150,6 +150,12 @@ const lunarFilm=grains(window.assets?.['AS11-40-5878']||'archive/AS11-40-5878.jp
 })
 const grain=renewed?lunarFilm:texture(11,false),contacts=groundMarks.map(([x,z])=>[x,z,.51])
 for(const rock of stone){rock.bumpMap=grain;rock.bumpScale=.0009;rock.roughness=.97}
+// Keep isolated stones on exposed ribs, sink fragments in smooth dust.
+function burial(x,z){
+ if(!renewed||x*x+z*z<105.1)return 0
+ const bank=T.MathUtils.smoothstep(reliefAt(.092*x+3,.092*z),-.28,.32)
+ return T.MathUtils.smoothstep(Math.hypot(x,z),10.25,13)*(.41-.35*bank)
+}
 for(let i=0;i<2150;i++){
  const d=1+rand()**1.75*34,a=rand()*Math.PI*2
  const x=Math.cos(a)*d,z=Math.sin(a)*d
@@ -159,13 +165,17 @@ for(let i=0;i<2150;i++){
  if(renewed&&r<.048&&reliefAt(.14*x+12,.14*z)<-.07){
   rand();rand();continue
  }
+ const sunk=burial(x,z)
+ if(sunk>0&&r*(.65-sunk)<d*.00094){rand();rand();continue}
  if(d<11.6)contacts.push([x,z,r])
- add(stoneShape(r,x,z),stone[i%4],x,surfaceY(x,z)-.06*r,z,rand()*.5,rand()*6)
+ add(stoneShape(r,x,z),stone[i%4],x,surfaceY(x,z)-(.06+sunk)*r,z,rand()*.5,rand()*6)
 }
 function debris(x,z,r,rx,ry){
+ const sunk=burial(x,z)
+ if(sunk>0&&r*(.62-sunk)<Math.hypot(x,z)*.00094)return
  if(renewed&&r<.036&&(x*x+z*z>280||reliefAt(.14*x+12,.14*z)<-.14))return
  if(Math.max(Math.abs(x),Math.abs(z))<11.6)contacts.push([x,z,r])
- add(stoneShape(r,x,z),stone[Math.floor(ry*4)%4],x,surfaceY(x,z)-.09*r,z,rx,ry)
+ add(stoneShape(r,x,z),stone[Math.floor(ry*4)%4],x,surfaceY(x,z)-(.09+sunk)*r,z,rx,ry)
 }
 terrain.scatter(debris)
 fans(debris)

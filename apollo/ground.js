@@ -75,7 +75,13 @@ function height(x,z){
   // Broaden the transition to a quiet, shallow distant plain.
   const far=T.MathUtils.smoothstep(dist,10.25,16.5)
   const roll=.34*reliefAt(.029*x+15,.029*z-7)+.12*reliefAt(.117*x,.117*z)
-  h=T.MathUtils.lerp(h,.22*h+roll*.72+basin(x,z)-.005*Math.max(0,dist-52),far)
+  // A low dust plain interspersed with exposed islands. Suppress
+  // overlapping ridges without shaving down every partial crater rim.
+  const bank=T.MathUtils.smoothstep(reliefAt(.092*x+3,.092*z),-.28,.32)
+  const shelf=T.MathUtils.smoothstep(dist,10.25,12.9)
+  const local=h*(1-shelf*(.69-.31*bank))
+  const remote=.16*h+roll*.62+basin(x,z)*(.53+.52*bank)
+  h=T.MathUtils.lerp(local,remote-.005*Math.max(0,dist-52),far)
  }else if(dressed&&dist>32){
   const bearing=Math.atan2(z,x)
   h+=T.MathUtils.smoothstep(dist,32,72)*(.42*Math.cos(bearing*9)+.31*Math.sin(bearing*13)+.84*reliefAt(x*.044,z*.044))

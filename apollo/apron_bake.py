@@ -46,7 +46,17 @@ for cx,cz,r in [(-37,6,13),(-22,-31,11),(19,-32,9),(29,23,11),(-8,42,14)]:
     h+=r*(.049*lip-.071*np.maximum(0,1-d*d)**2)
     tint+=.135*lip-.09*np.maximum(0,1-d)
 mask=fade(10.8,16)*(1-fade(72,115))
-h*=mask*.42
+# Uneven dust infill. Let a few broken rim arcs emerge through
+# broad low sheets instead of stacking every depression at full depth.
+sky_state=rng.bit_generator.state
+fill=np.clip(.61+.28*band(6)+.11*band(2.1),.08,.96)
+h*=mask*(.39-.26*fill)
+tint=1+(tint-1)*(.93-.53*fill)
+# Sinuous ledges follow the edge of each sheet.
+edge=np.exp(-((fill-.38)/.13)**2)
+h+=mask*edge*(.069+.024*deposits)
+tint+=.075*edge
+rng.bit_generator.state=sky_state
 # Low, broad far banks interrupt the previously straight mesh edge.
 far=fade(32,62)*(1-fade(87,125))
 h+=far*(.43*band(19)+.16*band(8)+.045*band(3))
