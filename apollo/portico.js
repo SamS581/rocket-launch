@@ -145,6 +145,10 @@ export function finishFront(m,c,bake){
     float spill=exp(-.047*(p.x+3.2)*(p.x+3.2)-.16*(p.y-3.7)*(p.y-3.7));
     outgoingLight=outgoingLight*vec3(.57,.68,.84)+vec3(.08,.076,.061)*spill*reveal;
     `}
+    if(p.z < -5.){
+     float pool=exp(-.028*(p.x+3.)*(p.x+3.)-.13*(p.y-2.)*(p.y-2.));
+     outgoingLight*=vec3(.22,.31,.48)+pool*vec3(.49,.45,.36);
+    }
     #include <opaque_fragment>
   `)
  }

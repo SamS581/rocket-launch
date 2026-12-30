@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Dawn at the walkout • seven matched views](apollo/WALKOUT_COURT.md)
+
 [Preparation aisle • four matched walking views](apollo/RECLINERS.md)
 
 [Looking back from the walkout • five matched views](apollo/WALKOUT_STEPS.md)

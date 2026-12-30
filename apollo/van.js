@@ -1,3 +1,4 @@
+import {court} from './court.js'
 import {entrance,recess,plaster} from './entrance.js'
 import {spill} from './coach_spill.js'
 import {surround} from './coach_door.js'
@@ -58,6 +59,7 @@ export function departure(pad=false,ride=false){
  for(let j=-5;j<=5;j++)box(0x676665,j*1.8,.041,4.72,.012,.01,7)
  loadingBay({room,box,rod,solid})
  frontage=portico(room,courtyard,box)
+ court(room,courtyard)
  witnesses(solid)
  bayFinish({box,rod})
  for(const s of [-1,1]){
@@ -256,6 +258,8 @@ export function departure(pad=false,ride=false){
      diffuseColor.rgb*=.16+.84*smoothstep(.024,.164,length(local*vec2(1.,.55)));
      diffuseColor.rgb*=.54+.46*smoothstep(0.,.64,length(max(vec2(3.22-x,3.33-z),0.)));
      diffuseColor.rgb*=mix(vec3(1.),vec3(.47,.56,.69),smoothstep(2.,5.,z));
+     float lawn=length(max(vec2(1.49-x,3.4-z),vec2(0.)));
+     diffuseColor.rgb*=.46+.54*smoothstep(0.,.29,lawn);
      float porch=length(max(vec2(1.48-x,4.92-z),vec2(0.)));
      diffuseColor.rgb*=.22+.78*smoothstep(0.,.72,porch);
      diffuseColor.rgb*=.31+.69*smoothstep(0.,.41,length(max(vec2(x-1.29,4.96-z),vec2(0.))));
