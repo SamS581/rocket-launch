@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Earth through the windows • five matched views](apollo/CLOUD_BANDS.md)
+
 [Beside the van • seven matched walkout views](apollo/WORK_COAT.md)
 
 [Light across the preparation room • six matched views](apollo/WAX.md)

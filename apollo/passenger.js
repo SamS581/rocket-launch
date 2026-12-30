@@ -16,11 +16,22 @@ export function passenger(museum,asset,audio){
    uniform float mixing,glow;
    uniform sampler2D earth;
    void main(){
-    vec3 daylight=mix(vec3(.84,.79,.73),vec3(.107,.32,.62),smoothstep(.21,.73,frame.y));
-    vec2 uv=vec2(.794-(frame.y-.5)*1.63,frame.x);
-    vec3 plate=texture2D(earth,clamp(uv,0.,1.)).rgb;
-    vec3 cloud=mix(daylight,vec3(.94,.77,.56),glow*.75);
-    gl_FragColor=vec4(mix(cloud,plate,mixing),1.);
+    // Rotate the historical frame without mirroring it. Match its
+    // square aspect in the shared 22 by 19 scenic backdrop.
+    vec2 local=(frame-vec2(.588,.464))*vec2(22.,19.);
+    vec2 uv=vec2(.734,.51)+mat2(-.16,-.987,.987,-.16)*local*.295;
+    vec3 photo=texture2D(earth,clamp(uv,vec2(.10,.05),vec2(.986,.95))).rgb;
+    float sky=smoothstep(.865,.985,uv.x);
+    vec3 plate=mix(photo,vec3(.001,.0016,.003),sky);
+    // Gently lose contrast beyond the photograph at oblique angles.
+    float border=smoothstep(.36,.48,abs(uv.y-.5));
+    plate=mix(plate,vec3(.33,.43,.56)*(1.-sky),border*.89);
+    float high=smoothstep(.27,.68,frame.y);
+    vec3 daylight=mix(vec3(.87,.82,.74),vec3(.028,.16,.40),high);
+    vec3 cloud=mix(daylight,vec3(.94,.77,.56),glow*.53);
+    // Let the high sky darken before the cloud detail appears.
+    float dissolve=mix(mixing,sqrt(mixing),smoothstep(.71,.98,uv.x));
+    gl_FragColor=vec4(mix(cloud,plate,dissolve),1.);
     #include <colorspace_fragment>
    }`
  })
@@ -69,7 +80,9 @@ export function passenger(museum,asset,audio){
   sky.uniforms.glow.value=smooth(t,5,9)*(1-smooth(t,9,13))
   sky.uniforms.mixing.value=space
   ambient.intensity=standard-turn*1.42+space*.46
-  sun.intensity=turn*(.31+.09*Math.sin(33*rise)+.26*sky.uniforms.glow.value)
+  sun.color.setRGB(1.-.31*space,.815+.02*space,.56+.44*space)
+  sun.position.set(.49+.245*space,1.86-.14*space,.24+.20*space)
+  sun.intensity=turn*(.31+.24*space+.09*Math.sin(33*rise)+.26*sky.uniforms.glow.value)
   cam.position.set(-.11+.37*turn,1.76+.11*turn+.003*shake*Math.sin(17*t),.15+.31*turn)
   cam.rotation.set(.47+pitch-.47*turn+.003*shake*Math.cos(21*t),
    Math.PI+.44+yaw+.80*turn+.003*shake*Math.sin(24*t),-.047*turn*(1-space),'YXZ')
