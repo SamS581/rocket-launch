@@ -52,8 +52,19 @@ export function recess(material,color,map){
     float shade=(.35+.65*smoothstep(-.05,.44,y))*(.53+.47*rim);
     shade*=.68+.32*smoothstep(0.,.23,rail);
     shade*=.55+.45*smoothstep(.0,.55,4.45-p.y);
+    // The light on the pale plaster falls off below the rail.
+    float inner=1.-smoothstep(.008,.065,abs(x-1.491));
+    float projected=p.y-.234*(p.z-6.21);
+    float distanceRail=min(abs(projected-1.39),abs(projected-.68));
+    float post=abs(mod(p.z-5.1+.555,1.11)-.555);
+    float railShadow=exp(-distanceRail*15.)+.42*exp(-post*14.)*(1.-smoothstep(1.28,1.58,projected));
+    shade*=1.-.42*inner*min(1.,railShadow);
+    float corner=smoothstep(4.93,5.13,p.z);
+    shade*=1.-.31*corner*smoothstep(1.95,2.15,x);
+    float wash=texture2D(stone,vec2((p.x+p.z)*.225,p.y*.13)).b;
+    shade*=.82+.34*wash;
     vec3 ambient=mix(vec3(.21,.257,.32),vec3(.042,.064,.103),back);
-    outgoingLight=(outgoingLight*(.046+.091*(1.-back))+ambient+vec3(.61,.47,.29)*exp(-pool*2.45))*shade*wear;
+    outgoingLight=(outgoingLight*(.046+.091*(1.-back))+ambient+vec3(.79,.61,.36)*exp(-pool*1.78))*shade*wear;
    `:`
     float edge=1.-smoothstep(.91,1.31,x);
     float top=max(0.,inverseTransformDirection(normal,viewMatrix).y);

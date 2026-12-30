@@ -1,3 +1,4 @@
+import {colonnade} from './colonnade.js'
 import {court} from './court.js'
 import {entrance,recess,plaster} from './entrance.js'
 import {spill} from './coach_spill.js'
@@ -60,6 +61,7 @@ export function departure(pad=false,ride=false){
  loadingBay({room,box,rod,solid})
  frontage=portico(room,courtyard,box)
  court(room,courtyard)
+ colonnade(room,courtyard)
  witnesses(solid)
  bayFinish({box,rod})
  for(const s of [-1,1]){

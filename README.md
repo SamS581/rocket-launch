@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Sheltered walkout • seven matched views](apollo/SHELTER.md)
+
 [Across the coastal scrub • five matched walking views](apollo/COASTAL_SCRUB.md)
 
 [Earth through the windows • five matched views](apollo/CLOUD_BANDS.md)
