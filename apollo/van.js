@@ -1,3 +1,4 @@
+import {entrance,recess,plaster} from './entrance.js'
 import {spill} from './coach_spill.js'
 import {surround} from './coach_door.js'
 import {texture as twill} from './relief.js'
@@ -84,10 +85,7 @@ export function departure(pad=false,ride=false){
  box(0x374656,0,4.422,2.025,15,.042,.12)
  box(0x75818a,0,4.441,1.965,15,.069,.035)
  for(let i=-8;i<=8;i++)box(0x48535e,i*.82,4.434,4.8,.015,.016,5.38)
- for(let i=0;i<5;i++){
-  box(0x494644,0,.089+i*.099,5.17+i*.42,2.56,.117,.43)
-  box(chrome,0,.145+i*.099,4.97+i*.42,2.56,.02,.045)
- }
+ entrance({box,rod})
  }
  outside=false
  // White body and open double doors, with a walk-in aisle and facing benches.
@@ -192,6 +190,8 @@ export function departure(pad=false,ride=false){
  for(const [color,batch] of parts)for(const list of groups(batch)){
   const o=new T.Mesh(mergeGeometries(list),new T.MeshStandardMaterial({color,roughness:color===chrome?.35:.74,metalness:color===chrome?.37:0}))
   if(frontage&&list[0].userData.outside)finishFront(o.material,color,frontage)
+  if(frontage&&color===plaster)o.material=new T.MeshBasicMaterial({color})
+  if(frontage&&list[0].userData.outside)recess(o.material,color,frontage)
   if(color===0xfffffe){o.material.vertexColors=true;o.material.roughness=.92}
   if(color===0xfffffd){
    const m=o.material
@@ -256,6 +256,9 @@ export function departure(pad=false,ride=false){
      diffuseColor.rgb*=.16+.84*smoothstep(.024,.164,length(local*vec2(1.,.55)));
      diffuseColor.rgb*=.54+.46*smoothstep(0.,.64,length(max(vec2(3.22-x,3.33-z),0.)));
      diffuseColor.rgb*=mix(vec3(1.),vec3(.47,.56,.69),smoothstep(2.,5.,z));
+     float porch=length(max(vec2(1.48-x,4.92-z),vec2(0.)));
+     diffuseColor.rgb*=.22+.78*smoothstep(0.,.72,porch);
+     diffuseColor.rgb*=.31+.69*smoothstep(0.,.41,length(max(vec2(x-1.29,4.96-z),vec2(0.))));
      vec3 slab=texture2D(castStone,pavement*vec2(.37,.19)).rgb;
      float jointX=abs(fract(x/1.8+.5)-.5)*1.8;
      float jointY=abs(z-3.32);
@@ -416,7 +419,7 @@ export function departure(pad=false,ride=false){
    }
   }
   if(!pad&&!ride){
-   if(list[0].userData.outside){courtyard.push(o);o.renderOrder=4}
+   if(list[0].userData.outside){courtyard.push(o);o.renderOrder=color===plaster?-2:4}
    else if([ivory,0x626464,black].includes(color))o.renderOrder=3
    else if([walnut,glass,chrome].includes(color))o.renderOrder=2
   }

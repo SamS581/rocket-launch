@@ -101,6 +101,27 @@ export function lining(room){
  enamel.vertexColors=true
  enamel.onBeforeCompile=shellLight
  early(mergeGeometries(panels),enamel)
+ // Carry the side-wall enamel around the return, using its baked
+ // light falloff instead of the point light behind the visitor.
+ const back=[]
+ for(let k=-2;k<=2;k++){
+  const g=new RoundedBoxGeometry(.917,2.995,.052,2,.013)
+  g.translate(.92*k,2.047,14.697)
+  const {position:p,uv}=g.attributes
+  const colors=new Float32Array(p.count*3)
+  for(let j=0;j<p.count;j++){
+   const x=p.getX(j),y=p.getY(j)
+   const border=Math.min(2.3-Math.abs(x),3.545-y,y-.55)
+   const edge=T.MathUtils.smoothstep(.442,.46,Math.abs(x-.92*k))
+   const light=(.48+.48*T.MathUtils.smoothstep(.55,2.9,y))*(1-.62*edge)
+   colors.fill(light*(.54+.46*T.MathUtils.smoothstep(0,.32,border)),3*j,3*j+3)
+   uv.setXY(j,.5+x/6.895,(y-.55)/3)
+  }
+  g.setAttribute('color',new T.BufferAttribute(colors,3))
+  back.push(g)
+ }
+ const returnWall=enamel.clone()
+ early(mergeGeometries(back),returnWall)
  const ground=new T.PlaneGeometry(4.9,7)
  ground.rotateX(-Math.PI/2)
  ground.translate(0,.557,11.3)
