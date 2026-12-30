@@ -11,6 +11,20 @@ export function preparation({box,rod,solid,room}){
   const path=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)),closed)
   solid(new T.TubeGeometry(path,Math.max(48,points.length*2),r,6,closed),c,0,0,0)
  }
+ // Sample the middle of the arm as well as the rolled ends.
+ // A rounded box with unsplit long faces bridges the dip in the pad.
+ function padded(w,h,d,r){
+  const g=new T.BoxGeometry(w,h,d,10,12,28),p=g.attributes.position
+  const hi=new T.Vector3(w/2-r,h/2-r,d/2-r),lo=hi.clone().negate()
+  const center=new T.Vector3(),q=new T.Vector3()
+  for(let i=0;i<p.count;i++){
+   q.fromBufferAttribute(p,i)
+   center.copy(q).clamp(lo,hi)
+   q.sub(center).setLength(r).add(center)
+   p.setXYZ(i,q.x,q.y,q.z)
+  }
+  return g
+ }
  function cushion(x,y,z,w,h,d,angle,seed){
   // A dense face grid lets folds cross the centre, not just the corners.
   const g=new T.BoxGeometry(w,h,d,46,34,6),p=g.attributes.position
@@ -24,9 +38,9 @@ export function preparation({box,rod,solid,room}){
    const fan=(v-low)/(reach+.56)
    const line=(a,b)=>Math.exp(-((fan-a)**2)/b)
    const pinch=.018*line(.41,.004)+.013*line(.12,.006)+.021*line(-.22,.005)+.011*line(-.43,.009)
-   const folds=(.005*Math.sin(22*fan+seed)-pinch)*reach**1.55
+   const folds=(.008*Math.sin(22*fan+seed)-pinch)*reach**1.55
     +.005*Math.cos(19*u+2*v+seed)*v**6
-   const dent=.072*Math.exp(-8*(u+.07*Math.sin(seed))**2-3*(v+.07)**2)
+   const dent=(w>.85?.103:.072)*Math.exp(-8*(u+.07*Math.sin(seed))**2-3*(v+.07)**2)
    const depth=c+(c>0?1:-.2)*(.103*soft-dent+folds+.019*u*u*(1-v*v))*Math.min(1,Math.abs(c)*2/d)
    return [x+a*(1-.082*v**6+.025*v)+.008*Math.sin(3*v+seed)*u*u,
     y+b*(1-.095*u**6)*Math.cos(angle)-depth*Math.sin(angle)+.015*Math.sin(3*u+seed)-.013*soft,
@@ -92,7 +106,7 @@ export function preparation({box,rod,solid,room}){
     else sitter(room,x,z,contact)
    }
    cushion(x,1.464,z-.318,.736,.616,.133,-.25,z*s)
-   cushion(x,1.987,z-.44,.816,.495,.146,-.25,z*s+1)
+   cushion(x,2.013,z-.44,.936,.584,.157,-.25,z*s+1)
    for(const t of [-1,1]){
     const a=x+.414*t
     // Narrow tubular edge catches the overhead strip lights.
@@ -100,7 +114,7 @@ export function preparation({box,rod,solid,room}){
     rod(steel,a,.834,z-.36,.021,.36)
     rod(seal,a,.636,z-.36,.029,.058)
     box(steel,a,1.271,z,.106,.02,.77,.008)
-    const cheek=new RoundedBoxGeometry(.138,.566,.84,3,.038)
+    const cheek=padded(.138,.566,.84,.038)
     const cp=cheek.attributes.position
     for(let k=0;k<cp.count;k++){
      const u=cp.getZ(k)/.475,b=cp.getY(k)
@@ -113,7 +127,7 @@ export function preparation({box,rod,solid,room}){
      rod(steel,a,.593,z+foot,.026,.017)
     }
     // Rolled, padded arm with a rising rear and a turned-under nose.
-    const arm=new RoundedBoxGeometry(.177,.144,.949,3,.068)
+    const arm=padded(.177,.144,.949,.068)
     const ap=arm.attributes.position
     for(let k=0;k<ap.count;k++){
      const u=ap.getZ(k)/.475,b=ap.getY(k)

@@ -1,3 +1,4 @@
+import {runner} from './runners.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js'
@@ -21,8 +22,8 @@ export function studioSet(room){
    const right=p.getX(0)>0
    const near=p.getZ(0)>11
    for(let i=0;i<p.count;i++){
-    const u=(p.getX(i)-(right?1.56:-1.56))/(high?.816:.736)
-    const v=(p.getY(i)-(high?1.987:1.464))/(high?.495:.616)
+    const u=(p.getX(i)-(right?1.56:-1.56))/(high?.936:.736)
+    const v=(p.getY(i)-(high?1.987:1.464))/(high?.584:.616)
     relief[i*2]=.5*((right?1:0)+.5+T.MathUtils.clamp(u,-.48,.48))
     relief[i*2+1]=.5*((high!==near?1:0)+.5+T.MathUtils.clamp(v,-.48,.48))
    }
@@ -53,6 +54,19 @@ export function studioSet(room){
  }
  const api={room,solid,box,rod}
  preparation(api)
+ // Keep the occupied chair fixed. Give each empty back a distinct
+ // recline around the same seat crease, including its welt and piping.
+ for(const g of groups.flat()){
+  g.computeBoundingBox()
+  const b=g.boundingBox,center=b.getCenter(new T.Vector3())
+  const z=center.z>11?12.7:10
+  if(center.x<0&&z===10)continue
+  if(Math.abs(center.x)>2.04||b.max.y<1.72||center.z>z-.19)continue
+  const angle=center.x<0?-.131:z===10?-.238:-.045
+  g.translate(0,-1.14,.25-z).rotateX(angle).translate(0,1.14,z-.25)
+ }
+ runner(solid,-1.56,12.7,1,.387,.851)
+ runner(solid,1.56,10,-1,.48,1.003)
  trim(api,false,true)
  for(const x of [-1.56,1.56])for(const z of [10,12.7]){
   // Folded binding around the foot cushions and side upholstery.

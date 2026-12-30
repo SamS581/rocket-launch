@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Preparation aisle • four matched walking views](apollo/RECLINERS.md)
+
 [Looking back from the walkout • five matched views](apollo/WALKOUT_STEPS.md)
 
 [Low ground beyond the visitor path • matched views](apollo/DUST_PLAIN.md)
