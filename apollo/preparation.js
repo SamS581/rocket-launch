@@ -6,7 +6,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 // Visitor-scale furnishings after NASA KSC 69PC-365 and KSC-69P-558.
 // Color, spacing and orientation are estimates. All objects are scenery.
 export function preparation({box,rod,solid,room}){
- const vinyl=0xbab4a4,cloth=0xe6dfcc,steel=0x89949c,welt=0x594f43,seal=0x292c2f
+ const vinyl=0xa5978c,cloth=0xe6dfcc,steel=0x89949c,welt=0x594f43,seal=0x292c2f
  function seam(points,r=.005,c=welt,closed=true){
   const path=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)),closed)
   solid(new T.TubeGeometry(path,Math.max(48,points.length*2),r,6,closed),c,0,0,0)
@@ -93,8 +93,8 @@ export function preparation({box,rod,solid,room}){
  for(const s of [-1,1]){
   const x=1.56*s
   for(const z of [10,12.7]){
-   box(seal,x,.66,z,.687,.191,.731,.038)
-   box(vinyl,x,.858,z,.833,.276,.87,.077)
+   box(seal,x,.659,z,.805,.177,.811,.027)
+   box(vinyl,x,.817,z,.836,.353,.876,.068)
    box(cloth,x,1.035,z,.814,.212,.866,.093)
    solid(new RoundedBoxGeometry(.744,.291,.192,3,.049),vinyl,x,.924,z+.51,-.23)
    solid(new RoundedBoxGeometry(.842,1.233,.167,3,.064),vinyl,x,1.566,z-.495,-.245)
@@ -114,39 +114,55 @@ export function preparation({box,rod,solid,room}){
     rod(steel,a,.834,z-.36,.021,.36)
     rod(seal,a,.636,z-.36,.029,.058)
     box(steel,a,1.271,z,.106,.02,.77,.008)
-    const cheek=padded(.138,.566,.84,.038)
+    // KSC 69PC-365 shows a continuous, padded return below the arm.
+    // Fit the panel on a curved profile with a narrow piped front roll.
+    const cheek=padded(.159,.68,.96,.048)
     const cp=cheek.attributes.position
-    for(let k=0;k<cp.count;k++){
-     const u=cp.getZ(k)/.475,b=cp.getY(k)
-     cp.setY(k,b+(.057*u*u-.051*u)*(b/.566+.5))
+    function wrap(q,y,v){
+     const u=v/.48,h=y/.68+.5
+     const back=T.MathUtils.smoothstep(-u,.34,.96)
+     const top=1.312+.052*u*u-.046*u+.148*back
+     const bow=(1-u*u)*h*(1-h)
+     const wrinkle=.003*Math.sin(36*v+7*h+z)*h**4
+     // Tension at the stitched corners gathers into the outer face.
+     const fan=1-Math.abs(u)
+     const wave=Math.sin(56*h+7*fan+z*t)*Math.exp(-6*fan)
+     const pull=Math.sin(33*u+5*h+z)*h**9
+     return [a+q*(1+.64*bow+.07*back+wrinkle*11+.06*wave+.045*pull),
+      .634+h*(top-.634)+.012*bow,
+      z+v-.056-.073*h*h*back+.013*(1-u*u)*h+wrinkle]
     }
+    for(let k=0;k<cp.count;k++)cp.setXYZ(k,...wrap(cp.getX(k),cp.getY(k),cp.getZ(k)))
     cheek.computeVertexNormals()
-    solid(cheek,vinyl,a,1.074,z)
+    solid(cheek,vinyl,0,0,0)
+    const piping=[]
+    for(let j=0;j<=28;j++)piping.push(wrap(.08*t,.286,-.412+j*.829/28))
+    for(let j=1;j<=18;j++)piping.push(wrap(.08*t,.286-.55*j/18,.417))
+    for(let j=1;j<=24;j++)piping.push(wrap(.08*t,-.264,.417-j*.825/24))
+    seam(piping,.0032,0x766557,false)
     for(const foot of [-.36,.371]){
      rod(seal,a,.573,z+foot,.033,.032)
      rod(steel,a,.593,z+foot,.026,.017)
     }
     // Rolled, padded arm with a rising rear and a turned-under nose.
-    const arm=padded(.177,.144,.949,.068)
+    const arm=padded(.184,.133,.949,.063)
     const ap=arm.attributes.position
     for(let k=0;k<ap.count;k++){
      const u=ap.getZ(k)/.475,b=ap.getY(k)
-     ap.setXYZ(k,ap.getX(k)*(1+.08*u),b+.057*u*u-.051*u+.005*Math.sin(15*u+t)*b/.072,ap.getZ(k))
+     ap.setXYZ(k,ap.getX(k)*(1+.08*u),b+.057*u*u-.051*u+.124*T.MathUtils.smoothstep(-u,.43,1)+.005*Math.sin(15*u+t)*b/.072,ap.getZ(k))
     }
     arm.computeVertexNormals()
-    solid(arm,cloth,a,1.326,z+.032)
+    solid(arm,0xcebfab,a,1.326,z+.032)
     const cord=[]
     for(let k=0;k<80;k++){
      const angle=k*Math.PI/40
      const end=Math.sin(angle),side=Math.cos(angle)
      const u=Math.sign(end)*Math.abs(end)**.32
-     const w=Math.sign(side)*Math.min(.088,.02+Math.sqrt(Math.max(0,.068**2-Math.max(0,.475*Math.abs(u)-.4065)**2)))
-     cord.push([a+w*(1+.08*u),1.326+.057*u*u-.051*u,z+.032+.475*u])
+     const w=Math.sign(side)*(.029+Math.sqrt(Math.max(0,.063**2-Math.max(0,.475*Math.abs(u)-.412)**2)))
+     cord.push([a+w*(1+.08*u),1.326+.057*u*u-.051*u+.124*T.MathUtils.smoothstep(-u,.43,1),z+.032+.475*u])
     }
     seam(cord,.0035,0x917c63)
-    rod(steel,a,.784,z+.371,.023,.425)
-    rod(steel,a,.815,z+.366,.026,.217,Math.PI/2)
-    box(steel,x+t*.284,.83,z+.472,.027,.044,.297,.008)
+    rod(steel,a,.637,z+.371,.023,.089)
    }
    // Loosely hung corrugated fabric on the wall side of each chair.
    const loop=new T.CatmullRomCurve3([[2.362*s,1.594,z-.49],[2.22*s,1.59,z-.39],[2.142*s,1.3,z-.281],[2.129*s,1.091,z+.116],[2.14*s,1.287,z+.433],[2.19*s,1.599,z+.339],[2.145*s,1.51,z+.058],[2.139*s,1.315,z+.081]].map(v=>new T.Vector3(...v)))

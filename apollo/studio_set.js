@@ -35,7 +35,7 @@ export function studioSet(room){
   groups[+(p.getX(0)>0)].push(g)
  }
  function box(c,x,y,z,w,h,d,r=0,ry=0){
-  const soft=c===0xbab4a4||c===0xe6dfcc
+  const soft=c===0xa5978c||c===0xe6dfcc
   const g=r?new RoundedBoxGeometry(w,h,d,soft?4:2,r):new T.BoxGeometry(w,h,d)
   if(soft&&r){
    // Ease the long flat upholstered faces and gather at the corners.
@@ -69,14 +69,7 @@ export function studioSet(room){
  runner(solid,1.56,10,-1,.48,1.003)
  trim(api,false,true)
  for(const x of [-1.56,1.56])for(const z of [10,12.7]){
-  // Folded binding around the foot cushions and side upholstery.
-  for(const side of [-1,1]){
-   const edge=x+side*.475
-   const path=new T.CatmullRomCurve3([[edge,.85,z-.31],[edge,.84,z+.3],
-    [edge,.89,z+.31],[edge,1.224,z+.31],[edge,1.291,z+.32],[edge,1.295,z-.3]]
-    .map(p=>new T.Vector3(...p)))
-   solid(new T.TubeGeometry(path,32,.004,6),0x807463,0,0,0)
-  }
+  // Binding around the turned-under front pad.
   for(const h of [.834,1.018]){
    const path=new T.CatmullRomCurve3([[-.372,.014],[-.367,.073],[-.321,.099],[0,.099],[.321,.099],[.367,.073],[.372,.014]]
     .map(([a,b])=>new T.Vector3(x+a,h,z+.51+b-.234*(h-.924)+.003*Math.cos(32*(h-.924)+21*a))))
