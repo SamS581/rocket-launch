@@ -25,7 +25,16 @@ warp=large*5+mid*2.1+fine*.73+grain*.25
 east=abs(x-87-14*np.sin(z*.033)-warp)-16
 west=abs(x+105+19*np.sin(z*.037)+warp)-23
 margin=np.minimum(np.minimum(east,west),159-x+warp)
-water=(margin<0)|((margin<13)&(mid+.38*fine+.21*grain>1.38))
+# Low vegetated spits and narrow cuts. Original scenery, no map registration.
+shoal=np.full_like(margin,-50.)
+for cx,cz,a,b,tilt in [(81,-23,5,18,.29),(87,-5,3.6,8,.37),(99,21,5,13,.12),
+                        (74,-54,6,14,-.28),(-96,-15,7,19,-.43),(-111,22,6,14,-.14),
+                        (-101,8,2.8,8,.32),(-88,-43,5,11,.36),(-114,55,8,16,.31)]:
+    u=x-cx+tilt*(z-cz)
+    shore=a*(1-np.hypot(u/a,(z-cz)/b))+1.19*mid+.78*fine+.42*grain
+    np.maximum(shoal,shore,out=shoal)
+margin=np.maximum(margin,shoal)
+water=(margin<0)|((margin<13)&(shoal<.4)&(mid+.38*fine+.21*grain>1.38))
 dry=sat(.56+large*.25+mid*.11+fine*.08+grain*.06)
 grass=sat((margin-1)*.19)*sat(.64+.4*mid+.31*fine+.22*grain)
 bush=sat(.32+fine*.44+grain*.43+micro*.27)*grass
@@ -48,3 +57,20 @@ image.pixels.foreach_set(rgba[::-1].flatten())
 image.filepath_raw=str(Path('assets/estuary.jpg').resolve())
 image.file_format='JPEG'
 image.save()
+
+# Near-bank falloff, wind lanes and shelter from the rising sun.
+# The channel data share the same orientation as the land painting.
+distance=water.astype('f')
+for _ in range(42):
+    distance=np.minimum(distance+1,np.minimum.reduce([
+        np.roll(distance,k,axis=i)+1 for i in (0,1) for k in (-1,1)]))
+    distance[~water]=0
+rgba[:,:,0]=sat(distance/38)
+rgba[:,:,1]=sat(.53+.16*large+.13*mid+.07*fine+.07*grain)
+rgba[:,:,2]=sat(.18+.82*sat(distance/10)-.55*sat(shade*2))
+rgba[~water,:3]=0
+atlas=bpy.data.images.new('Inlets',width=1024,height=1024,alpha=False)
+atlas.pixels.foreach_set(rgba.reshape(1024,2,1024,2,4).mean(axis=(1,3))[::-1].flatten())
+atlas.filepath_raw=str(Path('assets/inlets.jpg').resolve())
+atlas.file_format='JPEG'
+atlas.save()

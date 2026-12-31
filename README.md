@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Morning over the lagoon • five walking comparisons](apollo/INLETS.md)
+
 [Looking back through the preparation room • six views](apollo/LINEN.md)
 
 [A glance across the preparation aisle • six matched views](apollo/GLANCE.md)

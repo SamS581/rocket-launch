@@ -76,21 +76,31 @@ export function tower(scene){
  scene.background=new T.Color(0xffc18f)
  scene.fog=new T.FogExp2(0xb4c8d6,.0057)
  scene.add(morning())
+ const inlets=new T.TextureLoader().load(window.assets?.['inlets.jpg']||'assets/inlets.jpg')
  const floor=new T.Mesh(new T.PlaneGeometry(800,800),new T.ShaderMaterial({
+  uniforms:{inlets:{value:inlets}},
   vertexShader:`varying vec3 p;void main(){
    p=(modelMatrix*vec4(position,1.)).xyz;
    gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
   }`,
-  fragmentShader:`varying vec3 p;void main(){
+  fragmentShader:`uniform sampler2D inlets; varying vec3 p;void main(){
    vec3 d=normalize(p-cameraPosition);
    float r=fract(sin(dot(floor(p.xz*vec2(6.,1.7)),vec2(12.9898,78.233)))*43758.5453);
    float swell=sin(p.z*1.7+sin(p.x*.83)+sin(p.z*.65));
    float ripple=sin(p.x*8.+p.z*2.+swell*2.);
-   float sun=max(0.,d.x)*exp(-17.*abs(d.z+.25+.13*(r-.5)+.024*swell));
-   vec3 lake=mix(vec3(.008,.032,.048),vec3(.055,.14,.21),smoothstep(.5,.99,1.+d.y));
-   lake=lake*(.85+.15*r+.06*ripple+.04*swell)+vec3(1.,.74,.43)*sun*(.075+1.48*pow(r,5.));
+   // Project the same baked shoreline as the land, allowing small
+   // horizontal breaks in the reflection rather than a uniform fringe.
+   vec3 wet=texture2D(inlets,.5+vec2(p.x,-p.z+.21*swell+.13*ripple)/512.).rgb;
+   float rough=.37+.63*wet.g;
+   float channel=smoothstep(.04,.92,wet.r+.16*(wet.g-.5));
+   float sparkle=pow(r,6.)*rough;
+   float sun=max(0.,d.x)*exp(-14.*abs(d.z+.25+.14*rough*(r-.5)+.032*swell));
+   vec3 deep=mix(vec3(.015,.064,.085),vec3(.14,.22,.31),smoothstep(.53,.98,1.+d.y));
+   vec3 lake=mix(vec3(.062,.096,.072),deep,channel);
+   lake*=mix(.36,1.,wet.b)*(.72+.39*wet.g+.15*r+.058*ripple+.054*swell);
+   lake+=vec3(1.,.64,.33)*sun*(.086+2.55*sparkle)*wet.b;
    vec3 haze=mix(vec3(.53,.61,.67),vec3(.95,.64,.36),exp(-2.*distance(d,normalize(vec3(1.,.19,-.26)))));
-   gl_FragColor=vec4(mix(haze,lake,exp(-.000039*dot(p-cameraPosition,p-cameraPosition))*(1.-smoothstep(185.,280.,distance(p,cameraPosition)))),1.);
+   gl_FragColor=vec4(mix(haze,lake,exp(-.000023*dot(p-cameraPosition,p-cameraPosition))*(1.-smoothstep(185.,280.,distance(p,cameraPosition)))),1.);
    #include <colorspace_fragment>
   }`
  }))
