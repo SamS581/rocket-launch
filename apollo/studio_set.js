@@ -1,3 +1,4 @@
+import {linenRoom} from './linen_room.js'
 import {runner} from './runners.js'
 import * as T from 'three'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -68,6 +69,7 @@ export function studioSet(room){
  runner(solid,-1.56,12.7,1,.387,.851)
  runner(solid,1.56,10,-1,.48,1.003)
  trim(api,false,true)
+ linenRoom(api)
  for(const x of [-1.56,1.56])for(const z of [10,12.7]){
   // Binding around the turned-under front pad.
   for(const h of [.834,1.018]){

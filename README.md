@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Looking back through the preparation room • six views](apollo/LINEN.md)
+
 [A glance across the preparation aisle • six matched views](apollo/GLANCE.md)
 
 [Preparation room seating • six matched views](apollo/CHAIR_SIDES.md)
