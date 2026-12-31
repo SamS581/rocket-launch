@@ -230,7 +230,7 @@ if(renewed){
 }else batch()
 const landscape=new Set(scene.children)
 const clods=map("clods.jpg")
-const prints=regolith(soil,rand,contacts,renderer,lunarFilm,renewed?map("mare.jpg"):null,dressed?map("underfoot.jpg"):null,clods,map("chips.jpg"),horizonLight)
+const prints=regolith(soil,rand,contacts,renderer,lunarFilm,renewed?map("mare.jpg"):null,dressed?map("underfoot.jpg"):null,clods,map("chips.jpg"),horizonLight,horizonLight?map('farplain.jpg'):null)
 const foil=mat(0xb3aba0,.35,.36),white=mat(0xb4b3ae),trim=mat(0x989792),black=mat(0x26272a),blue=mat(0x4a5364)
 function box(m,x,y,z,w,h,d,r=.015,rx=0,ry=0,rz=0){
  add(new RoundedBoxGeometry(w,h,d,1,r),m,x,y,z,rx,ry,rz)

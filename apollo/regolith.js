@@ -2,7 +2,7 @@ import {powder} from './powder.js'
 import * as T from 'three'
 
 // Horizontal projection keeps impressions attached across changes in elevation.
-export function regolith(material,random,contacts,renderer,lunarFilm,mare,contactMap,clods,chips,horizonLight){
+export function regolith(material,random,contacts,renderer,lunarFilm,mare,contactMap,clods,chips,horizonLight,farPlain){
  const dust=powder()
  const sheet=document.createElement('canvas')
  sheet.width=sheet.height=2048
@@ -100,12 +100,13 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare,contac
  material.onBeforeCompile=s=>{
   if(contactMap)s.uniforms.groundOcclusion={value:contactMap}
   if(mare)s.uniforms.mare={value:mare}
+  if(farPlain)s.uniforms.farPlain={value:farPlain}
   if(horizonLight)s.uniforms.horizonLight={value:horizonLight}
   s.uniforms.chips={value:chips}
   s.uniforms.clods={value:clods}
   s.uniforms.lunarFilm={value:lunarFilm}
   s.uniforms.tracks={value:map};s.uniforms.walked=visible
-  s.fragmentShader=(horizonLight?'uniform sampler2D horizonLight;':'')+(contactMap?'uniform sampler2D groundOcclusion;':'')+(mare?'uniform sampler2D mare;':'')+'uniform sampler2D chips; uniform sampler2D clods; uniform sampler2D lunarFilm; uniform sampler2D tracks; uniform float walked;\n'+s.fragmentShader.replace('#include <map_fragment>',`
+  s.fragmentShader=(horizonLight?'uniform sampler2D horizonLight,farPlain;':'')+(contactMap?'uniform sampler2D groundOcclusion;':'')+(mare?'uniform sampler2D mare;':'')+'uniform sampler2D chips; uniform sampler2D clods; uniform sampler2D lunarFilm; uniform sampler2D tracks; uniform float walked;\n'+s.fragmentShader.replace('#include <map_fragment>',`
    #include <map_fragment>
    vec2 p=vMapUv/.48;
    float edgeDistance=max(abs(p.x),abs(p.y));
@@ -194,7 +195,12 @@ ${contactMap?`
    `:''}
    ${horizonLight?`
     float radius=max(abs(p.x),abs(p.y));
-    float daylight=texture2D(horizonLight,p/96.+.5).r;
+    // Separate ground-space bake for the outer slopes. Preserve grazing
+    // detail without carrying the close-field texture past its border.
+    float farWeight=smoothstep(19.,43.,radius);
+    float farShade=texture2D(farPlain,p/288.+.5,-1.35).r;
+    outgoingLight*=mix(1.,clamp(2.1*farShade-.48,.21,1.49),farWeight);
+    float daylight=texture2D(horizonLight,p/96.+.5,-.65*farWeight).r;
     float basinWeight=smoothstep(9.,15.,radius)*(1.-smoothstep(39.,47.,radius));
     outgoingLight*=mix(1.,clamp(.23+1.08*daylight,.57,1.29),basinWeight);
     daylight=mix(daylight,smoothstep(.02,.39,daylight),basinWeight);
