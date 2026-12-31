@@ -106,12 +106,30 @@ export function tower(scene){
    vec3 blue=mix(vec3(.042,.12,.18),vec3(.009,.043,.071),reach);
    float shoal=1.-smoothstep(.08,.96,channel);
    lake=mix(lake,blue*(.66+.33*wet.g+.19*r)+vec3(.044,.066,.025)*shoal,.64*wet.b);
+   // The reflected ray crosses a low scrub silhouette beyond the
+   // water sample. Use the baked bank mask to break up the far edge.
+   vec2 away=d.xz/max(.15,-d.y);
+   vec2 mirror=p.xz+away*(2.1+.52*swell+.45*ripple);
+   float reflected=texture2D(inlets,.5+vec2(mirror.x,-mirror.y)/512.).b;
+   float bank=(1.-smoothstep(.025,.6,reflected))*wet.b;
+   // Oblique wind streaks from two scales of the baked noise field.
+   // Keep their coordinates fixed in the landscape across camera moves.
+   vec2 wind=mat2(.93,-.37,.37,.93)*p.xz;
+   vec2 uv=.5+vec2(p.x,-p.z)/512.;
+   float lane=texture2D(inlets,uv+vec2(swell*.002,.009*sin(wind.y*.39+wet.g*4.))).g;
+   float breeze=smoothstep(.29,.78,lane*.57+wet.g*.43);
+   float facet=smoothstep(.44,.97,r*.57+.43*(.5+.5*ripple));
+   float rim=pow(1.-max(0.,-d.y),4.);
+   lake*=vec3(.56,.72,.8)+.56*breeze;
+   lake+=vec3(.23,.31,.39)*rim*(.32+.68*breeze)*wet.b;
+   lake+=vec3(.18,.24,.29)*facet*breeze*wet.b;
+   lake=mix(lake,vec3(.017,.038,.033),bank*.84);
    float line=sea+.53*swell+.22*ripple+.46*sin(.46*p.z);
    float crest=exp(-abs(line-1.3)*1.65)+.52*exp(-abs(line-4.8-1.4*sin(.17*p.z))*1.4);
    lake+=ocean*vec3(.69,.75,.72)*crest*(.32+.68*r);
-   lake+=vec3(1.,.76,.45)*sun*wet.b*(.109+3.05*sparkle);
+   lake+=vec3(1.,.76,.45)*sun*wet.b*(1.-.8*bank)*(.045+(.75+4.5*breeze)*sparkle);
    vec3 haze=mix(vec3(.53,.61,.67),vec3(.95,.64,.36),exp(-2.*distance(d,normalize(vec3(1.,.19,-.26)))));
-   gl_FragColor=vec4(mix(haze,lake,exp(-.000014*dot(p-cameraPosition,p-cameraPosition))*(1.-smoothstep(177.,298.,distance(p,cameraPosition)))),1.);
+   gl_FragColor=vec4(mix(haze,lake,exp(-.000007*dot(p-cameraPosition,p-cameraPosition))*(1.-smoothstep(177.,298.,distance(p,cameraPosition)))),1.);
    #include <colorspace_fragment>
   }`
  }))
