@@ -18,3 +18,5 @@ The comparison uses the [archived outer plain run](evidence/ScatterFar.log) at 8
 | Flag | ![Earlier Flag](evidence/ScatterFarFlag.jpg) | ![Selected Flag](evidence/DustFillFlag.jpg) |
 
 Only the four views with matching logged eye coordinates appear above. Beyond and Outer stopped at slightly different coordinates even on a [repeat](evidence/FillRepeat.log), so they are excluded. The repeat shared the software renderer with the offline checks and is excluded from timing. Reproduce with the [outer plain test commands](FAR_PLAIN.md), skipping the unchanged terrain bake.
+
+The portable localhost build passed [all 22 chapters offline after loading, restart and return to the Moon](evidence/DustFillReplay.log). Hidden interface, keyboard, touch zoom and reduced motion checks passed in Chromium.
