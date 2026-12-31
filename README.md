@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Overhead light and furniture shadows • six comparisons](apollo/DIFFUSERS.md)
+
 [Preparation room finishes • six comparisons](apollo/ROOM_FINISH.md)
 
 [Roadside office comparison](apollo/SOUND_RIDE.md#roadside-office-comparison)

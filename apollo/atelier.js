@@ -1,3 +1,4 @@
+import strips from "./strip_visibility.js"
 import waxMap from './wax_map.js'
 import contact from './bay_contact.js'
 import * as T from 'three'
@@ -31,9 +32,9 @@ export function lining(room){
   const bounce=.68+.32*T.MathUtils.smoothstep(0,.28,Math.min(2.28-x,z-7.8,14.8-z))
   const seam=edge<1?.4:edge<3?.87:edge<4?.55:.77+.23*Math.min(1,edge/12)
   const grain=random()<.064?.48:.93+.13*random()
-  const l=(138+92*spill)*bounce*seam*grain
+  const l=(163+78*spill)*bounce*seam*grain
   const o=(j*1024+i)*4
-  field.data[o]=l;field.data[o+1]=l*.985;field.data[o+2]=l*(.964-.09*spill);field.data[o+3]=255
+  field.data[o]=l;field.data[o+1]=l*.985;field.data[o+2]=l*(.975-.045*spill);field.data[o+3]=255
  }
  ctx.putImageData(field,0,0)
  const acoustic=new T.CanvasTexture(ceiling)
@@ -44,7 +45,13 @@ export function lining(room){
  acoustic.flipY=false
  early(lid,new T.MeshBasicMaterial({map:acoustic}))
  const panels=[]
- const atlas=new T.DataTexture(Uint8Array.from(atob(contact),c=>c.charCodeAt(0)),96,432,T.RedFormat)
+ const ambient=atob(contact),direct=atob(strips)
+ const channels=new Uint8Array(ambient.length*2)
+ for(let i=0;i<ambient.length;i++){
+  channels[2*i]=ambient.charCodeAt(i)
+  channels[2*i+1]=direct.charCodeAt(i)
+ }
+ const atlas=new T.DataTexture(channels,96,432,T.RGFormat)
  atlas.magFilter=atlas.minFilter=T.LinearFilter
  atlas.needsUpdate=true
  const slices=new T.TextureLoader().load(waxMap)
@@ -63,12 +70,14 @@ export function lining(room){
    float band=floorTile?0.:(roomPoint.x<0.?1.:2.);
    float u=floorTile?.5+roomPoint.x/4.9:(roomPoint.y-.749)/2.328;
    vec2 uv=vec2(u,(band+clamp((14.8-roomPoint.z)/7.,.004,.996))/3.);
-   float occlusion=texture2D(bayLight,uv).r;
+   vec2 lighting=texture2D(bayLight,uv).rg;
+   float occlusion=lighting.r;
+   outgoingLight*=mix(vec3(.42,.48,.57),floorTile?vec3(.84,.73,.72):vec3(1.38,1.37,1.33),lighting.g);
    outgoingLight*=mix(vec3(.86,.91,1.),vec3(1.),occlusion)*(.14+.86*occlusion);
    float row=min(abs(roomPoint.z-9.2),abs(roomPoint.z-12.75));
    float pool=exp(-row*row*.69);
    float spill=1.-smoothstep(8.,11.45,roomPoint.z);
-   outgoingLight*=floorTile?vec3(1.03+.32*pool):mix(vec3(.79,.82,.91),vec3(1.33,1.30,1.23),smoothstep(.8,2.85,roomPoint.y))*(.89+.46*pool);
+   outgoingLight*=floorTile?vec3(1.03+.32*pool):mix(vec3(.79,.82,.91),vec3(1.33,1.30,1.23),smoothstep(.8,2.85,roomPoint.y))*(1.00+.28*pool);
    outgoingLight+=vec3(.011,.023,.042)*spill*occlusion;
    if(!floorTile){
     // Broad reflections of frosted ceiling lenses in semi-gloss panels.
