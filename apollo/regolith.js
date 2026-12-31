@@ -203,14 +203,23 @@ ${contactMap?`
     float daylight=texture2D(horizonLight,p/96.+.5,-.65*farWeight).r;
     float basinWeight=smoothstep(9.,15.,radius)*(1.-smoothstep(39.,47.,radius));
     outgoingLight*=mix(1.,clamp(.23+1.08*daylight,.57,1.29),basinWeight);
-    daylight=mix(daylight,smoothstep(.02,.39,daylight),basinWeight);
+    // The baked value combines slope and visibility. Preserve intermediate
+    // levels along hollow walls instead of treating them as binary shade.
+    daylight=mix(daylight,smoothstep(.0,.57,daylight),basinWeight);
     float stretch=smoothstep(9.,32.,radius);
     float coarse=.72*wideFilm+.36*closeFilm;
     outgoingLight*=mix(1.,clamp(.68+1.9*coarse,.34,1.22),stretch);
     // Compress the bright, nearly tangent return across the outer plain.
     float grazing=stretch*(1.-smoothstep(.06,.32,emission));
     outgoingLight/=1.+grazing*max(0.,outgoingLight.g-.085)*1.65;
-    outgoingLight=mix(outgoingLight,min(outgoingLight,bounce*1.85+outgoingLight*.105),
+    // Broad reflected light on the outer plain follows the same dust
+    // variation as the lit surface. Keep the inner footprint zone intact.
+    float plain=smoothstep(8.,14.,radius);
+    float scatter=clamp(.96+1.42*coarse+.63*outerChips*apron,.51,1.43);
+    vec3 fill=bounce*scatter*(1.53+.85*(1.-incidence));
+    outgoingLight+=plain*fill*(1.-smoothstep(.012,.096,outgoingLight.g));
+    vec3 shaded=mix(bounce*1.85+outgoingLight*.105,fill+outgoingLight*.17,plain);
+    outgoingLight=mix(outgoingLight,min(outgoingLight,shaded),
       (1.-daylight)*(1.-smoothstep(41.,47.,radius)));
    `:''}
    // Warm sunlit slopes subtly while preserving the blue-grey shade.
