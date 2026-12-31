@@ -1,3 +1,4 @@
+import {apron,paving} from './paving.js'
 import {colonnade} from './colonnade.js'
 import {court} from './court.js'
 import {entrance,recess,plaster} from './entrance.js'
@@ -54,10 +55,7 @@ export function departure(pad=false,ride=false){
  trim({room,solid,box,rod},ride,false,useStudio)
  if(!ride){
  outside=true
- box(0x545660,0,-.13,0,33,.25,32)
- box(0xb4b2aa,0,.011,4.72,19,.05,7)
- box(0xe4aa36,0,.04,1.44,18,.012,.25)
- for(let j=-5;j<=5;j++)box(0x676665,j*1.8,.041,4.72,.012,.01,7)
+ apron(box)
  loadingBay({room,box,rod,solid})
  frontage=portico(room,courtyard,box)
  court(room,courtyard)
@@ -228,7 +226,8 @@ export function departure(pad=false,ride=false){
    o.material.side=T.DoubleSide
   }
   if(color===0x545660||color===0xb4b2aa){
-   o.material.roughness=.92
+   paving(o,color===0xb4b2aa)
+   o.material.roughness=.95
    o.material.onBeforeCompile=shader=>{
     shader.uniforms.castStone={value:frontage}
     shader.vertexShader='varying vec2 pavement;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npavement=position.xz;')
@@ -245,14 +244,19 @@ export function departure(pad=false,ride=false){
       return mix(mix(mottling(p),mottling(p+vec2(1,0)),t.x),
        mix(mottling(p+vec2(0,1)),mottling(p+1.),t.x),t.y);
      }
-    `+shader.fragmentShader.replace('#include <color_fragment>',`
-     #include <color_fragment>
-     float stones=aggregate(pavement*94.);
-     float wear=aggregate(pavement*4.)*.09+aggregate(pavement*.81)*.16;
-     float grit=mottling(floor(pavement*270.));
-     float stains=aggregate(pavement*1.7)*aggregate(pavement*6.);
-     diffuseColor.rgb*=.58+wear+.42*stones+.15*grit-.21*stains;
+    `+shader.fragmentShader.replace('#include <map_fragment>',`
      float x=abs(pavement.x),z=pavement.y;
+     float stones=dot(texture2D(map,vMapUv).rgb,vec3(.27,.61,.12));
+     float wear=aggregate(pavement*1.15);
+     float grit=aggregate(pavement*72.);
+     float base=${color===0xb4b2aa?'.16':'.101'};
+     float relief=clamp(stones/base,.21,2.45);
+     vec3 pigment=diffuse;
+     if(z>1.315+.008*(grit-.5)&&z<1.565+.01*(grit-.5)&&x<9.){
+      float chips=smoothstep(.18,.42,relief+.38*grit-.17*wear);
+      pigment=mix(pigment,vec3(.784,.39,.038),chips);
+     }
+     diffuseColor.rgb=pigment*mix(1.,relief,${color===0xb4b2aa?'.34':'.81'})*(.86+.22*wear+.08*grit);
      // The coach and stairs occlude ambient light even beyond the spotlight.
      float under=length(max(vec2(x-1.12,z-.44),vec2(0.)));
      float stair=length(max(vec2(x-.84,z-1.25),vec2(0.)));
@@ -277,7 +281,7 @@ export function departure(pad=false,ride=false){
      diffuseColor.rgb*=.31+.69*smoothstep(0.,.41,length(max(vec2(x-1.29,4.96-z),vec2(0.))));
      vec3 slab=texture2D(castStone,pavement*vec2(.37,.19)).rgb;
      float jointX=abs(fract(x/1.8+.5)-.5)*1.8;
-     float jointY=abs(z-3.32);
+     float jointY=min(abs(z-3.32),abs(z-5.42));
      float edge=min(jointX,jointY)+1.-smoothstep(1.2,1.42,z);
      float salt=.87+.44*(slab.r-.5)+.24*slab.b;
      diffuseColor.rgb*=salt*mix(.77,1.,smoothstep(.001,.046,edge+.016*(slab.r-.5)));
@@ -292,7 +296,7 @@ export function departure(pad=false,ride=false){
      float dz=z+4.94;
      float bounce=exp(-.24*axis*axis-.115*dz*dz)*smoothstep(-5.24,-4.92,z);
      float stop=length(max(vec2(abs(x-3.22)-1.51,abs(z+4.51)-.14),0.));
-     outgoingLight+=vec3(.162,.102,.052)*bounce*(.52+stones*.65+wear)
+     outgoingLight+=vec3(.162,.102,.052)*bounce*(.52+relief*.43+.12*wear)
        *smoothstep(1.3,2.2,x);
      outgoingLight*=.35+.65*smoothstep(.0,.26,stop);
      #include <opaque_fragment>
@@ -461,6 +465,8 @@ export function departure(pad=false,ride=false){
   }
   if(!pad&&!ride){
    if(list[0].userData.outside){courtyard.push(o);o.renderOrder=color===plaster?-2:4}
+   if(color===0x545660)o.renderOrder=6
+   if(color===0xb4b2aa)o.renderOrder=5
    else if([ivory,0x626464,black].includes(color))o.renderOrder=3
    else if([walnut,glass,chrome].includes(color))o.renderOrder=2
   }
