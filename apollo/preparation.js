@@ -195,19 +195,28 @@ export function loadingBay({room,box,rod,solid}){
   const x=j*4.52
   // Broad pale spandrels and a deeply shaded ribbon of windows.
   box(0x8999a7,x-2.26,4.73,-7.58,.44,9.53,.57,.028)
-  for(const y of [4.35,7.93]){
-   const h=y<5?1.70:3.08
-   for(const k of [-1,1])
-    box(0x84929c,x+k*1.014,y,-7.77,2.016,h,.104)
+  // Narrow joints and a chamfer catch light between the broad piers.
+  for(const [base,top] of [[3.46,5.17],[6.36,8.12],[9.32,9.44]]){
+   for(let k=-2;k<=2;k++){
+    const proud=.013*Math.sin(13*j+7*k)
+    box(0x84929c,x+k*.816,(base+top)/2,-7.675+proud,.805,top-base,.203,.011)
+   }
   }
-  box(0x111d2b,x,5.765,-7.766,4.12,1.54,.047)
-  box(0xaaa69d,x,5.21,-7.66,4.11,.088,.32)
-  box(0x374656,x,5.14,-7.709,4.12,.038,.145)
-  for(let i=-2;i<=2;i++){
-   const u=x+i*.816
-   box((i+j)%3?0x283946:0x17222c,u,5.765,-7.72,.782,1.01,.021)
-   box(trim,u+.408,5.765,-7.677,.033,1.074,.093)
-   box(0x111d2b,u+.377,5.765,-7.695,.017,1.034,.041)
+  for(const lift of [0,2.95]){
+   const y=5.765+lift
+   box(0x111d2b,x,y,-7.766,4.12,1.09,.047)
+   box(0xaaa69d,x,y-.555,-7.577,4.11,.088,.403,.009)
+   box(0x374656,x,y-.625,-7.604,4.12,.051,.274)
+   for(let i=-2;i<=2;i++){
+    const u=x+i*.816
+    box((i+j)%3?0x283946:0x17222c,u,y,-7.72,.782,1.01,.021)
+    box(trim,u+.408,y,-7.638,.033,1.074,.165)
+    box(0x111d2b,u+.377,y,-7.695,.017,1.034,.041)
+   }
+   box(trim,x,y+.567,-7.59,4.12,.085,.31)
+   box(0x374656,x,y+.508,-7.628,4.12,.039,.173)
+   box(0x8999a7,x,y+.155,-7.629,4.12,.039,.149)
+   box(0x111d2b,x,y+.125,-7.682,4.12,.021,.049)
   }
   for(let j=-1;j<=1;j++)box(0x626d70,x+j*1.04,1.41,-7.747,.015,2.78,.039)
  }

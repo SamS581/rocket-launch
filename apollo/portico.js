@@ -78,15 +78,14 @@ export function portico(room,courtyard,box){
  box(0x8999a7,15.82,4.73,-7.58,.38,9.53,.49)
  box(0x374656,0,9.449,-7.526,35,.062,.59)
  box(0x8999a7,0,9.542,-7.566,35,.124,.63)
- for(let j=-3;j<=3;j++){
-  const x=j*4.52
-  box(0x75818a,x,6.332,-7.679,4.17,.085,.214)
-  box(0x374656,x,6.273,-7.699,4.17,.047,.12)
-  box(0x8999a7,x,5.92,-7.65,4.12,.039,.092)
-  box(0x111d2b,x,5.89,-7.682,4.12,.021,.049)
- }
  const map=new T.TextureLoader().load(window.assets?.['portico.jpg']||'assets/portico.jpg')
  map.wrapS=map.wrapT=T.RepeatWrapping
+ // Shared across both the pier and infill batches.
+ map.cladding=['wall004.jpg','wall004n.jpg'].map(file=>{
+  const texture=new T.TextureLoader().load(window.assets?.[file]||'assets/'+file)
+  texture.wrapS=texture.wrapT=T.RepeatWrapping
+  return texture
+ })
  return map
 }
 
@@ -99,7 +98,12 @@ export function finishFront(m,c,bake){
  m.onBeforeCompile=s=>{
   s.uniforms.castStone={value:bake}
   s.vertexShader='varying vec3 facePoint;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfacePoint=position;')
-  s.fragmentShader='varying vec3 facePoint; uniform sampler2D castStone;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+  const wall=pier||c===0x84929c
+  if(wall){
+   s.uniforms.finishMap={value:bake.cladding[0]}
+   s.uniforms.finishNormals={value:bake.cladding[1]}
+  }
+  s.fragmentShader=(wall?'uniform sampler2D finishMap,finishNormals;':'')+'varying vec3 facePoint; uniform sampler2D castStone;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
     vec3 p=facePoint;
     // Local pools of early interior light behind a few bays.
     float gallery=exp(-.24*(p.x+4.5)*(p.x+4.5))+.66*exp(-.29*(p.x-6.)*(p.x-6.));
@@ -108,13 +112,16 @@ export function finishFront(m,c,bake){
     float aggregate=texture2D(castStone,vec2((p.x+p.z)*.57,p.y*.34)).r;
     float wash=.77+.28*d.b+.32*(aggregate-.5);
     ${pane?`
-    vec3 eye=normalize(cameraPosition-p);
+    float upper=step(7.,p.y);
+    p.y-=upper*2.95;
+    gallery=mix(gallery,.76*exp(-.32*p.x*p.x)+.46*exp(-.43*(p.x+9.)*(p.x+9.)),upper);
+    vec3 eye=normalize(cameraPosition-facePoint);
     float row=floor((fract(uv.x)-.5)*5.54+.5);
-    float id=fract(sin(dot(vec2(floor(uv.x),row),vec2(23.87,79.1)))*493.);
+    float id=fract(sin(dot(vec2(floor(uv.x),row+upper*17.),vec2(23.87,79.1)))*493.);
     // Reflected dawn and the opposite roofline. Interior blinds sit
     // behind glass, so the two layers shift separately as the eye moves.
     vec3 ray=reflect(-eye,vec3(0.,0.,1.));
-    vec2 farPlane=p.xy+ray.xy*16./max(.05,ray.z);
+    vec2 farPlane=facePoint.xy+ray.xy*16./max(.05,ray.z);
     float roof=8.6+1.25*step(7.,abs(farPlane.x));
     float sky=smoothstep(roof-.24,roof+.24,farPlane.y);
     float fin=smoothstep(.43,.49,abs(fract(farPlane.x/4.52)-.5));
@@ -195,6 +202,21 @@ export function finishFront(m,c,bake){
      outgoingLight+=vec3(.32,.216,.113)*pool*wash*
        (p.y>2.58?.28:1.)*(.55+.45*smoothstep(-7.,-5.6,p.z));
     }
+    ${wall?`
+    // Two metre painted concrete sample, turned to follow the panel seams.
+    vec2 sheet=vec2(p.y,-p.x-p.z)*.5+floor(uv.x)*vec2(.43,.21);
+    vec3 relief=texture2D(finishNormals,sheet).xyz*2.-1.;
+    float value=texture2D(finishMap,sheet).r;
+    float grain=clamp(1.+2.1*(value-.47)+dot(relief.xy,vec2(.67,-.32)),.51,1.47);
+    float rib=abs(fract(uv.x)-.5)*4.52;
+    float lip=min(abs(p.y-5.16),abs(p.y-8.11));
+    float contact=(.42+.58*smoothstep(0.,.24,lip))*(1.-.51*smoothstep(1.75,2.07,rib));
+    float rim=smoothstep(-7.59,-7.31,p.z);
+    float sky=smoothstep(3.3,9.7,p.y);
+    float ambient=mix(contact,1.46,rim)*(.4+.6*smoothstep(3.3,4.,p.y));
+    vec3 fill=vec3(.048,.064,.088)*(.6+.75*sky)+vec3(.053,.042,.028)*gallery*exp(-abs(p.y-4.9));
+    outgoingLight=(outgoingLight*.68+fill*ambient)*grain;
+    `:''}
     #include <opaque_fragment>
   `)
  }
