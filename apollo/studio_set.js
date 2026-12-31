@@ -1,3 +1,4 @@
+import {worktable} from './worktable.js'
 import {drape} from './drape.js'
 import {linenRoom} from './linen_room.js'
 import {runner} from './runners.js'
@@ -55,7 +56,7 @@ export function studioSet(room){
   solid(new T.CylinderGeometry(r,r,h,16),c,x,y,z,rx,0,rz)
  }
  const api={room,solid,box,rod}
- preparation(api)
+ preparation(api,true)
  // Keep the occupied chair fixed. Give each empty back a distinct
  // recline around the same seat crease, including its welt and piping.
  for(const g of groups.flat()){
@@ -71,8 +72,10 @@ export function studioSet(room){
  runner(solid,1.56,10,-1,.48,1.003)
  trim(api,false,true)
  linenRoom(api)
+ worktable(api)
  drape(api)
  for(const x of [-1.56,1.56])for(const z of [10,12.7]){
+  if(x>0&&z>12)continue
   // Binding around the turned-under front pad.
   for(const h of [.834,1.018]){
    const path=new T.CatmullRomCurve3([[-.372,.014],[-.367,.073],[-.321,.099],[0,.099],[.321,.099],[.367,.073],[.372,.014]]

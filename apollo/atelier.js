@@ -176,6 +176,13 @@ export function lining(room){
    float glass=.38+.62*(1.-smoothstep(.35,1.03,across));
    outgoingLight+=vec3(.078,.102,.142)*through*occlusion*aperture*glass*(1.-.66*rail);
    outgoingLight+=vec3(.24,.233,.225)*through*occlusion*(1.-smoothstep(.32,1.04,abs(hit.x)))*(1.-smoothstep(.51,1.34,along));
+   // Contact under narrow feet falls below the room atlas texel size.
+   if(q.x>.83 && q.y>11.98){
+    vec2 desk=abs(q-vec2(1.83,12.94))-vec2(.31,.77);
+    vec2 seat=abs(mat2(.982,.189,-.189,.982)*(q-vec2(1.327,12.82)))-vec2(.21,.19);
+    float d=min(length(desk),length(seat));
+    outgoingLight*=1.-.66*exp(-d*27.)-.17*exp(-d*8.);
+   }
    #include <opaque_fragment>
   `)
  }

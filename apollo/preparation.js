@@ -5,7 +5,7 @@ import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 // Visitor-scale furnishings after NASA KSC 69PC-365 and KSC-69P-558.
 // Color, spacing and orientation are estimates. All objects are scenery.
-export function preparation({box,rod,solid,room}){
+export function preparation({box,rod,solid,room},desk=false){
  const vinyl=0xa5978c,cloth=0xe6dfcc,steel=0x89949c,welt=0x594f43,seal=0x292c2f
  function seam(points,r=.005,c=welt,closed=true){
   const path=new T.CatmullRomCurve3(points.map(v=>new T.Vector3(...v)),closed)
@@ -93,6 +93,7 @@ export function preparation({box,rod,solid,room}){
  for(const s of [-1,1]){
   const x=1.56*s
   for(const z of [10,12.7]){
+   if(desk&&s>0&&z>12)continue
    box(seal,x,.659,z,.805,.177,.811,.027)
    box(vinyl,x,.817,z,.836,.353,.876,.068)
    box(cloth,x,1.035,z,.814,.212,.866,.093)

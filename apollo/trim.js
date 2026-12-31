@@ -48,6 +48,7 @@ export function trim({room,solid,box,rod},ride,furnitureOnly=false,skipRows=fals
   if(!skipRows){
   for(const s of [-1,1]){
    for(const z of [10,12.7]){
+    if(furnitureOnly&&s>0&&z>12)continue
     const x=s*1.56
     contact(x,.562,z,2.18,2.46)
    }
