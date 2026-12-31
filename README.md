@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Dawn from the passenger seat • four comparisons](apollo/SOUND_RIDE.md)
+
 [Across the walkout drive • five facade comparisons](apollo/RIBBON.md)
 
 [Walkout pavement • wide and downward views](apollo/DRIVE.md)

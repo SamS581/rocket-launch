@@ -35,11 +35,37 @@ export function coast(road,random){
  }
  const tree=new T.CanvasTexture(sheet)
  tree.colorSpace=T.SRGBColorSpace;tree.wrapS=T.RepeatWrapping;tree.repeat.x=5
- const grove=new T.MeshBasicMaterial({map:tree,alphaTest:.37,side:T.DoubleSide})
+ // Separate near scrub and distant palms by parallax and atmospheric
+ // extinction. The directional scatter shares the sky's dawn bearing.
+ const layers=[0,1].map(i=>new T.ShaderMaterial({
+  uniforms:{trees:{value:tree},layer:{value:i}},side:T.DoubleSide,
+  vertexShader:`varying vec2 st;varying vec3 eyeRay;
+   void main(){
+    st=vec2(uv.x*5.,uv.y);
+    eyeRay=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+   }`,
+  fragmentShader:`uniform sampler2D trees;uniform float layer;
+   varying vec2 st;varying vec3 eyeRay;
+   void main(){
+    vec2 uv=vec2(st.x*(1.-.34*layer)+.27*layer,st.y);
+    vec4 canopy=texture2D(trees,uv);
+    if(canopy.a<.42)discard;
+    vec3 d=normalize(eyeRay);
+    float sun=distance(d,normalize(vec3(1.,.079,-.29)));
+    float haze=.038+.17*layer+.14*smoothstep(47.,100.,length(eyeRay));
+    vec3 shade=canopy.rgb*(.45+.92*st.y);
+    vec3 air=mix(vec3(.31,.33,.40),vec3(1.,.53,.23),exp(-sun*2.3));
+    vec3 color=mix(shade,air,haze)+vec3(.82,.41,.12)*exp(-sun*11.)*(.18+st.y);
+    gl_FragColor=vec4(color,1.);
+    #include <colorspace_fragment>
+   }`
+ }))
  for(const s of [-1,1]){
   for(let i=0;i<2;i++){
-   const bank=new T.Mesh(new T.PlaneGeometry(438,10+i*2),grove)
-   bank.rotation.y=-s*Math.PI/2;bank.position.set(s*(44+i*14),4.9+i,-90+i*28);road.add(bank)
+   const height=i?15:8.2
+   const bank=new T.Mesh(new T.PlaneGeometry(438,height),layers[i])
+   bank.rotation.y=-s*Math.PI/2;bank.position.set(s*(44+i*19),height/2-.1,-90+i*28);road.add(bank)
   }
   const water=new T.Mesh(new T.PlaneGeometry(31,510),new T.ShaderMaterial({
    uniforms:{treeline:{value:tree}},
@@ -54,10 +80,14 @@ export function coast(road,random){
      // Reflect the near grove along the sightline, with broken ripples.
      float along=(44.-abs(p.x))/max(.02,abs(d.x));
      vec2 uv=vec2((sign(p.x)*(6.-q.y+d.z*along)/438.+.5)*5.,
-       (-d.y*along+.05)/10.);
-     uv+=vec2(.012,.051)*(g-.5);
+       (-d.y*along+.05)/8.2);
+     float drift=sin(q.y*2.1+sin(q.x*1.52))+.43*sin(q.x*5.+q.y*3.);
+     float lane=sin(16.*q.x+drift*2.+1.7*q.y);
+     uv+=vec2(.008,.032)*(g-.5)+vec2(.001,.017)*lane;
      vec4 trees=texture2D(treeline,uv);
-     water=mix(water,trees.rgb+vec3(.065,.046,.042),.73*trees.a);
+     water=mix(water,trees.rgb+vec3(.029,.032,.043),.83*trees.a);
+     water*=.91+.13*lane+.06*drift;
+     water+=vec3(1.,.63,.24)*pow(glint,1.7)*smoothstep(.63,1.,g+.19*lane);
      gl_FragColor=vec4(water*(.78+.36*g)+vec3(1.,.57,.21)*glint*(.25+1.9*g*g),1.);
      #include <colorspace_fragment>
     }`
