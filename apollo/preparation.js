@@ -245,10 +245,32 @@ export function loadingBay({room,box,rod,solid}){
   rod(0x52595b,s*3.36,.617,-4.47,.089,1.2)
   rod(0xbf943f,s*3.36,.914,-4.47,.093,.38)
  }
- rod(trim,-3.18,1.36, .54,.036,2.72)
- solid(new T.BoxGeometry(.61,.61,.047),0x93856f,-3.18,2.512, .54,0,.23,Math.PI/4)
- box(trim,-3.18,2.502,.619,.05,.718,.063)
- for(let i=0;i<10;i++)rod(0x353a3b,-3.18,2.211+.063*i,.658,.009,.016,Math.PI/2)
+ // KSC-69P-558 shows the blank reverse and a perforated upright.
+ // Rotate in the sheet plane first so the diamond stays vertical.
+ const plate=new T.Shape(),r=.031,h=.344,t=h-r
+ plate.moveTo(-t,-h)
+ plate.lineTo(t,-h);plate.absarc(t,-t,r,-Math.PI/2,0)
+ plate.lineTo(h,t);plate.absarc(t,t,r,0,Math.PI/2)
+ plate.lineTo(-t,h);plate.absarc(-t,t,r,Math.PI/2,Math.PI)
+ plate.lineTo(-h,-t);plate.absarc(-t,-t,r,Math.PI,1.5*Math.PI)
+ const sheet=new T.ExtrudeGeometry(plate,{depth:.005,bevelSize:.002,bevelThickness:.002,bevelSegments:2,curveSegments:3})
+ solid(sheet.rotateZ(Math.PI/4),0xaca99c,-3.18,2.512,.54,0,.23)
+ // Shared local origin keeps the folded edges seated against the back.
+ function upright(g,c,z){
+  solid(g.translate(0,0,z),c,-3.18,0,.54,0,.23)
+ }
+ const web=new T.Shape()
+ web.moveTo(-.021,0);web.lineTo(.021,0);web.lineTo(.021,2.88);web.lineTo(-.021,2.88);web.closePath()
+ for(let i=0;i<24;i++){
+  const hole=new T.Path()
+  hole.absarc(0,2.155+.03*i,.0065,0,2*Math.PI,true)
+  web.holes.push(hole)
+ }
+ upright(new T.ExtrudeGeometry(web,{depth:.004,bevelEnabled:false,curveSegments:4}),trim,.034)
+ for(const side of [-1,1])
+  upright(new T.BoxGeometry(.004,2.88,.027).translate(.02*side,1.44,0),post,.0215)
+ for(const y of [2.215,2.815])
+  upright(new T.CylinderGeometry(.011,.011,.009,6).rotateX(Math.PI/2).translate(0,y,0),trim,.042)
  const sky=new T.PointLight(0xbfdcff,26,10)
  sky.position.set(-4.57,3.76,-2.76);room.add(sky)
 }

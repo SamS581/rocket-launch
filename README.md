@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Walkout sign • three matched views](apollo/WALKOUT_SIGN.md)
+
 [Coastal scrub • four walking comparisons](apollo/SCRUB_DEPTH.md)
 
 [Courtyard at dawn • seven walking comparisons](apollo/COURT_LIGHT.md)
