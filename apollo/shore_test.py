@@ -14,7 +14,7 @@ with sync_playwright() as pw:
  # Freeze the browser clock just before entering the ride. Advance one
  # frame at each sample so software rendering speed cannot shift the view.
  from datetime import datetime,timezone
- p.clock.pause_at(datetime.fromtimestamp(p.evaluate('Date.now()')/1000+1.5,timezone.utc))
+ p.clock.pause_at(datetime.fromtimestamp(p.evaluate('Date.now()')/1000+15,timezone.utc))
  p.keyboard.press('Space')
  p.clock.fast_forward(16)
  p.mouse.move(530,300);p.mouse.down();p.mouse.move(551,345);p.mouse.up()

@@ -70,6 +70,7 @@ export function shore(scene){
  wetlands(road,box,rnd)
  for(const [c,geos] of pieces){
   const mat=c===lamp?new T.MeshBasicMaterial({color:c}):new T.MeshStandardMaterial({color:c,roughness:c===0x425768?.26:.87,metalness:c===steel?.47:.06})
+  if(c===0xb8b9ae)officeFinish(mat)
   road.add(new T.Mesh(mergeGeometries(geos),mat))
  }
  const sun=new T.DirectionalLight(0xffba7a,2.6)
@@ -77,5 +78,41 @@ export function shore(scene){
  return u=>{
   road.position.z=154*(u-Math.sin(2*Math.PI*u)/(2*Math.PI))
   sun.intensity=2.1+.55*Math.cos(road.position.z*.32)
+ }
+}
+
+// Reuse the walkout wall sample. The coordinates travel with the scenery.
+function officeFinish(material){
+ const texture=file=>{
+  const map=new T.TextureLoader().load(window.assets?.[file]||'assets/'+file)
+  map.wrapS=map.wrapT=T.RepeatWrapping
+  return map
+ }
+ const stone=texture('wall004.jpg'),grain=texture('wall004n.jpg')
+ material.onBeforeCompile=s=>{
+  s.uniforms.stone={value:stone}
+  s.uniforms.grain={value:grain}
+  s.vertexShader='varying vec3 localWall; varying vec3 face;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   localWall=position;face=normal;
+  `)
+  s.fragmentShader='uniform sampler2D stone,grain; varying vec3 localWall,face;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   vec3 p=localWall;
+   float height=p.z>-150.?3.4:p.z>-170.?4.55:p.z>-195.?5.4:3.9;
+   float centre=p.z>-150.?-141.:p.z>-170.?-159.:p.z>-195.?-182.:-207.;
+   float x=abs(p.x)-(centre==-141.?24.:centre==-159.?18.:centre==-182.?27.:20.);
+   float phase=(p.z-centre)/3.13+(centre==-159.||centre==-207.?0.:.5);
+   vec2 uv=vec2(p.z+p.x,p.y+p.x*abs(face.y))*.5+floor(phase+.5)*vec2(.27,.19);
+   vec3 n=texture2D(grain,uv).xyz*2.-1.;
+   float wash=clamp(1.+2.7*(texture2D(stone,uv).r-.47)+dot(n.xy,vec2(.38,-.65)),.5,1.38);
+   float sky=smoothstep(.0,.86,height-p.y);
+   float recess=mix(1.,.35,smoothstep(.0,.43,x)*(1.-smoothstep(.52,.66,x)));
+   float pier=smoothstep(.36,.49,fract(phase+.5));
+   float edge=1.-.36*pier*smoothstep(-.19,-.04,x);
+   float ao=(.32+.68*sky)*(.36+.64*smoothstep(.04,.64,p.y))*recess*edge;
+   vec3 dawn=mix(vec3(.085,.115,.165),vec3(.43,.26,.13),max(0.,-face.z));
+   outgoingLight=(outgoingLight*.51+dawn)*ao*wash;
+   #include <opaque_fragment>
+  `)
  }
 }

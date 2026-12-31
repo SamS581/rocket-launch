@@ -17,7 +17,7 @@ Serve the root on 8158. Run `sh build.sh` then `python shore_test.py FreshName i
 
 The [earlier](evidence/DawnPrior.log) and [selected](evidence/DawnLayer.log) runs matched at 28%, 49%, 71% and 90%, with the next chapter verified. The effect is strongest over the lagoon and mostly hidden at arrival. The tree layers are still cutouts, the water pattern is static in the landscape and the roadside buildings remain blocky.
 
-## Next study • roadside office walls
+## Roadside office walls • source study
 
 Source preparation only. Use the existing [Approach](evidence/DawnLayerApproach.jpg) and [Arrival](evidence/DawnLayerArrival.jpg) frames from b4f3a5c as baselines. The flat wall and equally dark window surrounds merge into one band through the passenger window.
 
@@ -26,3 +26,14 @@ Reuse [Poly Haven Concrete Wall 004](https://polyhaven.com/a/concrete_wall_004),
 In wetlands.js, replace the flat office fronts with inset openings, deep side returns and projecting roof edges. In road.js, map the 2 m square material in local wall coordinates so it travels with the scenery. Offset the sample per bay. Darken the underside of each projection and keep the sky-facing edges cool against the warm horizon. Batch the opaque walls together.
 
 Compare the same full frames at 71% and 90% with shore_test.py. Look for changing overlap between jambs and glass, stable surface grain and grounded wall bases. Reject swimming textures or a brighter facade that obscures the dawn silhouettes. Check the earlier lagoon frames and offline replay before selection.
+
+## Roadside office comparison
+
+The selected interpretation uses separate concrete heads, jambs and aprons in front of a recessed core. The glass sits behind the wall face with shades at different heights. The two existing CC0 maps travel with the wall, with muted relief, cool ambient light and warm end faces. Contact shading is analytic. The roof overhang is retained. The buildings remain simple rectangular volumes, the window interiors are opaque and the effect occupies only part of the passenger view. No specific office or road layout is claimed.
+
+| Ride | Earlier | Selected |
+| --- | --- | --- |
+| Approach 71% | ![Earlier approach](evidence/DawnLayerApproach.jpg) | ![New approach](evidence/OfficeRowApproach.jpg) |
+| Arrival 90% | ![Earlier arrival](evidence/DawnLayerArrival.jpg) | ![New arrival](evidence/OfficeRowArrival.jpg) |
+
+[Recorded positions](evidence/OfficeRow.log) match the four baseline samples. Lagoon and Bank were byte-identical to the earlier JPEGs. The test now allows 15 seconds of virtual clock headroom before the ride to avoid racing a slow browser. Ride timing, exposure and camera input are unchanged. Use the reproduction command above. These fixed-clock SwiftShader captures cannot measure hardware performance.

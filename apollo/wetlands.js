@@ -34,27 +34,41 @@ export function wetlands(road,box,rnd){
   }
   for(const [z,x,h,bays] of [[-141,24,3.4,4],[-159,18,4.55,5],[-182,27,5.4,6],[-207,20,3.9,5]]){
    const length=bays*3.13
-   box(render,s*(x+5),h/2,z,10,h,length)
+   // The solid core stops behind the glass. Separate heads, jambs
+   // and aprons enclose the deep openings on the passenger side.
+   const wall=(offset,y,u,w,t,d)=>box(render,s*(x+offset),y,u,w,t,d)
+   wall(5.26,h/2,z,9.48,h,length)
    box(dark,s*(x+4.65),h,z,11,.19,length+.52)
    box(trim,s*(x+4.65),h+.135,z,11,.12,length+.52)
-   box(steel,s*(x-.045),.32,z,.11,.57,length)
    for(let j=0;j<bays;j++){
     const a=z+(j-(bays-1)/2)*3.13
-    box(trim,s*(x-.09),h/2,a-1.49,.19,h,.16)
-    if(j===1){
-     box(steel,s*(x-.054),1.17,a,.12,2.32,1.42)
-     box(0x586875,s*(x-.13),1.15,a,.06,2.16,1.23)
-     box(dark,s*(x-.19),1.61,a,.08,.71,.85)
+    const door=j===1,half=door?.74:1.245,head=door?2.42:2.82
+    wall(.25,(h+head)/2,a,.56,h-head,3.126)
+    for(const edge of [-1,1]){
+     const w=1.565-half
+     wall(.244,head/2,a+edge*(half+w/2),.56,head,w-.005)
+    }
+    wall(.096,h/2,a-1.475,.64,h,.167)
+    if(door){
+     box(steel,s*(x+.44),1.22,a,.12,2.42,1.48)
+     box(0x586875,s*(x+.35),1.18,a,.06,2.25,1.32)
+     box(dark,s*(x+.30),1.61,a,.06,.84,1.12)
      box(steel,s*(x-.68),2.6,a,1.44,.12,2.57)
      box(0xffe1a3,s*(x-.57),2.515,a,.17,.053,.69)
      continue
     }
-    box(dark,s*(x-.055),2.07,a,.126,1.42,2.54)
-    box(render,s*(x-.208),1.315,a,.44,.107,2.72)
+    wall(.25,.59,a,.54,1.18,2.49)
+    box(steel,s*(x-.022),.19,a,.044,.32,2.49)
+    wall(.12,1.206,a,.77,.096,2.61)
+    box(dark,s*(x+.45),2.02,a,.12,1.6,2.49)
     for(let k=-1;k<=1;k++){
      const u=a+k*.8
-     box(rnd()<.39?0xffe1a3:0x425768,s*(x-.135),2.07,u,.036,1.26,.735)
-     box(steel,s*(x-.16),2.33,u,.036,.039,.744)
+     box(rnd()<.39?0xffe1a3:0x425768,s*(x+.354),2.02,u,.036,1.46,.754)
+     box(trim,s*(x+.285),2.33,u,.07,.052,.79)
+     // Partly drawn shades at varied heights behind each reveal.
+     const drop=.14+.105*((j*5+k+7)%6)
+     box(0x887e6b,s*(x+.321),2.76-drop/2,u,.02,drop,.75)
+     box(steel,s*(x+.299),2.76-drop,u,.038,.029,.764)
     }
    }
   }
