@@ -76,14 +76,24 @@ export function departure(pad=false,ride=false){
   box(0x48535e,s*3.185,.238,4.91,.071,.048,3.15,.008)
   box(0x374656,s*3.16,.069,4.91,.122,.056,3.15,.01)
   box(0xaba8a3,4.64*s,2.3,7.5,6.12,4.6,.51)
-  box(0x898a85,1.35*s,.2,6.21,.17,.31,2.5)
-  for(let j=0;j<3;j++){
-   const z=5.1+1.11*j
-   rod(0xd5dad8,s*1.35,.832+j*.13,z,.028,.956+.26*j)
-   rod(0x737a79,s*1.35,.37,z,.069,.092)
-   rod(0xa0a6a7,s*1.35,.421,z,.051,.021)
+  // Enamel rail and stepped stone cheeks. Seat each shoe on its own course.
+  const enamel=0xd5dad8,x=s*1.35
+  for(let j=0;j<6;j++){
+   const top=.192+.099*Math.min(j,4),z=5.17+j*.42
+   box(0x898a85,x,(top+.03)/2,z,.174,top-.03,.42,.005)
+   box(0x898a85,x,top,z,.19,.036,.424,.006)
   }
-  for(const y of [.86,1.57])rod(0xd5dad8,s*1.35,y,6.21,.036,2.43,Math.PI/2-.23)
+  for(let j=0;j<3;j++){
+   const z=5.1+1.11*j,base=.21+.099*[0,2,4][j],h=1.57+(z-6.21)*.234-base
+   box(enamel,x,base+h/2,z,.05,h,.05,.005)
+   box(0x737a79,x,base+.014,z,.139,.028,.16,.006)
+   box(enamel,x,base+.055,z,.074,.064,.074,.008)
+   for(const k of [-1,1])rod(chrome,x,base+.034,z+k*.058,.012,.012)
+  }
+  for(const y of [1.015,1.57]){
+   const cap=y>1.5
+   solid(new RoundedBoxGeometry(cap?.081:.041,cap?.052:.046,2.39,2,cap?.012:.005),enamel,x,y,6.21,-.23)
+  }
  }
  box(0x8595a3,0,4.59,4.8,15,.3,5.6)
  box(0x374656,0,4.422,2.025,15,.042,.12)

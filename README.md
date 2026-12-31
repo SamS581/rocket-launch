@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Walkout entrance • four matched walking views](apollo/STAIR.md)
+
 [Disturbed ground at the flag • five matched views](apollo/CHURN.md)
 
 [Light inside the lunar hollows](apollo/HOLLOW_LIGHT.md)
