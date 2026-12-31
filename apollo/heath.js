@@ -2,50 +2,70 @@ import * as T from 'three'
 
 // One static draw for scattered thickets. The canvas mask keeps their
 // roots out of open water, pavement and the unplanted central clearing.
-export function heath(bank,data,rnd,ctx,roads,tex){
+export function heath(bank,data,rnd,ctx,roads){
  const xyz=[],uv=[],colors=[],indices=[]
  const sample=(x,z)=>4*(Math.round(1024+x*4)+2048*Math.round(1024+z*4))
- const umber=new T.Color()
+ // Sixteen original silhouettes. Paint overlapping sprays from shaded
+ // lower branches up to small, broken sunlit edges.
+ const atlas=document.createElement('canvas')
+ atlas.width=atlas.height=512
+ const brush=atlas.getContext('2d')
+ for(let tile=0;tile<16;tile++){
+  const ox=128*(tile%4)+64,oy=128*(tile>>2)+64
+  const sprays=[]
+  for(let j=0;j<47;j++){
+   const a=rnd()*Math.PI*2,r=42*Math.sqrt(rnd())
+   sprays.push([r*Math.cos(a),r*Math.sin(a),8+9*rnd()])
+  }
+  sprays.sort((a,b)=>b[1]-a[1])
+  for(const [x,y,w] of sprays){
+   const base=89-y*.85+rnd()*40
+   for(let i=0;i<66;i++){
+    const a=rnd()*6.283,r=w*Math.sqrt(rnd())
+    const dx=r*Math.cos(a),dy=r*Math.sin(a)
+    const l=base-3*dy+40*rnd()
+    brush.fillStyle='rgb('+l+','+l+','+l+')'
+    brush.beginPath()
+    brush.ellipse(ox+x+dx,oy+y+dy,2+rnd()*3,1+rnd()*3,a,0,Math.PI*2)
+    brush.fill()
+   }
+  }
+ }
+ const tex=new T.CanvasTexture(atlas)
  const leaf=new T.Color()
  function crown(x,z,w,h){
-  const start=xyz.length/3,phase=rnd()*6.28
-  const stretch=.68+rnd()*.64
   const i=sample(x,z)
   if(!data[i+3]||data[i+1]<data[i]||data[i+2]>=data[i+1])return
-  umber.setHex(rnd()<.31?0x665e39:0x405039)
-  const value=.62+rnd()*.48
-  // Vary the patch of the existing foliage plate sampled by each thicket.
-  const tx=.50+.012*Math.sin(x+z),ty=.69+.037*Math.sin(z-x)
-  // Consume the old base ring samples so removing its geometry does
-  // not change the deterministic placement of later thickets.
-  for(let j=0;j<3;j++)for(let k=0;k<7;k++){
-   const a=phase+k*.897598+.18*rnd()
-   const u=Math.cos(a),v=Math.sin(a)
-   const r=w*[1,.87,.43][j]*(.78+.4*rnd())
-   const y=j===0?-.13:j===1?-.07+.11*rnd():h*(.69+.36*rnd())
-   if(j===0)continue
-   xyz.push(x+r*u,y,z+r*v*stretch)
-   uv.push(tx+(r*u+y*.33)*.009,ty+(r*v-y*.44)*.009)
-   const sun=Math.max(0,u-.26*v)
-   leaf.copy(umber).multiplyScalar(value*(.06+.27*j+sun*.78)*(.63+.63*rnd()))
-   colors.push(leaf.r,leaf.g,leaf.b+.009)
-   const n=start+7*(j-1)+k,b=start+7*(j-1)+(k+1)%7
-   if(j===2)indices.push(n,b,b-7,n,b-7,n-7)
-   if(j===2)indices.push(n,start+14,b)
+  const phase=rnd()*Math.PI,stretch=.76+.49*rnd()
+  w*=1.36
+  h=Math.min(h*1.25,w*1.32)
+  leaf.setHex(rnd()<.26?0x969044:0x64813e).multiplyScalar(.65+.68*rnd())
+  // Three differently inclined sheets overlap at each root, including
+  // a shallow crown visible from the elevated walk.
+  for(let j=0;j<3;j++){
+   const a=phase+j*1.047,u=Math.cos(a),v=Math.sin(a)
+   const tile=Math.floor(16*rnd()),start=xyz.length/3
+   for(const t of [-1,1])for(const s of [-1,0,1]){
+    const side=(j===2?.81:.24)*t*w
+    const dx=u*s*w-v*side,dz=(v*s*w+u*side)*stretch
+    const y=h*((j===2?.68+.19*t:.39+.69*t)-.21*s*s)
+    xyz.push(x+dx,y,z+dz)
+    uv.push((tile%4+.5+.48*s)/4,((tile>>2)+.5+.48*t)/4)
+    const gain=Math.max(.09,.31+.85*y/h+.66*(dx-.26*dz)/w)
+    colors.push(leaf.r*gain,leaf.g*gain,leaf.b*gain+.009)
+   }
+   for(const n of [start,start+1])indices.push(n,n+1,n+3,n+3,n+1,n+4)
   }
-  xyz.push(x,h,z)
-  uv.push(tx+h*.33*.009,ty-h*.44*.009)
-  colors.push(umber.r*value,umber.g*value,umber.b*value)
   // Feather shadows into the underlying ground texture in world space.
-  for(let d=0;d<h*3.9;d+=.46){
-   ctx.fillStyle='rgba(12,22,24,.11)'
+  for(let d=0;d<h*3.5;d+=.46){
+   ctx.fillStyle='rgba(12,22,24,.078)'
    ctx.beginPath();ctx.ellipse(x-d,z+d*.26,w,w*stretch,0,0,Math.PI*2);ctx.fill()
   }
  }
  ctx.save()
  ctx.globalCompositeOperation='source-atop'
  ctx.lineWidth=14
- for(let j=0;j<535;j++){
+ for(let j=0;j<860;j++){
   const x=(rnd()-.5)*303,z=(rnd()-.5)*253
   if(Math.hypot(x,z)>148)continue
   const size=.62+rnd()*1.12
@@ -62,12 +82,6 @@ export function heath(bank,data,rnd,ctx,roads,tex){
  g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  g.setIndex(indices)
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
- const mat=new T.MeshBasicMaterial({vertexColors:true,map:tex})
- mat.onBeforeCompile=s=>{
-  s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
-   float fleck=texture2D(map,vMapUv).g;
-   diffuseColor.rgb*=clamp(.32+6.2*fleck,.4,1.62);
-  `)
- }
+ const mat=new T.MeshBasicMaterial({vertexColors:true,map:tex,side:T.DoubleSide,alphaTest:.39})
  bank.add(new T.Mesh(g,mat))
 }

@@ -107,7 +107,7 @@ export function cape(bank,rnd,slab){
   }
   p.needsUpdate=true
   c.putImageData(frame,0,0)
-  heath(bank,data,rnd,c,roads,tex)
+  heath(bank,data,rnd,c,roads)
   tex.needsUpdate=true
  }
  wetland.src=window.assets?.['estuary.jpg']||'assets/estuary.jpg'

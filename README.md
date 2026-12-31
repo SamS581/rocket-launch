@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[The lagoon canopy • five walking comparisons](apollo/THICKETS.md)
+
 [Across the marsh clearings • five walking comparisons](apollo/BANKS.md)
 
 [Morning over the lagoon • five walking comparisons](apollo/INLETS.md)
