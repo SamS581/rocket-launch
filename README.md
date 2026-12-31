@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Disturbed ground at the flag • five matched views](apollo/CHURN.md)
+
 [Light inside the lunar hollows](apollo/HOLLOW_LIGHT.md)
 
 [Before sunrise across the drive • seven comparisons](apollo/DAWN_BAYS.md)

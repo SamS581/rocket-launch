@@ -1,8 +1,9 @@
+import {churn} from './churn.js'
 import {powder} from './powder.js'
 import * as T from 'three'
 
 // Horizontal projection keeps impressions attached across changes in elevation.
-export function regolith(material,random,contacts,renderer,lunarFilm,mare,contactMap,clods,chips,horizonLight,farPlain){
+export function regolith(material,random,contacts,renderer,lunarFilm,mare,contactMap,clods,chips,horizonLight,farPlain,scene,surfaceY){
  const dust=powder()
  const sheet=document.createElement('canvas')
  sheet.width=sheet.height=2048
@@ -91,6 +92,8 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare,contac
    }
   }
  }
+ const ridges=churn(ctx,steps,surfaceY)
+ scene.add(ridges)
  const source=ctx.getImageData(0,0,2048,2048).data
  tone=new Uint8ClampedArray(2048*2048)
  for(let i=0;i<tone.length;i++)tone[i]=source[4*i]
@@ -142,7 +145,7 @@ export function regolith(material,random,contacts,renderer,lunarFilm,mare,contac
    vec3 grainsA=texture2D(clods,p/4.86).rgb;
    vec3 grainsB=texture2D(clods,p/2.17+vec2(.31,.52)).rgb;
    vec3 reliefDust=mix(grainsA,grainsB,clamp(.37+bank*2.+wideFilm,.1,.87));
-   vec4 printData=texture2D(tracks,p*(84./2048.)+.5);
+   vec4 printData=texture2D(tracks,p*(84./2048.)+.5,-.68);
    float tread=printData.r;
    diffuseColor.rgb*=clamp(.55+1.9*streak,.6,1.65)*mix(1.,1.992*tread*printData.a,walked);
   `).replace('#include <normal_fragment_maps>',`
@@ -233,7 +236,7 @@ ${contactMap?`
  }
  let lastX,lastZ,side=1
  return {
-  chapter(fly){visible.value=fly?0:1;lastX=undefined},
+  chapter(fly){ridges.visible=!fly;visible.value=fly?0:1;lastX=undefined},
   step(x,z,yaw){
    if(lastX!==undefined){
     const d=Math.hypot(x-lastX,z-lastZ)

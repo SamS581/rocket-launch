@@ -25,11 +25,14 @@ function decode(index){
 }
 
 export function outcrop(r,x,z){
- if(r<.053||x*x+z*z>29*29||r<.135&&x*x+z*z>14*14)return fragment(r,x,z)
+ // Keep rounded, layered silhouettes where a small chip fills many pixels.
+ const close=r>.015 && Math.abs(x)<3.7 && z>-.6 && z<7
+ if((r<.053&&!close)||x*x+z*z>29*29||r<.135&&x*x+z*z>14*14)return fragment(r,x,z)
  const h=Math.abs(Math.floor(1394*x+391*z))
  const index=r>.175&&x*x+z*z<110?19+h%7:r>.11&&x*x+z*z<190?9+h%10:h%9
  const model=shapes[index]??=decode(index)
  const g=model.clone()
+ if(close)g.userData.contactHeight=Math.min(.065,r*.6)
  const uv=g.attributes.uv
  for(let j=0;j<uv.count;j++)uv.setXY(j,uv.getX(j)*r*2+x,uv.getY(j)*r*2+z)
  return g.scale(r,r,r)

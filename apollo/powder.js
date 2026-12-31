@@ -42,7 +42,7 @@ export function powder(){
    const relief=rib*(1-scuff)*Math.min(1,Math.max(0,-q-.28))
    const depth=force*(46-23*relief+12*rnd())
    h[k]+=pushed*47-inside*(depth+.62*(h[k]-128))
-   const compact=94+56*relief+16*rnd()
+   const compact=103+65*relief+16*rnd()
    tone[k]+=inside*force*(compact-tone[k])+pushed*38
   }
  }
