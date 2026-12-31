@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Coastal scrub • four walking comparisons](apollo/SCRUB_DEPTH.md)
+
 [Courtyard at dawn • seven walking comparisons](apollo/COURT_LIGHT.md)
 
 [Cape water • three walking comparisons](apollo/CAPE_WATER.md)
