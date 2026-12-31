@@ -199,7 +199,7 @@ export function finishFront(m,c,bake){
      float axis=min(abs(abs(p.x)-4.66),abs(p.x-(p.x<0.?-11.65:9.32)));
      float radial=axis*axis*.74+pow(abs(p.y-2.44),2.);
      float pool=exp(-.72*radial)+.9*exp(-5.*radial);
-     outgoingLight+=vec3(.32,.216,.113)*pool*wash*
+     outgoingLight+=vec3(.47,.288,.128)*pool*wash*
        (p.y>2.58?.28:1.)*(.55+.45*smoothstep(-7.,-5.6,p.z));
     }
     ${wall?`
@@ -215,7 +215,13 @@ export function finishFront(m,c,bake){
     float sky=smoothstep(3.3,9.7,p.y);
     float ambient=mix(contact,1.46,rim)*(.4+.6*smoothstep(3.3,4.,p.y));
     vec3 fill=vec3(.048,.064,.088)*(.6+.75*sky)+vec3(.053,.042,.028)*gallery*exp(-abs(p.y-4.9));
-    outgoingLight=(outgoingLight*.68+fill*ambient)*grain;
+    // Blue shade across the cladding, with a softer reflected band
+    // above each lit opening and a narrow shadow beside the piers.
+    float spillUp=gallery*exp(-1.45*abs(p.y-4.93));
+    float jamb=1.-.52*exp(-6.*abs(rib-1.99))*(1.-rim);
+    vec3 shadeColor=mix(vec3(.24,.46,.83),vec3(.62,.8,1.16),rim);
+    outgoingLight=((outgoingLight*.68+fill*ambient)*shadeColor*jamb
+      +vec3(.15,.088,.034)*spillUp*contact)*grain;
     `:''}
     #include <opaque_fragment>
   `)

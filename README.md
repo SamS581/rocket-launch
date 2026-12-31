@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Courtyard at dawn • seven walking comparisons](apollo/COURT_LIGHT.md)
+
 [Cape water • three walking comparisons](apollo/CAPE_WATER.md)
 
 [Overhead light and furniture shadows • six comparisons](apollo/DIFFUSERS.md)
