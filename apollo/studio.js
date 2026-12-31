@@ -25,6 +25,13 @@ export function placeStudio(room){
    float grain=fract(dot(fract(cell*.1031),fract(cell.yzx*.271))*87.);
    float metal=smoothstep(.005,.048,outgoingLight.b-outgoingLight.r);
    float window=(1.-smoothstep(.13,.55,abs(ray.x-.33)))*step(ray.z,-.54)*(1.-smoothstep(.19,.44,abs(ray.y)));
+   if(abs(seatPoint.x)<.98 && seatPoint.z>14.3 && seatPoint.y<2.9){
+    // Matte cotton. Keep chair crease shadows and chrome glints off the cloth.
+    float thread=sin(1300.*seatPoint.y)*sin(950.*(seatPoint.x+.31*seatPoint.z));
+    float fade=1.-smoothstep(.001,.005,fwidth(seatPoint.y));
+    outgoingLight*=.95+.1*grain+.053*thread*fade;
+    outgoingLight+=vec3(.023,.026,.022)*grazing;
+   }else{
    outgoingLight+=metal*(.33*gloss+.09*grazing+.013)+vec3(.043,.059,.08)*window;
    outgoingLight*=.943+.114*grain;
    float side=abs(abs(seatPoint.x)-1.56);
@@ -35,6 +42,7 @@ export function placeStudio(room){
    if(foldUV.x>0.){
     float creases=texture2D(gathers,foldUV).r;
     outgoingLight*=mix(1.,clamp(.09+1.34*creases,.25,1.27),smoothstep(.18,.72,N.z));
+   }
    }
    #include <opaque_fragment>
   `)
