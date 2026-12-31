@@ -16,3 +16,13 @@ Serve the root on 8158. Run `sh build.sh` then `python shore_test.py FreshName i
 | Arrival | ![Earlier Arrival](evidence/DawnPriorArrival.jpg) | ![Selected Arrival](evidence/DawnLayerArrival.jpg) |
 
 The [earlier](evidence/DawnPrior.log) and [selected](evidence/DawnLayer.log) runs matched at 28%, 49%, 71% and 90%, with the next chapter verified. The effect is strongest over the lagoon and mostly hidden at arrival. The tree layers are still cutouts, the water pattern is static in the landscape and the roadside buildings remain blocky.
+
+## Next study • roadside office walls
+
+Source preparation only. Use the existing [Approach](evidence/DawnLayerApproach.jpg) and [Arrival](evidence/DawnLayerArrival.jpg) frames from b4f3a5c as baselines. The flat wall and equally dark window surrounds merge into one band through the passenger window.
+
+Reuse [Poly Haven Concrete Wall 004](https://polyhaven.com/a/concrete_wall_004), photographed by Charlotte Baglioni and processed by Dario Barresi, under [CC0](https://polyhaven.com/license). Both local JPEGs match the [publisher's 1K checksums](https://api.polyhaven.com/files/concrete_wall_004). See [the material ledger](RIBBON.md#surface-credit) for file names and hashes. This modern sample is a proxy. [NASA KSC-69P-558](PREPARATION.md) supports pale piers and divided windows elsewhere at Kennedy. The roadside elevations are invented.
+
+In wetlands.js, replace the flat office fronts with inset openings, deep side returns and projecting roof edges. In road.js, map the 2 m square material in local wall coordinates so it travels with the scenery. Offset the sample per bay. Darken the underside of each projection and keep the sky-facing edges cool against the warm horizon. Batch the opaque walls together.
+
+Compare the same full frames at 71% and 90% with shore_test.py. Look for changing overlap between jambs and glass, stable surface grain and grounded wall bases. Reject swimming textures or a brighter facade that obscures the dawn silhouettes. Check the earlier lagoon frames and offline replay before selection.
