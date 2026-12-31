@@ -12,7 +12,7 @@ export function cape(bank,rnd,slab){
   c.strokeStyle=color;c.lineWidth=w;c.stroke(path)
  }
  // Shell shoulders, paved lanes and a pale concrete forecourt.
- const roads=[new Path2D('M-32 256 Q-20 90 -27 57 C-62 -25 -25 -61 8 -55 S47 -31 47 2 Q46 48 123 75 L152 88'),new Path2D('M-43 12 L12 12 Q24 12 24 -5 L24 -255')]
+ const roads=[new Path2D('M-32 256 Q-20 90 -27 57 C-62 -25 -25 -61 8 -55 S47 -31 47 2 Q46 59 41 94 L43 256'),new Path2D('M-43 12 L12 12 Q24 12 24 -5 L24 -255')]
  for(const path of roads){
   // Feather sun-bleached grass into the scrub around the scenic pavement.
   for(let width=17;width>8;width--)stroke(path,'#88845824',width)
@@ -66,7 +66,7 @@ export function cape(bank,rnd,slab){
  }
  const tex=new T.CanvasTexture(map)
  tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
- const surface=new T.PlaneGeometry(512,512,112,112)
+ const surface=new T.PlaneGeometry(512,512,144,112)
  const ground=new T.Mesh(surface,new T.MeshBasicMaterial({map:tex,alphaTest:.48}))
  // Composite behind the scenic roads. The blue separation in the bake
  // marks open water, which has its own sky and sun reflection.
@@ -104,6 +104,9 @@ export function cape(bank,rnd,slab){
    const index=4*(Math.min(2047,Math.round(x*4+1024))+2048*Math.min(2047,Math.round(z*4+1024)))
    if(data[index+3]&&data[index+1]>data[index+2]+6)
     p.setZ(i,.013*Math.max(0,102-data[index+1]))
+   const strand=117+8*Math.sin(.023*z)-x
+   if(data[index+3]&&strand>0&&strand<10)
+    p.setZ(i,.77*Math.exp(-(((strand-5.7)/2.5)**2))*(.82+.18*Math.sin(z*.33)))
   }
   p.needsUpdate=true
   c.putImageData(frame,0,0)

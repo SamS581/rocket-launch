@@ -98,9 +98,20 @@ export function tower(scene){
    vec3 deep=mix(vec3(.015,.064,.085),vec3(.14,.22,.31),smoothstep(.53,.98,1.+d.y));
    vec3 lake=mix(vec3(.062,.096,.072),deep,channel);
    lake*=mix(.36,1.,wet.b)*(.72+.39*wet.g+.15*r+.058*ripple+.054*swell);
-   lake+=vec3(1.,.64,.33)*sun*(.086+2.55*sparkle)*wet.b;
+
+   // Wide, sheltered sound on one side and sunlit breakers on the other.
+   float sea=p.x-117.-8.*sin(.023*p.z);
+   float ocean=smoothstep(-1.,1.,sea);
+   float reach=clamp(-d.y*2.,0.,1.);
+   vec3 blue=mix(vec3(.042,.12,.18),vec3(.009,.043,.071),reach);
+   float shoal=1.-smoothstep(.08,.96,channel);
+   lake=mix(lake,blue*(.66+.33*wet.g+.19*r)+vec3(.044,.066,.025)*shoal,.64*wet.b);
+   float line=sea+.53*swell+.22*ripple+.46*sin(.46*p.z);
+   float crest=exp(-abs(line-1.3)*1.65)+.52*exp(-abs(line-4.8-1.4*sin(.17*p.z))*1.4);
+   lake+=ocean*vec3(.69,.75,.72)*crest*(.32+.68*r);
+   lake+=vec3(1.,.76,.45)*sun*wet.b*(.109+3.05*sparkle);
    vec3 haze=mix(vec3(.53,.61,.67),vec3(.95,.64,.36),exp(-2.*distance(d,normalize(vec3(1.,.19,-.26)))));
-   gl_FragColor=vec4(mix(haze,lake,exp(-.000023*dot(p-cameraPosition,p-cameraPosition))*(1.-smoothstep(185.,280.,distance(p,cameraPosition)))),1.);
+   gl_FragColor=vec4(mix(haze,lake,exp(-.000014*dot(p-cameraPosition,p-cameraPosition))*(1.-smoothstep(177.,298.,distance(p,cameraPosition)))),1.);
    #include <colorspace_fragment>
   }`
  }))

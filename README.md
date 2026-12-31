@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Between the lagoon and the Atlantic • five comparisons](apollo/SOUND.md)
+
 [Preparation aisle • five writing table comparisons](apollo/WORKTABLE.md)
 
 [Walkout entrance • four matched walking views](apollo/STAIR.md)
