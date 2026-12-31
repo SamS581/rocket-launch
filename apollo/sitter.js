@@ -48,7 +48,7 @@ export function sitter(room,x,z,contact){
  const still=matchMedia('(prefers-reduced-motion: reduce)')
  room.userData.sitter=eye=>{
   const phase=still.matches?0:T.MathUtils.smoothstep(eye,10.1,13.1)
-  head.rotation.y=.24*(1-phase)
+  head.rotation.y=.21*(1-phase)
   head.rotation.x=.09*phase
  }
 }

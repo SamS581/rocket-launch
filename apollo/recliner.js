@@ -42,6 +42,14 @@ export function recliner({solid,box,contact,compact=false,customHead=false},x,z)
     const crease=seated?(.53*tuck-.86*Math.exp(-((tuck+.68)**2)*17))*(.24+.76*Math.sin(t*3.1)**2):0
     const radius=T.MathUtils.lerp(r,r2,f)*(1+(fold+crease*.62)*T.MathUtils.lerp(k,k2,f))
     const q=p.clone().addScaledVector(across,radius*Math.cos(u)).addScaledVector(up,depth*radius*Math.sin(u))
+    // A diagonal pull into the shoulder interrupts the horizontal
+    // bands on the front of the seated costume.
+    if(seated&&rows[0][1]===1.14){
+     const pull=T.MathUtils.smoothstep(q.y,1.52,1.74)*T.MathUtils.smoothstep(q.z,-.08,.025)
+     const a=q.y+.24*q.x+.028*Math.sin(14*q.x)
+     q.z+=pull*(.008*Math.sin(78*a)+.004*Math.cos(149*a+12*q.x))
+     q.y+=pull*.058*q.x
+    }
     const ambient=(.96+.38*(customHead&&!compact?fold+crease*.62:grain))*(.67+.33*T.MathUtils.smoothstep(q.z,-.21,.08))
     // Cool occluded fabric under the sleeves and between the legs.
     const gap=Math.abs(q.x)
@@ -64,8 +72,8 @@ export function recliner({solid,box,contact,compact=false,customHead=false},x,z)
  sleeve([[0,1.14,.07,.14,.02],[0,1.26,.055,.246,.09],[0,1.39,-.004,.228,.12],
   [0,1.56,-.048,.245,.06],[0,1.72,-.09,.269,.035],[0,1.81,-.12,.204,.03],
   [0,1.854,-.13,.103,.03]],canvas,customHead&&!compact ? .789 : .73)
- oval(0x58453c,0,1.826,-.114,.165,.045,.147,-.19)
- oval(customHead ? 0x241d20 : 0xb8a99c,0,1.845,-.112,.161,.031,.143,customHead ? .14 : -.19)
+ if(!seated)oval(0x58453c,0,1.826,-.114,.165,.045,.147,-.19)
+ if(!seated)oval(customHead ? 0x241d20 : 0xb8a99c,0,1.845,-.112,.161,.031,.143,customHead ? .14 : -.19)
  // Plain matte display head, no portrait or insignia.
  if(!customHead){
   oval(0x514b47,0,1.889,-.12,.075,.109,.069)
@@ -78,8 +86,8 @@ export function recliner({solid,box,contact,compact=false,customHead=false},x,z)
  function piping(y,v,w,r,c){
   seam([[-w,y+.018,v-.045],[-w*.5,y,v-.01],[.01,y-.009,v],[w*.6,y+.002,v-.014],[w,y+.015,v-.045]],r,c)
  }
- piping(1.835,.07,.132,.012,glove)
- piping(1.814,.083,.146,.013,welt)
+ if(!seated)piping(1.835,.07,.132,.012,glove)
+ if(!seated)piping(1.814,.083,.146,.013,welt)
  for(const [u,y,v,c] of [[-.095,1.705,.117,navy],[.069,1.66,.14,oxide],[-.088,1.55,.153,glove],[.119,1.538,.137,navy]]){
   oval(welt,u,y,v-.017,.058,.06,.032)
   oval(0x777670,u,y,v,.046,.046,.027)

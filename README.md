@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[A glance across the preparation aisle • six matched views](apollo/GLANCE.md)
+
 [Preparation room seating • six matched views](apollo/CHAIR_SIDES.md)
 
 [Looking along the drive • ten walking comparisons](apollo/DRIVE_GALLERY.md)

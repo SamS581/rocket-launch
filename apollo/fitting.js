@@ -75,18 +75,50 @@ export function fitting(contact=()=>{}){
   const path=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)))
   add(head,new T.TubeGeometry(path,20,r,6),c)
  }
- add(head,figure(...skin),0xffffff)
+ // Keep the CC0 face anonymous. Vary the painted undertone at the
+ // cheeks, jaw and sockets, without sampling a portrait.
+ const face=figure(...skin)
+ const skinPos=face.attributes.position,pigment=face.attributes.color
+ for(let i=0;i<skinPos.count;i++){
+  const x=Math.abs(skinPos.getX(i)),y=skinPos.getY(i),z=skinPos.getZ(i)
+  const bloom=(a,b,w,h)=>Math.exp(-(((x-a)/w)**2+((y-b)/h)**2))
+  const flush=bloom(.046,-.027,.029,.018)+.63*bloom(0,-.033,.012,.01)
+  const socket=bloom(.034,.006,.024,.014)
+  const beard=T.MathUtils.smoothstep(-y,.038,.098)*T.MathUtils.smoothstep(z,.04,.092)
+  const v=1-.21*socket-.1*beard
+  pigment.setXYZ(i,pigment.getX(i)*v*(1+.104*flush-.09*beard),
+   pigment.getY(i)*v*(1-.075*flush),pigment.getZ(i)*v*(1+.11*beard))
+ }
+ add(head,face,0xffffff)
  for(const s of [-1,1]){
   oval(0xd7bba5,s*.034,0,.093,.014,.012,.014)
   oval(0x53382b,s*.034,.001,.106,.0058,.0058,.002)
   oval(0x171617,s*.034,.001,.107,.0034,.0035,.0017)
   oval(0xf2dfcf,s*.034-.002,.003,.109,.0011,.0011,.0007)
-  cord([[s*.014,.018,.116],[s*.033,.021,.113],[s*.048,.021,.108],[s*.059,.016,.099]],.0038,0x49342a)
+  // Tapered brow, lash line and shallow crease above each eye.
+  for(let k=0;k<4;k++){
+   const h=.002*k
+   cord([[s*.014,.016+h,.116],[s*.03,.02+h,.114],[s*.047,.019+h*.68,.108],
+    [s*.059,.014+h*.18,.1]],.0012, k===3?0x745039:0x462e23)
+  }
+  cord([[s*.021,-.001,.104],[s*.03,.005,.106],[s*.039,.005,.106],[s*.047,.001,.103]],.001,0x59362b)
  }
- // Soft lining in the gap between neck and costume.
- for(const [r,y,c] of [[.114,1.849,0x312733],[.135,1.843,0x382829],[.147,1.84,0x58352d]]){
-  solid(new T.TorusGeometry(r,.014,10,56).scale(1,.9,1),c,0,y,-.104,Math.PI/2+.123)
+ // Continuous ruched cloth from the upper chest to the neck.
+ const bib=new T.CylinderGeometry(1,1,1,64,14,true)
+ const clothPos=bib.attributes.position
+ for(let i=0;i<clothPos.count;i++){
+  const u=clothPos.getY(i)+.5,a=Math.atan2(clothPos.getX(i),clothPos.getZ(i))
+  const fold=.006*Math.sin(a*10+u*3)+.004*Math.cos(19*a-5*u)
+  const radius=.207-.124*u+fold+.009*Math.sin(15*u+Math.sin(a*4))
+  clothPos.setXYZ(i,Math.sin(a)*radius,1.743+.107*u-.026*Math.cos(a)+fold,
+    -.099+radius*Math.cos(a)*.94)
  }
+ solid(bib,0xeee9dd,0,0,0)
+ for(const [r,y,c] of [[.104,1.859,0x392625],[.127,1.85,0x88432e],[.143,1.838,0xa35231],[.159,1.824,0xdfd5ba]]){
+  solid(new T.TorusGeometry(r,.011,10,56),c,0,y,-.099,Math.PI/2+.172)
+ }
+ // Dark knit liner fades into the hood below the chin.
+ oval(0x28242a,0,-.128,-.018,.081,.084,.092)
  // Soft two-tone cap. The leading edge follows the brow and temples.
  const cap=new T.SphereGeometry(1,44,18,0,2*Math.PI,0,Math.PI*.5)
  const p=cap.attributes.position
@@ -99,15 +131,18 @@ export function fitting(contact=()=>{}){
  }
  cap.computeVertexNormals()
  add(head,cap,cloth)
+ const hem=[]
+ for(let j=0;j<=44;j++)hem.push([p.getX(810+j),p.getY(810+j),p.getZ(810+j)])
+ cord(hem,.0023,0xc6bca8)
  for(const s of [-1,1]){
-  oval(ink,s*.087,-.006,-.014,.03,.095,.086)
-  oval(0x343239,s*.105,-.009,-.013,.018,.069,.056)
+  oval(ink,s*.081,-.009,-.014,.032,.093,.086)
+  oval(0x343239,s*.098,-.009,-.013,.018,.071,.056)
   cord([[s*.065,.091,.068],[s*.082,.043,.072],[s*.079,-.034,.057],[s*.055,-.096,.049],[s*.024,-.137,.038]],.009,ink)
   cord([[s*.065,.091,.068],[s*.071,.112,-.015],[s*.064,.067,-.102],[s*.054,-.036,-.116]],.003,0x91867a)
   cord([[s*.092,-.035,.026],[s*.087,-.064,.089],[s*.054,-.06,.131]],.0028,ink)
   oval(ink,s*.05,-.06,.131,.014,.009,.008)
  }
  const skull=mergeGeometries(head)
- skull.rotateZ(.058).rotateY(.19).rotateX(-.14).translate(-.014,1.973,-.174)
+ skull.scale(1.045,1.045,1.045).rotateX(-.15).rotateZ(.039).rotateY(.95).translate(-.012,1.997,-.155)
  return [mergeGeometries(body),skull]
 }
