@@ -37,6 +37,17 @@ export function portico(room,courtyard,box){
  trees.position.y=14
  trees.renderOrder=8
  room.add(trees);courtyard.push(trees)
+ // Enamel hoods and opal diffusers at irregular intervals along the drive.
+ const banks=[-11.65,-4.66,4.66,9.32]
+ const diffuser=new T.BoxGeometry(1.18,.054,.115)
+ const glow=new T.MeshBasicMaterial({color:0xffe3b1})
+ for(const x of banks){
+  box(0x374656,x,2.525,-5.376,1.33,.102,.315)
+  box(0x75818a,x,2.556,-5.211,1.35,.059,.026)
+  const lamp=new T.Mesh(diffuser,glow)
+  lamp.position.set(x,2.451,-5.268)
+  room.add(lamp);courtyard.push(lamp)
+ }
  // A low planted verge and broken rows of palmetto fans beyond the pavement.
  let seed=39956
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
@@ -90,6 +101,8 @@ export function finishFront(m,c,bake){
   s.vertexShader='varying vec3 facePoint;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfacePoint=position;')
   s.fragmentShader='varying vec3 facePoint; uniform sampler2D castStone;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
     vec3 p=facePoint;
+    // Local pools of early interior light behind a few bays.
+    float gallery=exp(-.24*(p.x+4.5)*(p.x+4.5))+.66*exp(-.29*(p.x-6.)*(p.x-6.));
     vec2 uv=vec2(p.x/4.52+.5,p.y/9.6);
     vec3 d=texture2D(castStone,uv).rgb;
     float aggregate=texture2D(castStone,vec2((p.x+p.z)*.57,p.y*.34)).r;
@@ -115,6 +128,15 @@ export function finishFront(m,c,bake){
     outgoingLight=mix(mirror,vec3(.127,.164,.23),fresnel)
      +shade*closed*slat*(1.-fresnel);
     outgoingLight*=wash*(.67+id*.35)*(.22+.78*d.g);
+    // Blind and ceiling sit at different apparent depths behind glazing.
+    vec2 inside=p.xy-1.45*eye.xy/max(.1,eye.z);
+    float lit=gallery*(.51+.49*id);
+    float blind=smoothstep(5.27+.55*id,5.30+.55*id,behind);
+    float tube=(1.-smoothstep(.018,.065,abs(inside.y-6.39)))
+      *(1.-smoothstep(.53,.59,abs(mod(inside.x+1.2,2.4)-1.2)));
+    float wall=.32+.16*cos(inside.x*2.78)+1.34*tube;
+    outgoingLight+=vec3(1.48,.99,.47)*lit*mix(wall,.54*slat,blind)
+      *(.26+.74*smoothstep(5.24,5.49,p.y));
     `:c===0x131b23?`
     // Fine wire and a second, recessed layer with view-dependent overlap.
     vec2 lattice=p.xy*10.3;
@@ -127,6 +149,18 @@ export function finishFront(m,c,bake){
     float reveal=smoothstep(.025,.09,abs(fract(back.x/2.33)-.5));
     float louvre=pow(fract(back.y*4.8),3.);
     vec3 recess=vec3(.006,.009,.014)+vec3(.055,.066,.08)*louvre*reveal*(.53+depth);
+    // The rear plaster, glazed doors and closer mesh slide past one
+    // another on the walk. Leave stretches unlit between the openings.
+    vec2 rear=p.xy+1.42*(p.xy-cameraPosition.xy)/max(.2,cameraPosition.z-p.z);
+    float local=abs(mod(back.x+1.165,2.33)-1.165);
+    float frame=smoothstep(.028,.056,local)*(1.-smoothstep(.91,.95,local));
+    float lights=exp(-.19*(rear.x+5.)*(rear.x+5.))+.59*exp(-.25*(rear.x-5.)*(rear.x-5.));
+    float opening=frame*smoothstep(.74,.8,back.y)*(1.-smoothstep(2.27,2.31,back.y));
+    float sill=smoothstep(.04,.09,abs(rear.y-1.03));
+    float strip=1.-smoothstep(.016,.049,abs(rear.y-2.12));
+    float shadow=.55+.45*smoothstep(.015,.17,abs(mod(rear.x,1.73)-.86));
+    vec3 plaster=vec3(.28,.191,.108)*lights*shadow*(.48+.52*sill+strip);
+    recess=mix(recess,plaster+vec3(.023,.032,.048),opening);
     float cover=smoothstep(.04,.48,p.y)*(1.-smoothstep(1.81,2.54,p.y));
     outgoingLight=mix(recess,vec3(.131,.151,.17),max(wire.x,wire.y))*wash*(.22+.78*cover);
     `:c===0x788593?`
@@ -148,6 +182,18 @@ export function finishFront(m,c,bake){
     if(p.z < -5.){
      float pool=exp(-.028*(p.x+3.)*(p.x+3.)-.13*(p.y-2.)*(p.y-2.));
      outgoingLight*=vec3(.22,.31,.48)+pool*vec3(.49,.45,.36);
+    }
+    ${pane||side||c===0x131b23?'':`
+    float falloff=exp(-2.7*abs(p.y-5.53))+.34*exp(-1.4*abs(p.y-2.77));
+    outgoingLight+=vec3(.118,.079,.041)*gallery*falloff*wash;
+    outgoingLight+=vec3(.012,.015,.018)*wash*smoothstep(3.,6.,p.y);
+    `}
+    if(p.z < -5. && p.y<4.8){
+     float axis=min(abs(abs(p.x)-4.66),abs(p.x-(p.x<0.?-11.65:9.32)));
+     float radial=axis*axis*.74+pow(abs(p.y-2.44),2.);
+     float pool=exp(-.72*radial)+.9*exp(-5.*radial);
+     outgoingLight+=vec3(.32,.216,.113)*pool*wash*
+       (p.y>2.58?.28:1.)*(.55+.45*smoothstep(-7.,-5.6,p.z));
     }
     #include <opaque_fragment>
   `)

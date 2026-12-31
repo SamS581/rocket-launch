@@ -276,6 +276,16 @@ export function departure(pad=false,ride=false){
      diffuseColor.rgb*=mix(.31,1.,smoothstep(.003,.016,joint));
      diffuseColor.rgb*=.73+.27*smoothstep(0.,.17,abs(z-1.29));
      diffuseColor.rgb*=.43+.57*smoothstep(0.,1.16,z+5.55);
+    `).replace('#include <opaque_fragment>',`
+     // Warm spill onto the drive falls off at the curb and under the coach.
+     float axis=min(abs(x-4.66),abs(pavement.x-(pavement.x<0.?-11.65:9.32)));
+     float dz=z+4.94;
+     float bounce=exp(-.24*axis*axis-.115*dz*dz)*smoothstep(-5.24,-4.92,z);
+     float stop=length(max(vec2(abs(x-3.22)-1.51,abs(z+4.51)-.14),0.));
+     outgoingLight+=vec3(.162,.102,.052)*bounce*(.52+stones*.65+wear)
+       *smoothstep(1.3,2.2,x);
+     outgoingLight*=.35+.65*smoothstep(.0,.26,stop);
+     #include <opaque_fragment>
     `)
    }
   }
