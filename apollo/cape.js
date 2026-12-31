@@ -14,8 +14,20 @@ export function cape(bank,rnd,slab){
  // Shell shoulders, paved lanes and a pale concrete forecourt.
  const roads=[new Path2D('M-32 256 Q-20 90 -27 57 C-62 -25 -25 -61 8 -55 S47 -31 47 2 Q46 48 123 75 L152 88'),new Path2D('M-43 12 L12 12 Q24 12 24 -5 L24 -255')]
  for(const path of roads){
-  stroke(path,'#c2b69c',6);stroke(path,'#555452',4.8);stroke(path,'#bbb18f',.19)
+  // Feather sun-bleached grass into the scrub around the scenic pavement.
+  for(let width=17;width>8;width--)stroke(path,'#88845824',width)
+  stroke(path,'#53563399',9.8)
+  stroke(path,'#93895d',8.3)
+  stroke(path,'#c6b48e',5.9)
  }
+ for(const path of roads){
+  stroke(path,'#777268',4.95)
+  stroke(path,'#5d5b55',4.5)
+  stroke(path,'#68655e',3.72)
+  stroke(path,'#5f5c56',2.1)
+  stroke(path,'#c4b892',.14)
+ }
+ c.fillStyle='#655f58';c.fillRect(-42.4,9.65,5.6,4.7)
  c.fillStyle='#beb6a6';c.fillRect(-23,-27,45,51)
  c.fillStyle='#756e61'
  for(let i=-24;i<24;i+=3){
@@ -66,7 +78,14 @@ export function cape(bank,rnd,slab){
   c.drawImage(wetland,0,0,2048,2048)
   c.restore()
   const frame=c.getImageData(0,0,2048,2048),data=frame.data
+  // A separate seed keeps the original building and tree placements stable.
+  let seed=39959
   for(let i=0;i<data.length;i+=4){
+   if(data[i]>data[i+2]+3 && data[i]>=data[i+1]){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    const d=((seed>>>24)-128)*(data[i]-data[i+2]>24?.13:.05)
+    for(let k=i;k<i+3;k++)data[k]+=d
+   }
    if(data[i+2]>data[i+1]+45)data[i+3]=0
    else if(data[i+1]>data[i]+3){
     data[i]+=7;data[i+2]=Math.max(0,data[i+2]-9)
