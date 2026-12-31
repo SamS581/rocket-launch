@@ -1,5 +1,7 @@
 # Apollo 11 • Earth to Tranquility
 
+[Preparation room finishes • six comparisons](apollo/ROOM_FINISH.md)
+
 [Roadside office comparison](apollo/SOUND_RIDE.md#roadside-office-comparison)
 
 [Dawn from the passenger seat • four comparisons](apollo/SOUND_RIDE.md)

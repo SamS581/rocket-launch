@@ -32,6 +32,10 @@ export function studioSet(room){
    }
   }
   g.setAttribute('gather',new T.BufferAttribute(relief,2))
+  // Keep the finish independent of the baked light level.
+  const finish=c===0xa5978c||c===0xcebfab?1:c===0xe6dfcc?2:
+   [0x89949c,0x9fa9b1,0x979fa2,0xc5cdcb].includes(c)?3:0
+  g.setAttribute('finishId',new T.BufferAttribute(new Uint8Array(p.count).fill(finish),1))
   const colors=new Float32Array(p.count*3)
   for(let j=0;j<p.count;j++)tone.toArray(colors,j*3)
   g.setAttribute('color',new T.BufferAttribute(colors,3))
