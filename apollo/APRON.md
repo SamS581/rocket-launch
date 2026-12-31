@@ -20,3 +20,13 @@ The first two fixed viewpoints (Flag and Plain) matched exactly. Keyboard releas
 From apollo with Blender 4.3.2 run `blender -b -t 2 --python-exit-code 1 -P apron_bake.py`, then `sh build.sh`. Serve the repo root on port 8158 and run `python apron_test.py Repeat index.html` with Playwright and Chromium. The comparison used the earlier app.js from Git served at the same URL. The existing oldPlain option disables the additional relief too.
 
 The portable build passed all 22 chapters offline after loading on localhost, restart, a narrow-screen lunar revisit, immersion and accessibility tests. Direct file opening, physical phones and hardware GPUs were not tested.
+
+## Next study • variation across the soil
+
+Source preparation only. NASA Johnson Space Center [AS11-40-5953](https://eol.jsc.nasa.gov/DatabaseImages/ISD/highres/AS11/AS11-40-5953.JPG), [archived scan](archive/AS11-40-5953.jpg), [credit register](ARCHIVE.md), [NASA educational media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). Use as credited visual reference only. No new image distribution or endorsement.
+
+In the 4400 × 4600 scan, take the upper-right soil rectangle with Pillow crop (2490, 440, 3890, 940), converted to L. The 10th, 50th and 90th percentiles are 80, 98 and 109. Seven adjacent 200 × 500 strips have population standard deviations 10.2, 9.9, 10.1, 14.1, 12.6, 11.2 and 15.7 gray levels. The roughest strip has 1.59 times the contrast of the quietest. Film response and exposure affect these values.
+
+Next, break up the crater apron into shallow overlapping shelves and smoother dust pockets. Vary granular relief with the shelves and bake short, interrupted shadows from the existing light direction. Infer original shapes without copying photo pixels.
+
+For two translated apron_test.py views, mark seven equal adjacent soil strips per view before editing, excluding sky, objects and large cast shadows. Keep those rectangles and exposure fixed. Target a maximum to minimum strip deviation ratio of 1.3–2.0 and a normalized percentile spread (P90 − P10)/P50 of 0.20–0.40 in both views. These are artistic review bounds around the scan, not physical measurements. Reject visible repeating ridges or sliding shadows even if the numbers pass.
